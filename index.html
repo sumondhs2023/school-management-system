@@ -4,464 +4,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>আমাদের বিদ্যালয় | School Management System</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>আমাদের বিদ্যালয়</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --navy:#092b50;
-  --blue:#123d68;
-  --green:#07834d;
-  --gold:#e9b83f;
-  --light:#f2f7fc;
-  --white:#fff;
-}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  font-family:'Hind Siliguri',Arial,sans-serif;
-  color:#26384c;
-  background:var(--light);
-}
-a{text-decoration:none}
-.topbar{
-  background:var(--navy);
-  color:white;
-  padding:9px 5%;
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:8px;
-  font-size:13px;
-}
-.topbar span{margin-right:15px}
-.header{
-  background:white;
-  padding:16px 5%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-.logo{
-  width:75px;height:75px;
-  border:3px solid var(--green);
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:36px;
-  background:#effaf4;
-}
-.brand h1{
-  margin:0;
-  color:var(--navy);
-  font-size:clamp(21px,4vw,34px);
-}
-.brand p{margin:2px 0;color:#617184;font-size:13px}
-.motto{
-  color:var(--navy);
-  font-size:21px;
-  font-weight:700;
-  text-align:center;
-}
-.eiin{
-  background:var(--green);
-  color:white;
-  padding:10px 19px;
-  border-radius:30px;
-  font-weight:700;
-  white-space:nowrap;
-}
-nav{
-  background:var(--navy);
-  padding:0 4%;
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  position:sticky;
-  top:0;
-  z-index:20;
-}
-nav a{
-  color:white;
-  padding:15px 16px;
-  font-size:14px;
-  font-weight:600;
-}
-nav a:hover{background:var(--green)}
-nav .admin{background:var(--gold);color:#102b46}
-.hero{
-  min-height:390px;
-  display:flex;
-  align-items:center;
-  background:
-  linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.91) 38%,rgba(255,255,255,.12) 100%),
-  url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1800&q=85');
-  background-size:cover;
-  background-position:center;
-  padding:45px 7%;
-}
-.hero-content{max-width:590px}
-.hero h2{
-  font-size:clamp(34px,5vw,55px);
-  line-height:1.22;
-  color:var(--navy);
-  margin:0 0 15px;
-  font-weight:800;
-}
-.hero h2 span{color:var(--green)}
-.hero p{
-  font-size:17px;
-  line-height:1.8;
-  color:#34475b;
-  max-width:520px;
-}
-.btn{
-  display:inline-block;
-  padding:12px 24px;
-  border-radius:30px;
-  background:var(--green);
-  color:white;
-  font-weight:700;
-  margin:8px 7px 0 0;
-  box-shadow:0 5px 15px #07834d30;
-}
-.btn.gold{background:var(--gold);color:#102b46}
-.btn:hover{transform:translateY(-2px)}
-.features{
-  max-width:1200px;
-  margin:-5px auto 0;
-  padding:15px;
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
-}
-.feature{
-  background:white;
-  padding:18px 12px;
-  border-radius:13px;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  box-shadow:0 5px 18px #102b4610;
-  border:1px solid #e4edf5;
-}
-.feature-icon{
-  width:58px;height:58px;
-  flex-shrink:0;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  font-size:27px;
-  color:white;
-  background:#087bce;
-}
-.feature:nth-child(2) .feature-icon{background:#07964e}
-.feature:nth-child(3) .feature-icon{background:#7924bb}
-.feature:nth-child(4) .feature-icon{background:#f0782c}
-.feature h3{margin:0;color:var(--navy);font-size:17px}
-.feature p{margin:3px 0 0;color:#64748b;font-size:13px}
-.section{
-  max-width:1200px;
-  margin:auto;
-  padding:40px 18px;
-}
+body{margin:0;font-family:'Hind Siliguri',sans-serif;color:#243247;background:#f5f8fc}
+header{background:#102c4e;color:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700}
+.logo span{color:#d9b45b}
+nav a{color:white;text-decoration:none;margin:0 9px;font-size:14px}
+.hero{background:linear-gradient(90deg,rgba(8,30,55,.92),rgba(8,30,55,.45)),url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1400') center/cover;color:white;padding:85px 7%;min-height:390px}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero p{font-size:17px;max-width:550px;line-height:1.8}
+.btn{display:inline-block;background:#d9b45b;color:#102c4e;padding:11px 22px;border-radius:6px;text-decoration:none;font-weight:700;margin-top:12px}
+.container{padding:40px 6%}
 .heading{text-align:center;margin-bottom:28px}
-.heading h2{font-size:29px;color:var(--navy);margin:0 0 8px}
-.heading span{
-  display:block;
-  width:60px;height:4px;
-  background:var(--gold);
-  border-radius:5px;
-  margin:auto;
-}
-.about-box{
-  background:white;
-  padding:30px;
-  border-radius:15px;
-  box-shadow:0 5px 20px #102b4610;
-  line-height:1.9;
-  text-align:center;
-}
-.services{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:18px;
-}
-.service{
-  background:white;
-  border-radius:14px;
-  padding:25px 18px;
-  text-align:center;
-  box-shadow:0 5px 18px #102b4610;
-  border-bottom:3px solid var(--green);
-}
-.service .icon{font-size:38px}
-.service h3{color:var(--navy);margin:10px 0}
-.service p{color:#64748b;line-height:1.7;font-size:14px}
-.lower{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:20px;
-}
-.panel{
-  background:white;
-  border-radius:14px;
-  overflow:hidden;
-  box-shadow:0 5px 18px #102b4610;
-}
-.panel-title{
-  background:var(--green);
-  color:white;
-  padding:14px 18px;
-  font-size:19px;
-  font-weight:700;
-}
-.panel-body{padding:20px}
-.notice{
-  padding:13px 4px;
-  border-bottom:1px solid #e5ebf1;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-}
-.notice:last-child{border:0}
-.notice strong{color:var(--navy)}
-.tag{
-  color:white;
-  background:#e33e38;
-  border-radius:4px;
-  font-size:11px;
-  padding:3px 7px;
-  margin-right:7px;
-}
-.admission-box{
-  background:linear-gradient(120deg,#e7f5ed,#e8f0fc);
-  border-radius:15px;
-  padding:30px;
-  text-align:center;
-  border:1px solid #d8e8e2;
-}
-.admission-box h2{color:var(--navy)}
-.contact{
-  background:var(--navy);
-  color:white;
-  border-radius:15px;
-  padding:30px;
-  text-align:center;
-}
-.contact p{line-height:1.9;color:#e0eaf3}
-footer{
-  background:#061d35;
-  color:white;
-  text-align:center;
-  padding:25px 15px;
-  line-height:1.9;
-}
-footer small{color:#b7c8d8}
-@media(max-width:850px){
-  .features,.services{grid-template-columns:repeat(2,1fr)}
-  .motto{display:none}
-}
-@media(max-width:600px){
-  .topbar{justify-content:center;text-align:center}
-  .header{padding:13px;flex-wrap:wrap;justify-content:center}
-  .brand{justify-content:center}
-  .logo{width:58px;height:58px;font-size:28px}
-  .eiin{font-size:12px}
-  nav{position:relative;padding:5px}
-  nav a{padding:10px 11px;font-size:13px}
-  .hero{
-    min-height:430px;
-    background-position:62% center;
-    background-image:
-    linear-gradient(90deg,rgba(255,255,255,.94),rgba(255,255,255,.70)),
-    url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=80');
-  }
-  .hero-content{text-align:center}
-  .hero p{font-size:15px}
-  .features{grid-template-columns:1fr 1fr;gap:9px;padding:10px}
-  .feature{display:block;text-align:center;padding:14px 6px}
-  .feature-icon{margin:auto auto 8px;width:45px;height:45px;font-size:22px}
-  .feature h3{font-size:14px}
-  .feature p{font-size:11px}
-  .services{grid-template-columns:1fr 1fr;gap:10px}
-  .service{padding:18px 10px}
-  .service h3{font-size:15px}
-  .service p{font-size:12px}
-  .lower{grid-template-columns:1fr}
-  .section{padding:30px 13px}
-  .heading h2{font-size:25px}
-  .about-box{padding:20px}
+.heading h2{color:#102c4e;font-size:28px;margin-bottom:5px}
+.heading p{color:#758398}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:white;padding:23px;border-radius:12px;box-shadow:0 4px 18px #102c4e12;text-align:center}
+.card .icon{font-size:32px}
+.card h3{color:#102c4e;margin:10px 0}
+.card p{color:#68778a;font-size:14px}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}
+.about img{width:100%;border-radius:12px}
+.about p{line-height:1.9;color:#64748b}
+.notice{background:white;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #d9b45b}
+.notice a{color:#102c4e;text-decoration:none;font-weight:600}
+footer{background:#102c4e;color:white;text-align:center;padding:28px 15px;line-height:1.8}
+footer a{color:#e7c66f;text-decoration:none}
+@media(max-width:650px){
+ header{justify-content:center;gap:12px}
+ nav{text-align:center;line-height:2}
+ .hero{padding:60px 6%}
+ .hero h1{font-size:29px}
+ .about{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <span>🎓 শিক্ষাই জাতির মেরুদণ্ড</span>
-  <span>📍 ঠিকানা: পরে যুক্ত হবে</span>
-  <span>✉️ ইমেইল: পরে যুক্ত হবে</span>
-  <span>☎️ মোবাইল: পরে যুক্ত হবে</span>
-</div>
-
-<header class="header">
-  <div class="brand">
-    <div class="logo">🏫</div>
-    <div>
-      <h1 id="schoolName">আমাদের বিদ্যালয়</h1>
-      <p>School Management System</p>
-    </div>
-  </div>
-  <div class="motto">“আলোকিত মানুষ গড়ার প্রত্যয়ে”</div>
-  <div class="eiin">EIIN: পরে যুক্ত হবে</div>
+<header>
+<div class="logo">🎓 <span>আমাদের</span> বিদ্যালয়</div>
+<nav>
+<a href="#home">হোম</a>
+<a href="#about">পরিচিতি</a>
+<a href="#admission">ভর্তি</a>
+<a href="#result">ফলাফল</a>
+<a href="#notice">নোটিশ</a>
+<a href="/admin.html">অ্যাডমিন</a>
+</nav>
 </header>
 
-<nav>
-  <a href="#home">⌂ হোম</a>
-  <a href="#about">আমাদের সম্পর্কে</a>
-  <a href="#services">সেবাসমূহ</a>
-  <a href="#admission">ভর্তি</a>
-  <a href="#notices">নোটিশ</a>
-  <a href="#results">ফলাফল</a>
-  <a href="#contact">যোগাযোগ</a>
-  <a class="admin" href="admin.html">🔒 Admin Login</a>
-</nav>
+<section class="hero" id="home">
+<h1>শিক্ষাই জাতির মেরুদণ্ড</h1>
+<p>আধুনিক শিক্ষা, নৈতিকতা ও দক্ষতার সমন্বয়ে গড়ে উঠুক আগামী দিনের সুন্দর ভবিষ্যৎ। আমাদের বিদ্যালয়ে আপনাকে স্বাগতম।</p>
+<a class="btn" href="#admission">ভর্তি সংক্রান্ত তথ্য</a>
+</section>
 
-<div class="hero" id="home">
-  <div class="hero-content">
-    <h2>শিক্ষার আলোয়<br><span>উজ্জ্বল হোক ভবিষ্যৎ</span></h2>
-    <p>
-      জ্ঞান, শৃঙ্খলা ও নৈতিক শিক্ষার সমন্বয়ে
-      একটি সুন্দর ও আধুনিক শিক্ষার পরিবেশ গড়ে তোলাই
-      আমাদের লক্ষ্য।
-    </p>
-    <a class="btn" href="admission.html">➜ অনলাইন ভর্তি আবেদন</a>
-    <a class="btn gold" href="#about">আরও জানুন</a>
-  </div>
+<section class="container" id="about">
+<div class="about">
+<div>
+<h2 style="color:#102c4e">আমাদের বিদ্যালয় সম্পর্কে</h2>
+<p>আমাদের বিদ্যালয় একটি আদর্শ শিক্ষাপ্রতিষ্ঠান। শিক্ষার্থীদের মানসম্মত শিক্ষা, নৈতিক মূল্যবোধ ও সৃজনশীলতা বিকাশে আমরা প্রতিশ্রুতিবদ্ধ।</p>
+<p><b>EIIN:</b> পরে যুক্ত হবে</p>
+<p><b>ঠিকানা:</b> পরে যুক্ত হবে</p>
 </div>
-
-<div class="features">
-  <div class="feature">
-    <div class="feature-icon">🎓</div>
-    <div><h3>অনলাইন ভর্তি</h3><p>ঘরে বসেই আবেদন করুন</p></div>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">👨‍🎓</div>
-    <div><h3>শিক্ষার্থী ব্যবস্থাপনা</h3><p>তথ্য ও একাডেমিক কার্যক্রম</p></div>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">📊</div>
-    <div><h3>পরীক্ষার ফলাফল</h3><p>সহজেই ফলাফল দেখুন</p></div>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">📢</div>
-    <div><h3>নোটিশ বোর্ড</h3><p>সকল বিজ্ঞপ্তি এখানে</p></div>
-  </div>
+<img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900" alt="বিদ্যালয়ের শ্রেণিকক্ষ">
 </div>
-
-<section class="section" id="about">
-  <div class="heading">
-    <h2>আমাদের বিদ্যালয় সম্পর্কে</h2>
-    <span></span>
-  </div>
-  <div class="about-box">
-    আমাদের বিদ্যালয়ে শিক্ষার্থীদের মানসম্মত শিক্ষা,
-    নৈতিক মূল্যবোধ, সৃজনশীলতা ও শৃঙ্খলার ওপর বিশেষ
-    গুরুত্ব দেওয়া হয়। আধুনিক শিক্ষাব্যবস্থার মাধ্যমে
-    শিক্ষার্থীদের সুন্দর ভবিষ্যৎ গড়ে তোলাই আমাদের অঙ্গীকার।
-  </div>
 </section>
 
-<section class="section" id="services">
-  <div class="heading">
-    <h2>আমাদের সেবাসমূহ</h2>
-    <span></span>
-  </div>
-  <div class="services">
-    <div class="service">
-      <div class="icon">🎓</div>
-      <h3>অনলাইন ভর্তি</h3>
-      <p>অনলাইনে ভর্তি আবেদন ও আবেদনের অবস্থা দেখুন।</p>
-    </div>
-    <div class="service">
-      <div class="icon">📚</div>
-      <h3>শিক্ষার্থী তথ্য</h3>
-      <p>শিক্ষার্থীদের প্রয়োজনীয় তথ্য ও রেকর্ড ব্যবস্থাপনা।</p>
-    </div>
-    <div class="service">
-      <div class="icon">📈</div>
-      <h3>পরীক্ষার ফলাফল</h3>
-      <p>পরীক্ষার ফলাফল ও একাডেমিক অগ্রগতি।</p>
-    </div>
-    <div class="service">
-      <div class="icon">🔔</div>
-      <h3>নোটিশ ও বিজ্ঞপ্তি</h3>
-      <p>বিদ্যালয়ের গুরুত্বপূর্ণ নোটিশ ও সংবাদ।</p>
-    </div>
-  </div>
+<section class="container">
+<div class="heading">
+<h2>আমাদের সেবাসমূহ</h2>
+<p>একটি প্রতিষ্ঠানে প্রয়োজনীয় শিক্ষা ব্যবস্থাপনা</p>
+</div>
+<div class="cards">
+<div class="card"><div class="icon">📝</div><h3>অনলাইন ভর্তি</h3><p>ঘরে বসেই ভর্তি আবেদন করুন।</p><a href="/admission.html">আবেদন করুন →</a></div>
+<div class="card" id="result"><div class="icon">📊</div><h3>পরীক্ষার ফলাফল</h3><p>পরীক্ষার ফলাফল দেখুন।</p><a href="/results.html">ফলাফল দেখুন →</a></div>
+<div class="card"><div class="icon">📢</div><h3>নোটিশ বোর্ড</h3><p>সর্বশেষ বিজ্ঞপ্তি ও ঘোষণা।</p><a href="#notice">নোটিশ দেখুন →</a></div>
+<div class="card"><div class="icon">👨‍🎓</div><h3>শিক্ষার্থী তথ্য</h3><p>শিক্ষা সংক্রান্ত প্রয়োজনীয় তথ্য।</p></div>
+</div>
 </section>
 
-<section class="section">
-  <div class="lower">
-    <div class="panel" id="notices">
-      <div class="panel-title">📢 সর্বশেষ নোটিশ</div>
-      <div class="panel-body">
-        <div class="notice">
-          <strong><span class="tag">নতুন</span>ভর্তি সংক্রান্ত বিজ্ঞপ্তি</strong>
-          <span>—</span>
-        </div>
-        <div class="notice">
-          <strong><span class="tag">নতুন</span>পরীক্ষার সময়সূচি</strong>
-          <span>—</span>
-        </div>
-        <div class="notice">
-          <strong><span class="tag">নতুন</span>বিদ্যালয়ের সাধারণ নোটিশ</strong>
-          <span>—</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="admission-box" id="admission">
-      <div style="font-size:48px">🎓📖</div>
-      <h2>নতুন শিক্ষার্থী ভর্তি</h2>
-      <p>ভর্তি কার্যক্রম চালু হলে অনলাইনে আবেদন করতে পারবেন।</p>
-      <a class="btn" href="admission.html">ভর্তি আবেদন করুন ➜</a>
-    </div>
-  </div>
+<section class="container" id="admission">
+<div class="heading">
+<h2>ভর্তি কার্যক্রম</h2>
+<p>নতুন শিক্ষার্থীদের জন্য অনলাইন আবেদন</p>
+<a class="btn" href="/admission.html">অনলাইন ভর্তি আবেদন</a>
+</div>
 </section>
 
-<section class="section" id="results">
-  <div class="heading">
-    <h2>পরীক্ষার ফলাফল</h2>
-    <span></span>
-  </div>
-  <div class="about-box">
-    <div style="font-size:38px">📊</div>
-    <h3 style="color:#092b50">শিক্ষার্থীদের ফলাফল</h3>
-    <p>পরীক্ষার ফলাফল প্রকাশিত হলে এখানে দেখা যাবে।</p>
-  </div>
-</section>
-
-<section class="section" id="contact">
-  <div class="contact">
-    <h2>যোগাযোগ করুন</h2>
-    <p>📍 বিদ্যালয়ের ঠিকানা: পরে যুক্ত হবে</p>
-    <p>☎️ মোবাইল: পরে যুক্ত হবে</p>
-    <p>✉️ ইমেইল: পরে যুক্ত হবে</p>
-  </div>
+<section class="container" id="notice">
+<div class="heading"><h2>নোটিশ বোর্ড</h2><p>বিদ্যালয়ের গুরুত্বপূর্ণ ঘোষণা</p></div>
+<div class="notice">📌 <a href="#">ভর্তি সংক্রান্ত বিজ্ঞপ্তি এখানে প্রকাশিত হবে।</a></div>
+<div class="notice">📌 <a href="#">পরীক্ষার সময়সূচি এখানে প্রকাশিত হবে।</a></div>
+<div class="notice">📌 <a href="#">অন্যান্য নোটিশ এখানে প্রকাশিত হবে।</a></div>
 </section>
 
 <footer>
-  <strong id="footerName">আমাদের বিদ্যালয়</strong>
-  <br>© 2026 সর্বস্বত্ব সংরক্ষিত।
-  <br><small>Powered by School Management System</small>
+<h2>আমাদের বিদ্যালয়</h2>
+<p>EIIN: পরে যুক্ত হবে | ঠিকানা: পরে যুক্ত হবে</p>
+<p>যোগাযোগ: পরে যুক্ত হবে</p>
+<p>© 2026 সর্বস্বত্ব সংরক্ষিত</p>
+<a href="/admin.html">Admin Login</a>
 </footer>
 
 </body>
