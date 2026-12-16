@@ -1,3 +1,4 @@
+
 async function hashPassword(password, saltHex, iterations) {
   const salt = Uint8Array.from(
     saltHex.match(/.{2}/g),
@@ -31,6 +32,7 @@ async function hashPassword(password, saltHex, iterations) {
 function toBase64Url(bytes) {
   let binary = "";
   bytes.forEach(b => binary += String.fromCharCode(b));
+
   return btoa(binary)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
@@ -61,7 +63,8 @@ async function createSession(username, secret) {
     new TextEncoder().encode(payload)
   );
 
-  return payload + "." + toBase64Url(new Uint8Array(signature));
+  return payload + "." +
+    toBase64Url(new Uint8Array(signature));
 }
 
 export async function onRequestPost({ request, env }) {
@@ -72,16 +75,23 @@ export async function onRequestPost({ request, env }) {
 
     const { username, password } = await request.json();
 
-    if (!username || !password) {
+    if (
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      !username.trim() ||
+      !password
+    ) {
       return Response.json({
         success: false,
         message: "ইউজারনেম ও পাসওয়ার্ড দিন।"
       }, { status: 400 });
     }
 
+    const cleanUsername = username.trim();
+
     const admin = await env.DB.prepare(
       "SELECT * FROM admins WHERE username = ?"
-    ).bind(username.trim()).first();
+    ).bind(cleanUsername).first();
 
     if (!admin) {
       return Response.json({
@@ -98,7 +108,10 @@ export async function onRequestPost({ request, env }) {
 
     const iterations = Number(parts[1]);
 
-    if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 100000) {
+    if (
+      !Number.isInteger(iterations) ||
+      iterations !== 100000
+    ) {
       throw new Error("Invalid iterations");
     }
 
@@ -115,19 +128,30 @@ export async function onRequestPost({ request, env }) {
       }, { status: 401 });
     }
 
+    const role = admin.role || "school_admin";
+
+    if (!["super_admin", "school_admin"].includes(role)) {
+      return Response.json({
+        success: false,
+        message: "এই অ্যাকাউন্টের অনুমতি নেই।"
+      }, { status: 403 });
+    }
+
     const session = await createSession(
-      username.trim(),
+      cleanUsername,
       env.SESSION_SECRET
     );
 
     return Response.json(
       {
         success: true,
-        message: "লগইন সফল হয়েছে।"
+        message: "লগইন সফল হয়েছে।",
+        role: role
       },
       {
         headers: {
-          "Set-Cookie": `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
+          "Set-Cookie":
+            `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
         }
       }
     );
