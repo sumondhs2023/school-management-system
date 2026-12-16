@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
+header{background:#102b50;color:white;padding:22px 18px}
+header h2{margin:0 0 6px}
+header p{margin:0;color:#d7e4f4}
+.container{max-width:1000px;margin:auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:11px 16px;background:#087b55;color:white;font-weight:bold}
+.logout{background:#bd3030}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:22px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #0001}
+.card h3{margin-top:0;color:#102b50}
+.card p{color:#65748b;line-height:1.6}
+.card button{width:100%}
+.panel{background:white;margin-top:20px;padding:20px;border-radius:12px}
+input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd5df;border-radius:7px}
+label{font-weight:bold}
+#message{margin-top:12px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Super Admin Dashboard</h2>
+<p>School Management System – Master Control</p>
+</header>
+
+<div class="container">
+
+<div class="top">
+<h3>সুপার অ্যাডমিন কন্ট্রোল প্যানেল</h3>
+<button class="logout" onclick="logout()">লগআউট</button>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>🏫 স্কুল নিবন্ধন</h3>
+<p>নতুন স্কুল যুক্ত করুন এবং EIIN নম্বর সংরক্ষণ করুন।</p>
+<button onclick="showForm()">নতুন স্কুল যুক্ত করুন</button>
+</div>
+
+<div class="card">
+<h3>📚 সকল স্কুল</h3>
+<p>নিবন্ধিত স্কুলের তালিকা ও তথ্য দেখুন।</p>
+<button onclick="loadSchools()">স্কুলের তালিকা দেখুন</button>
+</div>
+
+<div class="card">
+<h3>👨‍💼 স্কুল অ্যাডমিন</h3>
+<p>প্রতিটি স্কুলের জন্য আলাদা অ্যাডমিন ব্যবস্থাপনা।</p>
+<button onclick="alert('এই সুবিধাটি পরবর্তী ধাপে তৈরি হবে।')">অ্যাডমিন ব্যবস্থাপনা</button>
+</div>
+
+<div class="card">
+<h3>⚙️ সিস্টেম সেটিংস</h3>
+<p>সিস্টেমের সাধারণ নিয়ন্ত্রণ ও সেটিংস।</p>
+<button onclick="alert('এই সুবিধাটি পরবর্তী ধাপে তৈরি হবে।')">সেটিংস</button>
+</div>
+</div>
+
+<div class="panel" id="schoolForm" hidden>
+<h3>নতুন স্কুল নিবন্ধন</h3>
+
+<form id="registerForm">
+<label>স্কুলের EIIN নম্বর *</label>
+<input name="eiin" required placeholder="EIIN নম্বর">
+
+<label>স্কুলের নাম *</label>
+<input name="school_name" required placeholder="স্কুলের নাম">
+
+<label>ঠিকানা</label>
+<input name="address" placeholder="স্কুলের ঠিকানা">
+
+<label>প্রধান শিক্ষকের নাম</label>
+<input name="head_teacher_name" placeholder="প্রধান শিক্ষকের নাম">
+
+<label>মোবাইল নম্বর</label>
+<input name="contact_mobile" placeholder="মোবাইল নম্বর">
+
+<label>ইমেইল</label>
+<input name="email" type="email" placeholder="ইমেইল">
+
+<button type="submit">স্কুল নিবন্ধন করুন</button>
+</form>
+<div id="message"></div>
+</div>
+
+<div class="panel" id="schoolList">
+<h3>স্কুলের তালিকা</h3>
+<p>তালিকা দেখতে উপরের “স্কুলের তালিকা দেখুন” বাটনে চাপ দিন।</p>
+</div>
+
+</div>
+
+<script>
+async function checkAccess(){
+  try{
+    const response=await fetch("/api/admin/verify");
+    const data=await response.json();
+
+    if(!response.ok || !data.success || data.role!=="super_admin"){
+      alert("Super Admin অনুমতি প্রয়োজন।");
+      location.href="/admin.html";
+      return;
+    }
+  }catch(error){
+    alert("সার্ভারের সঙ্গে সংযোগ হচ্ছে না।");
+    location.href="/admin.html";
+  }
+}
+
+function showForm(){
+  document.getElementById("schoolForm").hidden=false;
+  document.getElementById("schoolForm").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("registerForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  document.getElementById("message").textContent=
+    "স্কুল নিবন্ধনের API এখনো তৈরি হয়নি। পরবর্তী ধাপে সংযুক্ত করা হবে।";
+});
+
+async function loadSchools(){
+  document.getElementById("schoolList").innerHTML=
+    "<h3>স্কুলের তালিকা</h3><p>স্কুলের তালিকা API পরবর্তী ধাপে তৈরি হবে।</p>";
+}
+
+async function logout(){
+  await fetch("/api/admin/logout",{method:"POST"});
+  location.href="/admin.html";
+}
+
+checkAccess();
+</script>
+
+</body>
+</html>
