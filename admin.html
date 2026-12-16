@@ -5,9 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Login</title>
+
 <style>
 body {
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   background: #eaf2ee;
   display: flex;
   justify-content: center;
@@ -22,6 +23,7 @@ body {
   width: 85%;
   max-width: 350px;
   text-align: center;
+  box-shadow: 0 5px 20px #0001;
 }
 input {
   width: 95%;
@@ -38,47 +40,107 @@ button {
   color: white;
   border: 0;
   border-radius: 6px;
+  cursor: pointer;
 }
-#message { color: red; }
+#message {
+  color: red;
+}
 </style>
 </head>
+
 <body>
 <div class="box">
+
 <h2>Admin Login</h2>
+
 <form id="loginForm">
-<input id="username" placeholder="ইউজারনেম" required>
-<input id="password" type="password" placeholder="পাসওয়ার্ড" required>
-<button type="submit">লগইন করুন</button>
+  <input
+    id="username"
+    type="text"
+    placeholder="ইউজারনেম"
+    required
+  >
+
+  <input
+    id="password"
+    type="password"
+    placeholder="পাসওয়ার্ড"
+    required
+  >
+
+  <button type="submit" id="loginButton">
+    লগইন করুন
+  </button>
 </form>
+
 <p id="message"></p>
+
 </div>
 
 <script>
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
+  const username =
+    document.getElementById("username").value;
+
+  const password =
+    document.getElementById("password").value;
+
+  const message =
+    document.getElementById("message");
+
+  const button =
+    document.getElementById("loginButton");
+
+  button.disabled = true;
+  message.style.color = "blue";
+  message.textContent = "লগইন হচ্ছে...";
 
   try {
-   const response = await fetch("/api/admin/login", { 
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({username, password})
-    });
+    const response = await fetch(
+      "/api/admin/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          username,
+          password
+        })
+      }
+    );
 
     const data = await response.json();
 
     if (data.success) {
-  window.location.href = "/dashboard.html";
-} else {
-      message.textContent = data.message || "লগইন ব্যর্থ হয়েছে।";
+
+      if (data.role === "super_admin") {
+        window.location.href = "/super-admin.html";
+      } else if (data.role === "school_admin") {
+        window.location.href = "/dashboard.html";
+      } else {
+        message.style.color = "red";
+        message.textContent = "অ্যাকাউন্টের Role সঠিক নয়।";
+      }
+
+    } else {
+      message.style.color = "red";
+      message.textContent =
+        data.message || "লগইন ব্যর্থ হয়েছে।";
     }
-  } catch {
-    message.textContent = "সার্ভারের সঙ্গে সংযোগ হচ্ছে না।";
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent =
+      "সার্ভারের সঙ্গে সংযোগ হচ্ছে না।";
+  } finally {
+    button.disabled = false;
   }
 });
 </script>
+
 </body>
 </html>
