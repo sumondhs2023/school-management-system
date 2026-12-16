@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Admin Password Reset</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#102b50,#087b55);
+}
+.container {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px 25px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px #0004;
+}
+.logo {
+  text-align: center;
+  font-size: 42px;
+}
+h2 {
+  text-align: center;
+  color: #12345a;
+  margin-bottom: 8px;
+}
+p {
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+}
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+input {
+  border: 1px solid #ccc;
+}
+button {
+  border: none;
+  background: #087b55;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .6;
+}
+#message {
+  text-align: center;
+  margin-top: 18px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.back {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #087b55;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">🔐</div>
+
+<h2>Super Admin Password Reset</h2>
+<p>আপনার Admin Password নতুন করে সেট করুন</p>
+
+<form id="resetForm">
+
+<input
+type="email"
+id="username"
+value="sumondhs2023@gmail.com"
+readonly
+>
+
+<input
+type="password"
+id="token"
+placeholder="Cloudflare Secret Token"
+autocomplete="off"
+required
+>
+
+<input
+type="password"
+id="newPassword"
+placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)"
+minlength="12"
+maxlength="128"
+autocomplete="new-password"
+required
+>
+
+<button type="submit" id="resetButton">
+Reset Password
+</button>
+
+</form>
+
+<div id="message" role="status"></div>
+
+<a class="back" href="/admin.html">Admin Login-এ ফিরে যান</a>
+
+</div>
+
+<script>
+const form = document.getElementById("resetForm");
+const message = document.getElementById("message");
+const button = document.getElementById("resetButton");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const token = document.getElementById("token").value;
+  const newPassword = document.getElementById("newPassword").value;
+
+  if (newPassword.length < 12) {
+    message.textContent = "পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "অপেক্ষা করুন...";
+
+  try {
+    const response = await fetch("/api/admin/reset-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        token,
+        newPassword
+      })
+    });
+
+    const result = await response.json();
+
+    message.textContent = result.message ||
+      "অনুরোধ সম্পন্ন হয়নি।";
+
+    if (result.success) {
+      form.reset();
+    }
+
+  } catch (error) {
+    message.textContent = "Server connection failed.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
