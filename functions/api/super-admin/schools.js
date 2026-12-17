@@ -10,52 +10,66 @@ function base64urlToBytes(value) {
 async function verifySuperAdmin(request, env) {
   if (!env.DB || !env.SESSION_SECRET) return null;
 
-  const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
+  try {
+    const cookie = request.headers.get("Cookie") || "";
+    const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match) return null;
+    if (!match) return null;
 
-  const parts = match[1].split(".");
-  if (parts.length !== 2) return null;
+    const parts = match[1].split(".");
+    if (parts.length !== 2) return null;
 
-  const [payload, signature] = parts;
+    const [payload, signature] = parts;
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(env.SESSION_SECRET),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["verify"]
-  );
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(env.SESSION_SECRET),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
 
-  const valid = await crypto.subtle.verify(
-    "HMAC",
-    key,
-    base64urlToBytes(signature),
-    new TextEncoder().encode(payload)
-  );
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      base64urlToBytes(signature),
+      new TextEncoder().encode(payload)
+    );
 
-  if (!valid) return null;
+    if (!valid) return null;
 
-  const session = JSON.parse(
-    new TextDecoder().decode(base64urlToBytes(payload))
-  );
+    const session = JSON.parse(
+      new TextDecoder().decode(base64urlToBytes(payload))
+    );
 
-  if (!session.username ||
+    if (
+      !session.username ||
       !Number.isFinite(session.exp) ||
-      session.exp < Date.now()) return null;
+      session.exp < Date.now()
+    ) return null;
 
-  const admin = await env.DB.prepare(`
-    SELECT id, username, role, school_id
-    FROM admins
-    WHERE username = ?
-    LIMIT 1
-  `).bind(session.username).first();
+    const admin = await env.DB.prepare(`
+      SELECT id, username, role, school_id
+      FROM admins
+      WHERE username = ?
+      LIMIT 1
+    `).bind(session.username).first();
 
-  if (!admin || admin.role !== "super_admin" ||
-      admin.school_id !== null) return null;
+    if (!admin || admin.role !== "super_admin" ||
+        admin.school_id !== null) return null;
 
-  return admin;
+    return admin;
+
+  } catch (error) {
+    return null;
+  }
+}
+
+function errorResponse(message, status = 400) {
+  return Response.json({
+    success: false,
+    message
+  }, { status });
 }
 
 // সকল স্কুলের তালিকা
@@ -64,10 +78,7 @@ export async function onRequestGet({ request, env }) {
     const admin = await verifySuperAdmin(request, env);
 
     if (!admin) {
-      return Response.json({
-        success: false,
-        message: "Super Admin অনুমতি প্রয়োজন।"
-      }, { status: 403 });
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
     }
 
     const result = await env.DB.prepare(`
@@ -84,10 +95,7 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (error) {
-    return Response.json({
-      success: false,
-      message: "স্কুলের তথ্য পাওয়া যায়নি।"
-    }, { status: 500 });
+    return errorResponse("স্কুলের তথ্য পাওয়া যায়নি।", 500);
   }
 }
 
@@ -97,10 +105,7 @@ export async function onRequestPost({ request, env }) {
     const admin = await verifySuperAdmin(request, env);
 
     if (!admin) {
-      return Response.json({
-        success: false,
-        message: "Super Admin অনুমতি প্রয়োজন।"
-      }, { status: 403 });
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
     }
 
     const data = await request.json();
@@ -113,27 +118,20 @@ export async function onRequestPost({ request, env }) {
     const email = String(data.email || "").trim();
 
     if (!/^\d{6}$/.test(eiin)) {
-      return Response.json({
-        success: false,
-        message: "সঠিক ৬ সংখ্যার EIIN নম্বর দিন।"
-      }, { status: 400 });
+      return errorResponse("সঠিক ৬ সংখ্যার EIIN নম্বর দিন।");
     }
 
     if (!schoolName || schoolName.length > 200) {
-      return Response.json({
-        success: false,
-        message: "স্কুলের সঠিক নাম দিন।"
-      }, { status: 400 });
+      return errorResponse("স্কুলের সঠিক নাম দিন।");
     }
 
-    if (address.length > 500 ||
-        headTeacher.length > 150 ||
-        mobile.length > 30 ||
-        email.length > 150) {
-      return Response.json({
-        success: false,
-        message: "প্রদত্ত তথ্যের দৈর্ঘ্য বেশি।"
-      }, { status: 400 });
+    if (
+      address.length > 500 ||
+      headTeacher.length > 150 ||
+      mobile.length > 30 ||
+      email.length > 150
+    ) {
+      return errorResponse("প্রদত্ত তথ্যের দৈর্ঘ্য বেশি।");
     }
 
     const existing = await env.DB.prepare(`
@@ -141,10 +139,10 @@ export async function onRequestPost({ request, env }) {
     `).bind(eiin).first();
 
     if (existing) {
-      return Response.json({
-        success: false,
-        message: "এই EIIN নম্বরে স্কুল আগে থেকেই নিবন্ধিত।"
-      }, { status: 409 });
+      return errorResponse(
+        "এই EIIN নম্বরে স্কুল আগে থেকেই নিবন্ধিত।",
+        409
+      );
     }
 
     const result = await env.DB.prepare(`
@@ -169,42 +167,29 @@ export async function onRequestPost({ request, env }) {
     }, { status: 201 });
 
   } catch (error) {
-    return Response.json({
-      success: false,
-      message: "স্কুল নিবন্ধন করা যায়নি।"
-    }, { status: 500 });
+    return errorResponse("স্কুল নিবন্ধন করা যায়নি।", 500);
   }
 }
 
-// স্কুল Approve / Reject
+// স্কুলের Status পরিবর্তন
 export async function onRequestPatch({ request, env }) {
   try {
     const admin = await verifySuperAdmin(request, env);
 
     if (!admin) {
-      return Response.json({
-        success: false,
-        message: "Super Admin অনুমতি প্রয়োজন।"
-      }, { status: 403 });
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
     }
 
     const data = await request.json();
-
     const schoolId = Number(data.school_id);
     const status = String(data.status || "").trim();
 
     if (!Number.isSafeInteger(schoolId) || schoolId < 1) {
-      return Response.json({
-        success: false,
-        message: "সঠিক School ID দিন।"
-      }, { status: 400 });
+      return errorResponse("সঠিক School ID দিন।");
     }
 
-    if (!["approved", "rejected"].includes(status)) {
-      return Response.json({
-        success: false,
-        message: "সঠিক Status নির্বাচন করুন।"
-      }, { status: 400 });
+    if (!["approved", "rejected", "suspended"].includes(status)) {
+      return errorResponse("সঠিক Status নির্বাচন করুন।");
     }
 
     const result = await env.DB.prepare(`
@@ -214,25 +199,163 @@ export async function onRequestPatch({ request, env }) {
     `).bind(status, schoolId).run();
 
     if (!result.meta.changes) {
-      return Response.json({
-        success: false,
-        message: "এই স্কুলটি পাওয়া যায়নি।"
-      }, { status: 404 });
+      return errorResponse("এই স্কুলটি পাওয়া যায়নি।", 404);
     }
+
+    const messages = {
+      approved: "স্কুল অনুমোদন / Activate সফল হয়েছে।",
+      rejected: "স্কুলের নিবন্ধন বাতিল করা হয়েছে।",
+      suspended: "স্কুল সাময়িকভাবে Suspend করা হয়েছে।"
+    };
 
     return Response.json({
       success: true,
-      message: status === "approved"
-        ? "স্কুল অনুমোদন সফল হয়েছে।"
-        : "স্কুল Reject করা হয়েছে।",
+      message: messages[status],
       school_id: schoolId,
-      status: status
+      status
     });
 
   } catch (error) {
+    return errorResponse("স্কুলের Status পরিবর্তন করা যায়নি।", 500);
+  }
+}
+
+// স্কুলের তথ্য Edit
+export async function onRequestPut({ request, env }) {
+  try {
+    const admin = await verifySuperAdmin(request, env);
+
+    if (!admin) {
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
+    }
+
+    const data = await request.json();
+
+    const schoolId = Number(data.school_id);
+    const eiin = String(data.eiin || "").trim();
+    const schoolName = String(data.school_name || "").trim();
+    const address = String(data.address || "").trim();
+    const headTeacher = String(data.head_teacher_name || "").trim();
+    const mobile = String(data.contact_mobile || "").trim();
+    const email = String(data.email || "").trim();
+
+    if (!Number.isSafeInteger(schoolId) || schoolId < 1) {
+      return errorResponse("সঠিক School ID দিন।");
+    }
+
+    if (!/^\d{6}$/.test(eiin)) {
+      return errorResponse("সঠিক ৬ সংখ্যার EIIN নম্বর দিন।");
+    }
+
+    if (!schoolName || schoolName.length > 200) {
+      return errorResponse("স্কুলের সঠিক নাম দিন।");
+    }
+
+    if (
+      address.length > 500 ||
+      headTeacher.length > 150 ||
+      mobile.length > 30 ||
+      email.length > 150
+    ) {
+      return errorResponse("প্রদত্ত তথ্যের দৈর্ঘ্য বেশি।");
+    }
+
+    const school = await env.DB.prepare(`
+      SELECT id FROM schools WHERE id = ? LIMIT 1
+    `).bind(schoolId).first();
+
+    if (!school) {
+      return errorResponse("স্কুলটি পাওয়া যায়নি।", 404);
+    }
+
+    const duplicate = await env.DB.prepare(`
+      SELECT id FROM schools
+      WHERE eiin = ? AND id != ?
+      LIMIT 1
+    `).bind(eiin, schoolId).first();
+
+    if (duplicate) {
+      return errorResponse("এই EIIN অন্য একটি স্কুল ব্যবহার করছে।", 409);
+    }
+
+    await env.DB.prepare(`
+      UPDATE schools
+      SET eiin = ?,
+          school_name = ?,
+          address = ?,
+          head_teacher_name = ?,
+          contact_mobile = ?,
+          email = ?
+      WHERE id = ?
+    `).bind(
+      eiin,
+      schoolName,
+      address || null,
+      headTeacher || null,
+      mobile || null,
+      email || null,
+      schoolId
+    ).run();
+
     return Response.json({
-      success: false,
-      message: "স্কুলের Status পরিবর্তন করা যায়নি।"
-    }, { status: 500 });
+      success: true,
+      message: "স্কুলের তথ্য সফলভাবে পরিবর্তন হয়েছে।",
+      school_id: schoolId
+    });
+
+  } catch (error) {
+    return errorResponse("স্কুলের তথ্য পরিবর্তন করা যায়নি।", 500);
+  }
+}
+
+// স্কুল Delete
+export async function onRequestDelete({ request, env }) {
+  try {
+    const admin = await verifySuperAdmin(request, env);
+
+    if (!admin) {
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
+    }
+
+    const data = await request.json();
+    const schoolId = Number(data.school_id);
+
+    if (!Number.isSafeInteger(schoolId) || schoolId < 1) {
+      return errorResponse("সঠিক School ID দিন।");
+    }
+
+    const school = await env.DB.prepare(`
+      SELECT id FROM schools WHERE id = ? LIMIT 1
+    `).bind(schoolId).first();
+
+    if (!school) {
+      return errorResponse("স্কুলটি পাওয়া যায়নি।", 404);
+    }
+
+    const linkedAdmin = await env.DB.prepare(`
+      SELECT id FROM admins
+      WHERE school_id = ?
+      LIMIT 1
+    `).bind(schoolId).first();
+
+    if (linkedAdmin) {
+      return errorResponse(
+        "এই স্কুলের সঙ্গে Admin যুক্ত আছে। আগে Admin সম্পর্ক সমাধান করতে হবে।",
+        409
+      );
+    }
+
+    await env.DB.prepare(`
+      DELETE FROM schools WHERE id = ?
+    `).bind(schoolId).run();
+
+    return Response.json({
+      success: true,
+      message: "স্কুলের নিবন্ধন Delete করা হয়েছে।",
+      school_id: schoolId
+    });
+
+  } catch (error) {
+    return errorResponse("স্কুল Delete করা যায়নি।", 500);
   }
 }
