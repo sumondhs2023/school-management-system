@@ -4,74 +4,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Super Admin Dashboard</title>
+<title>Super Admin | School Management</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
-header{background:#102b50;color:white;padding:22px 18px}
-header h2{margin:0 0 6px}
-header p{margin:0;color:#d7e4f4}
-.container{max-width:1000px;margin:auto;padding:20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-button{border:0;border-radius:8px;padding:11px 16px;background:#087b55;color:white;font-weight:bold}
+header{background:linear-gradient(120deg,#102b50,#155e75);color:white;padding:25px 18px}
+header h2{margin:0 0 8px}
+header p{margin:0;color:#dbeafe}
+.container{max-width:1100px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+button{border:0;border-radius:8px;padding:12px 16px;background:#087b55;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
 .logout{background:#bd3030}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:22px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #0001}
-.card h3{margin-top:0;color:#102b50}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:20px}
+.card,.panel{background:white;padding:20px;border-radius:13px;box-shadow:0 3px 15px #0001;margin-top:15px}
+.card h3{color:#102b50;margin-top:0}
 .card p{color:#65748b;line-height:1.6}
 .card button{width:100%}
-.panel{background:white;margin-top:20px;padding:20px;border-radius:12px}
-input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd5df;border-radius:7px}
+input{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #ccd5df;border-radius:8px}
 label{font-weight:bold}
 #message{margin-top:12px;font-weight:bold}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;border-bottom:1px solid #e5e7eb;text-align:left}
+th{background:#eaf0f7}
+.tablewrap{overflow-x:auto}
+.status{padding:5px 9px;border-radius:20px;background:#fff0c2;color:#8a5b00}
+.hidden{display:none}
 </style>
 </head>
 <body>
 
 <header>
-<h2>Super Admin Dashboard</h2>
-<p>School Management System – Master Control</p>
+<h2>🏫 School Management System</h2>
+<p>Super Admin – Master Control Panel</p>
 </header>
 
 <div class="container">
 
 <div class="top">
-<h3>সুপার অ্যাডমিন কন্ট্রোল প্যানেল</h3>
+<h3>সুপার অ্যাডমিন ড্যাশবোর্ড</h3>
 <button class="logout" onclick="logout()">লগআউট</button>
 </div>
 
 <div class="grid">
 <div class="card">
+<h3>🏫 মোট স্কুল</h3>
+<h2 id="totalSchools">০</h2>
+<p>সিস্টেমে নিবন্ধিত স্কুল</p>
+</div>
+
+<div class="card">
+<h3>✅ অনুমোদিত স্কুল</h3>
+<h2 id="approvedSchools">০</h2>
+<p>অনুমোদিত স্কুলের সংখ্যা</p>
+</div>
+
+<div class="card">
+<h3>⏳ অপেক্ষমাণ স্কুল</h3>
+<h2 id="pendingSchools">০</h2>
+<p>অনুমোদনের অপেক্ষায়</p>
+</div>
+</div>
+
+<div class="grid">
+<div class="card">
 <h3>🏫 স্কুল নিবন্ধন</h3>
-<p>নতুন স্কুল যুক্ত করুন এবং EIIN নম্বর সংরক্ষণ করুন।</p>
+<p>নতুন স্কুল ও EIIN যুক্ত করুন।</p>
 <button onclick="showForm()">নতুন স্কুল যুক্ত করুন</button>
 </div>
 
 <div class="card">
 <h3>📚 সকল স্কুল</h3>
-<p>নিবন্ধিত স্কুলের তালিকা ও তথ্য দেখুন।</p>
+<p>নিবন্ধিত স্কুলের তালিকা দেখুন।</p>
 <button onclick="loadSchools()">স্কুলের তালিকা দেখুন</button>
 </div>
-
-<div class="card">
-<h3>👨‍💼 স্কুল অ্যাডমিন</h3>
-<p>প্রতিটি স্কুলের জন্য আলাদা অ্যাডমিন ব্যবস্থাপনা।</p>
-<button onclick="alert('এই সুবিধাটি পরবর্তী ধাপে তৈরি হবে।')">অ্যাডমিন ব্যবস্থাপনা</button>
 </div>
 
-<div class="card">
-<h3>⚙️ সিস্টেম সেটিংস</h3>
-<p>সিস্টেমের সাধারণ নিয়ন্ত্রণ ও সেটিংস।</p>
-<button onclick="alert('এই সুবিধাটি পরবর্তী ধাপে তৈরি হবে।')">সেটিংস</button>
-</div>
-</div>
-
-<div class="panel" id="schoolForm" hidden>
+<div class="panel hidden" id="schoolForm">
 <h3>নতুন স্কুল নিবন্ধন</h3>
 
 <form id="registerForm">
-<label>স্কুলের EIIN নম্বর *</label>
-<input name="eiin" required placeholder="EIIN নম্বর">
+<label>EIIN নম্বর *</label>
+<input name="eiin" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="৬ সংখ্যার EIIN">
 
 <label>স্কুলের নাম *</label>
 <input name="school_name" required placeholder="স্কুলের নাম">
@@ -88,57 +102,153 @@ label{font-weight:bold}
 <label>ইমেইল</label>
 <input name="email" type="email" placeholder="ইমেইল">
 
-<button type="submit">স্কুল নিবন্ধন করুন</button>
+<button type="submit" id="submitBtn">স্কুল নিবন্ধন করুন</button>
 </form>
 <div id="message"></div>
 </div>
 
-<div class="panel" id="schoolList">
-<h3>স্কুলের তালিকা</h3>
-<p>তালিকা দেখতে উপরের “স্কুলের তালিকা দেখুন” বাটনে চাপ দিন।</p>
+<div class="panel">
+<div class="top">
+<h3>নিবন্ধিত স্কুলের তালিকা</h3>
+<button onclick="loadSchools()">Refresh</button>
+</div>
+<div id="schoolList">তথ্য লোড হচ্ছে...</div>
 </div>
 
 </div>
 
 <script>
 async function checkAccess(){
-  try{
-    const response=await fetch("/api/admin/verify");
-    const data=await response.json();
+try{
+const response=await fetch("/api/admin/verify");
+const data=await response.json();
 
-    if(!response.ok || !data.success || data.role!=="super_admin"){
-      alert("Super Admin অনুমতি প্রয়োজন।");
-      location.href="/admin.html";
-      return;
-    }
-  }catch(error){
-    alert("সার্ভারের সঙ্গে সংযোগ হচ্ছে না।");
-    location.href="/admin.html";
-  }
+if(!response.ok || !data.success || data.role!=="super_admin"){
+location.href="/admin.html";
+return false;
+}
+return true;
+}catch(error){
+alert("সার্ভারের সঙ্গে সংযোগ হচ্ছে না।");
+location.href="/admin.html";
+return false;
+}
 }
 
 function showForm(){
-  document.getElementById("schoolForm").hidden=false;
-  document.getElementById("schoolForm").scrollIntoView({behavior:"smooth"});
+document.getElementById("schoolForm").classList.remove("hidden");
+document.getElementById("schoolForm").scrollIntoView({behavior:"smooth"});
+}
+
+async function loadSchools(){
+const list=document.getElementById("schoolList");
+list.textContent="তথ্য লোড হচ্ছে...";
+
+try{
+const response=await fetch("/api/super-admin/schools");
+const data=await response.json();
+
+if(!response.ok || !data.success){
+list.textContent=data.message || "তথ্য পাওয়া যায়নি।";
+return;
+}
+
+const schools=data.schools || [];
+document.getElementById("totalSchools").textContent=schools.length;
+document.getElementById("approvedSchools").textContent=
+schools.filter(s=>s.status==="approved").length;
+document.getElementById("pendingSchools").textContent=
+schools.filter(s=>s.status==="pending").length;
+
+if(!schools.length){
+list.innerHTML="<p>এখনো কোনো স্কুল নিবন্ধিত হয়নি।</p>";
+return;
+}
+
+const table=document.createElement("table");
+const thead=document.createElement("thead");
+thead.innerHTML="<tr><th>EIIN</th><th>স্কুলের নাম</th><th>ঠিকানা</th><th>অবস্থা</th></tr>";
+table.appendChild(thead);
+
+const tbody=document.createElement("tbody");
+
+schools.forEach(s=>{
+const tr=document.createElement("tr");
+[s.eiin,s.school_name,s.address || "-",s.status].forEach((value,index)=>{
+const td=document.createElement("td");
+if(index===3){
+const span=document.createElement("span");
+span.className="status";
+span.textContent=value==="approved"?"অনুমোদিত":value==="pending"?"অপেক্ষমাণ":value;
+td.appendChild(span);
+}else{
+td.textContent=value;
+}
+tr.appendChild(td);
+});
+tbody.appendChild(tr);
+});
+
+table.appendChild(tbody);
+const wrap=document.createElement("div");
+wrap.className="tablewrap";
+wrap.appendChild(table);
+list.replaceChildren(wrap);
+
+}catch(error){
+list.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
+}
 }
 
 document.getElementById("registerForm").addEventListener("submit",async function(e){
-  e.preventDefault();
-  document.getElementById("message").textContent=
-    "স্কুল নিবন্ধনের API এখনো তৈরি হয়নি। পরবর্তী ধাপে সংযুক্ত করা হবে।";
+e.preventDefault();
+
+const form=this;
+const btn=document.getElementById("submitBtn");
+const message=document.getElementById("message");
+
+btn.disabled=true;
+btn.textContent="অপেক্ষা করুন...";
+message.textContent="";
+
+try{
+const formData=new FormData(form);
+const payload=Object.fromEntries(formData.entries());
+
+const response=await fetch("/api/super-admin/schools",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
 });
 
-async function loadSchools(){
-  document.getElementById("schoolList").innerHTML=
-    "<h3>স্কুলের তালিকা</h3><p>স্কুলের তালিকা API পরবর্তী ধাপে তৈরি হবে।</p>";
+const data=await response.json();
+
+message.textContent=data.message || "কাজ সম্পন্ন হয়নি।";
+message.style.color=data.success?"green":"red";
+
+if(data.success){
+form.reset();
+await loadSchools();
 }
+}catch(error){
+message.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
+message.style.color="red";
+}finally{
+btn.disabled=false;
+btn.textContent="স্কুল নিবন্ধন করুন";
+}
+});
 
 async function logout(){
-  await fetch("/api/admin/logout",{method:"POST"});
-  location.href="/admin.html";
+await fetch("/api/admin/logout",{method:"POST"});
+location.href="/admin.html";
 }
 
-checkAccess();
+(async()=>{
+if(await checkAccess()){
+await loadSchools();
+}
+})();
 </script>
 
 </body>
