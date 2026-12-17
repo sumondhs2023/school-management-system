@@ -41,7 +41,8 @@ async function verifySuperAdmin(request, env) {
     new TextDecoder().decode(base64urlToBytes(payload))
   );
 
-  if (!session.username || !Number.isFinite(session.exp) ||
+  if (!session.username ||
+      !Number.isFinite(session.exp) ||
       session.exp < Date.now()) return null;
 
   const admin = await env.DB.prepare(`
@@ -57,6 +58,7 @@ async function verifySuperAdmin(request, env) {
   return admin;
 }
 
+// সকল স্কুলের তালিকা
 export async function onRequestGet({ request, env }) {
   try {
     const admin = await verifySuperAdmin(request, env);
@@ -89,6 +91,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
+// নতুন স্কুল নিবন্ধন
 export async function onRequestPost({ request, env }) {
   try {
     const admin = await verifySuperAdmin(request, env);
@@ -169,6 +172,67 @@ export async function onRequestPost({ request, env }) {
     return Response.json({
       success: false,
       message: "স্কুল নিবন্ধন করা যায়নি।"
+    }, { status: 500 });
+  }
+}
+
+// স্কুল Approve / Reject
+export async function onRequestPatch({ request, env }) {
+  try {
+    const admin = await verifySuperAdmin(request, env);
+
+    if (!admin) {
+      return Response.json({
+        success: false,
+        message: "Super Admin অনুমতি প্রয়োজন।"
+      }, { status: 403 });
+    }
+
+    const data = await request.json();
+
+    const schoolId = Number(data.school_id);
+    const status = String(data.status || "").trim();
+
+    if (!Number.isSafeInteger(schoolId) || schoolId < 1) {
+      return Response.json({
+        success: false,
+        message: "সঠিক School ID দিন।"
+      }, { status: 400 });
+    }
+
+    if (!["approved", "rejected"].includes(status)) {
+      return Response.json({
+        success: false,
+        message: "সঠিক Status নির্বাচন করুন।"
+      }, { status: 400 });
+    }
+
+    const result = await env.DB.prepare(`
+      UPDATE schools
+      SET status = ?
+      WHERE id = ?
+    `).bind(status, schoolId).run();
+
+    if (!result.meta.changes) {
+      return Response.json({
+        success: false,
+        message: "এই স্কুলটি পাওয়া যায়নি।"
+      }, { status: 404 });
+    }
+
+    return Response.json({
+      success: true,
+      message: status === "approved"
+        ? "স্কুল অনুমোদন সফল হয়েছে।"
+        : "স্কুল Reject করা হয়েছে।",
+      school_id: schoolId,
+      status: status
+    });
+
+  } catch (error) {
+    return Response.json({
+      success: false,
+      message: "স্কুলের Status পরিবর্তন করা যায়নি।"
     }, { status: 500 });
   }
 }
