@@ -5,91 +5,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Super Admin Dashboard</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f5f9;
- color:#172b4d
-}
-header{
- background:linear-gradient(120deg,#102b50,#155e75);
- color:white;
- padding:25px 18px
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
+header{background:linear-gradient(120deg,#102b50,#155e75);color:white;padding:24px 18px}
 header h2{margin:0 0 8px}
-header p{margin:0;color:#dbeafe}
-.container{max-width:1100px;margin:auto;padding:18px}
-.top{
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:12px
-}
-button{
- border:0;
- border-radius:8px;
- padding:12px 16px;
- background:#087b55;
- color:white;
- font-weight:bold;
- cursor:pointer
-}
+.container{max-width:1200px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+button{border:0;border-radius:7px;padding:10px 13px;background:#087b55;color:white;font-weight:bold;cursor:pointer;margin:3px}
 button:disabled{opacity:.6}
-.logout{background:#bd3030}
-.reject{background:#bd3030}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
- gap:15px;
- margin-top:20px
-}
-.card,.panel{
- background:white;
- padding:20px;
- border-radius:13px;
- box-shadow:0 3px 15px #0001;
- margin-top:15px
-}
-.card h3{color:#102b50;margin-top:0}
-.card p{color:#65748b;line-height:1.6}
-.card button{width:100%}
+.logout,.reject,.delete{background:#bd3030}
+.edit{background:#2563a8}
+.suspend{background:#a16207}
+.activate{background:#087b55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+.card,.panel{background:white;padding:19px;border-radius:12px;box-shadow:0 3px 14px #0001;margin-top:15px}
+.card h3{margin-top:0}
 .stat{font-size:30px;color:#087b55}
-input{
- width:100%;
- padding:13px;
- margin:7px 0 15px;
- border:1px solid #ccd5df;
- border-radius:8px
-}
+input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd5df;border-radius:7px}
 label{font-weight:bold}
-#message{margin-top:12px;font-weight:bold}
-table{
- width:100%;
- border-collapse:collapse;
- min-width:700px
-}
-th,td{
- padding:12px;
- border-bottom:1px solid #e5e7eb;
- text-align:left
-}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{padding:11px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
 th{background:#eaf0f7}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;margin-top:15px}
 .hidden{display:none}
-.status{
- display:inline-block;
- padding:6px 10px;
- border-radius:20px;
- background:#fff0c2;
- color:#8a5b00
-}
+.status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:13px;background:#e5e7eb}
+.pending{background:#fff0c2;color:#8a5b00}
+.approved{background:#dcfce7;color:#166534}
+.rejected{background:#fee2e2;color:#991b1b}
+.suspended{background:#ffedd5;color:#9a3412}
+#message{font-weight:bold;margin-top:12px}
+.actions{min-width:230px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -105,115 +53,91 @@ th{background:#eaf0f7}
 </div>
 
 <div class="grid">
-
 <div class="card">
 <h3>🏫 মোট স্কুল</h3>
 <div class="stat" id="totalSchools">০</div>
-<p>মোট নিবন্ধিত স্কুল</p>
 </div>
-
 <div class="card">
-<h3>✅ অনুমোদিত স্কুল</h3>
+<h3>✅ অনুমোদিত</h3>
 <div class="stat" id="approvedSchools">০</div>
-<p>অনুমোদিত স্কুলের সংখ্যা</p>
 </div>
-
 <div class="card">
-<h3>⏳ অপেক্ষমাণ স্কুল</h3>
+<h3>⏳ অপেক্ষমাণ</h3>
 <div class="stat" id="pendingSchools">০</div>
-<p>অনুমোদনের অপেক্ষায়</p>
 </div>
-
+<div class="card">
+<h3>⛔ বাতিল / বন্ধ</h3>
+<div class="stat" id="otherSchools">০</div>
+</div>
 </div>
 
 <div class="grid">
-
 <div class="card">
 <h3>🏫 স্কুল নিবন্ধন</h3>
 <p>নতুন স্কুল এবং EIIN যুক্ত করুন।</p>
-<button onclick="showForm()">নতুন স্কুল যুক্ত করুন</button>
+<button onclick="showRegisterForm()">নতুন স্কুল যুক্ত করুন</button>
 </div>
-
 <div class="card">
 <h3>📚 সকল স্কুল</h3>
-<p>নিবন্ধিত স্কুলের তালিকা দেখুন।</p>
+<p>সকল স্কুল পরিচালনা করুন।</p>
 <button onclick="loadSchools()">স্কুলের তালিকা দেখুন</button>
 </div>
-
 </div>
 
 <div class="panel hidden" id="schoolForm">
-
-<h3>নতুন স্কুল নিবন্ধন</h3>
+<h3 id="formTitle">নতুন স্কুল নিবন্ধন</h3>
 
 <form id="registerForm">
-
 <label>EIIN নম্বর *</label>
 <input name="eiin" required maxlength="6"
 pattern="[0-9]{6}" inputmode="numeric"
 placeholder="৬ সংখ্যার EIIN">
 
 <label>স্কুলের নাম *</label>
-<input name="school_name" required
-placeholder="স্কুলের নাম">
+<input name="school_name" required maxlength="200">
 
 <label>ঠিকানা</label>
-<input name="address" placeholder="স্কুলের ঠিকানা">
+<input name="address" maxlength="500">
 
 <label>প্রধান শিক্ষকের নাম</label>
-<input name="head_teacher_name"
-placeholder="প্রধান শিক্ষকের নাম">
+<input name="head_teacher_name" maxlength="150">
 
 <label>মোবাইল নম্বর</label>
-<input name="contact_mobile"
-placeholder="মোবাইল নম্বর">
+<input name="contact_mobile" maxlength="30">
 
 <label>ইমেইল</label>
-<input name="email" type="email"
-placeholder="ইমেইল">
+<input name="email" type="email" maxlength="150">
 
-<button type="submit" id="submitBtn">
-স্কুল নিবন্ধন করুন
-</button>
-
+<button type="submit" id="submitBtn">স্কুল নিবন্ধন করুন</button>
+<button type="button" class="reject" onclick="hideForm()">বন্ধ করুন</button>
 </form>
-
 <div id="message"></div>
-
 </div>
 
 <div class="panel">
-
 <div class="top">
 <h3>📚 নিবন্ধিত স্কুলের তালিকা</h3>
 <button onclick="loadSchools()">Refresh</button>
 </div>
-
-<div id="schoolList">
-তথ্য লোড হচ্ছে...
-</div>
-
+<div id="schoolList">তথ্য লোড হচ্ছে...</div>
 </div>
 
 </div>
 
 <script>
+let editingSchoolId = null;
 
-// Super Admin যাচাই
 async function checkAccess(){
  try{
-  const response=await fetch("/api/admin/verify");
-  const data=await response.json();
+  const response = await fetch("/api/admin/verify");
+  const data = await response.json();
 
-  if(!response.ok || !data.success ||
-     data.role!=="super_admin"){
+  if(!response.ok || !data.success || data.role !== "super_admin"){
    alert("Super Admin অনুমতি প্রয়োজন।");
    location.href="/admin.html";
    return false;
   }
-
   return true;
-
  }catch(error){
   alert("সার্ভারের সঙ্গে সংযোগ হচ্ছে না।");
   location.href="/admin.html";
@@ -221,21 +145,50 @@ async function checkAccess(){
  }
 }
 
-// নিবন্ধন ফর্ম দেখানো
-function showForm(){
- const form=document.getElementById("schoolForm");
- form.classList.remove("hidden");
- form.scrollIntoView({behavior:"smooth"});
+function showRegisterForm(){
+ editingSchoolId=null;
+ document.getElementById("registerForm").reset();
+ document.getElementById("formTitle").textContent="নতুন স্কুল নিবন্ধন";
+ document.getElementById("submitBtn").textContent="স্কুল নিবন্ধন করুন";
+ document.getElementById("message").textContent="";
+ document.getElementById("schoolForm").classList.remove("hidden");
+ document.getElementById("schoolForm").scrollIntoView({behavior:"smooth"});
 }
 
-// স্কুলের তালিকা
-async function loadSchools(){
+function hideForm(){
+ document.getElementById("schoolForm").classList.add("hidden");
+ editingSchoolId=null;
+}
 
+function editSchool(s){
+ editingSchoolId=s.id;
+ const form=document.getElementById("registerForm");
+ form.elements.eiin.value=s.eiin || "";
+ form.elements.school_name.value=s.school_name || "";
+ form.elements.address.value=s.address || "";
+ form.elements.head_teacher_name.value=s.head_teacher_name || "";
+ form.elements.contact_mobile.value=s.contact_mobile || "";
+ form.elements.email.value=s.email || "";
+
+ document.getElementById("formTitle").textContent="স্কুলের তথ্য পরিবর্তন";
+ document.getElementById("submitBtn").textContent="পরিবর্তন সংরক্ষণ";
+ document.getElementById("message").textContent="";
+ document.getElementById("schoolForm").classList.remove("hidden");
+ document.getElementById("schoolForm").scrollIntoView({behavior:"smooth"});
+}
+
+function addCell(row,value){
+ const td=document.createElement("td");
+ td.textContent=value || "-";
+ row.appendChild(td);
+ return td;
+}
+
+async function loadSchools(){
  const list=document.getElementById("schoolList");
  list.textContent="তথ্য লোড হচ্ছে...";
 
  try{
-
   const response=await fetch("/api/super-admin/schools");
   const data=await response.json();
 
@@ -246,14 +199,13 @@ async function loadSchools(){
 
   const schools=data.schools || [];
 
-  document.getElementById("totalSchools").textContent=
-   schools.length;
-
+  document.getElementById("totalSchools").textContent=schools.length;
   document.getElementById("approvedSchools").textContent=
    schools.filter(s=>s.status==="approved").length;
-
   document.getElementById("pendingSchools").textContent=
    schools.filter(s=>s.status==="pending").length;
+  document.getElementById("otherSchools").textContent=
+   schools.filter(s=>["rejected","suspended"].includes(s.status)).length;
 
   if(!schools.length){
    list.textContent="এখনো কোনো স্কুল নিবন্ধিত হয়নি।";
@@ -261,119 +213,131 @@ async function loadSchools(){
   }
 
   const table=document.createElement("table");
+  const thead=document.createElement("thead");
+  const headRow=document.createElement("tr");
 
-  table.innerHTML=`
-   <thead>
-    <tr>
-     <th>EIIN</th>
-     <th>স্কুলের নাম</th>
-     <th>ঠিকানা</th>
-     <th>অবস্থা</th>
-     <th>কাজ</th>
-    </tr>
-   </thead>
-  `;
+  ["EIIN","স্কুলের নাম","ঠিকানা","অবস্থা","কাজ"].forEach(t=>{
+   const th=document.createElement("th");
+   th.textContent=t;
+   headRow.appendChild(th);
+  });
+
+  thead.appendChild(headRow);
+  table.appendChild(thead);
 
   const tbody=document.createElement("tbody");
 
   schools.forEach(s=>{
-
    const tr=document.createElement("tr");
 
-   [s.eiin,s.school_name,s.address || "-"].forEach(value=>{
-    const td=document.createElement("td");
-    td.textContent=value;
-    tr.appendChild(td);
-   });
+   addCell(tr,s.eiin);
+   addCell(tr,s.school_name);
+   addCell(tr,s.address);
 
    const statusTd=document.createElement("td");
-   statusTd.textContent=
-    s.status==="approved"?"অনুমোদিত":
-    s.status==="pending"?"অপেক্ষমাণ":
-    s.status==="rejected"?"বাতিল":s.status;
-
+   const badge=document.createElement("span");
+   badge.className="status "+(s.status || "");
+   const labels={
+    pending:"অপেক্ষমাণ",
+    approved:"অনুমোদিত",
+    rejected:"বাতিল",
+    suspended:"সাময়িক বন্ধ"
+   };
+   badge.textContent=labels[s.status] || s.status;
+   statusTd.appendChild(badge);
    tr.appendChild(statusTd);
 
    const actionTd=document.createElement("td");
+   actionTd.className="actions";
+
+   function makeButton(label,cls,callback){
+    const btn=document.createElement("button");
+    btn.textContent=label;
+    btn.className=cls;
+    btn.onclick=callback;
+    actionTd.appendChild(btn);
+   }
 
    if(s.status!=="approved"){
-    const approve=document.createElement("button");
-    approve.textContent="Approve";
-    approve.style.margin="4px";
-    approve.onclick=()=>{
-     changeSchoolStatus(s.id,"approved");
-    };
-    actionTd.appendChild(approve);
+    makeButton("Approve","activate",()=>changeStatus(s.id,"approved"));
    }
 
    if(s.status!=="rejected"){
-    const reject=document.createElement("button");
-    reject.textContent="Reject";
-    reject.className="reject";
-    reject.style.margin="4px";
-    reject.onclick=()=>{
-     changeSchoolStatus(s.id,"rejected");
-    };
-    actionTd.appendChild(reject);
+    makeButton("Reject / Cancel","reject",()=>changeStatus(s.id,"rejected"));
    }
+
+   if(s.status==="approved"){
+    makeButton("Suspend","suspend",()=>changeStatus(s.id,"suspended"));
+   }
+
+   if(s.status==="suspended"){
+    makeButton("Activate","activate",()=>changeStatus(s.id,"approved"));
+   }
+
+   makeButton("Edit","edit",()=>editSchool(s));
+   makeButton("Delete","delete",()=>deleteSchool(s.id,s.school_name));
 
    tr.appendChild(actionTd);
    tbody.appendChild(tr);
-
   });
 
   table.appendChild(tbody);
-
   const wrap=document.createElement("div");
   wrap.className="tablewrap";
   wrap.appendChild(table);
-
   list.replaceChildren(wrap);
 
  }catch(error){
   list.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
  }
-
 }
 
-// স্কুল Approve / Reject
-async function changeSchoolStatus(id,status){
+async function changeStatus(id,status){
+ const labels={
+  approved:"Approve / Activate",
+  rejected:"Reject / Cancel",
+  suspended:"Suspend"
+ };
 
- const action=status==="approved"?"অনুমোদন":"Reject";
-
- if(!confirm("আপনি কি এই স্কুলটি "+action+" করতে চান?")){
-  return;
- }
+ if(!confirm("আপনি কি এই স্কুলের অবস্থা পরিবর্তন করতে চান?"))return;
 
  try{
-
   const response=await fetch("/api/super-admin/schools",{
    method:"PATCH",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    school_id:id,
-    status:status
-   })
+   body:JSON.stringify({school_id:id,status})
   });
-
   const data=await response.json();
-
   alert(data.message || "কাজ সম্পন্ন হয়নি।");
-
-  if(response.ok && data.success){
-   await loadSchools();
-  }
-
+  if(response.ok && data.success)await loadSchools();
  }catch(error){
   alert("সার্ভারের সঙ্গে সংযোগ করা যায়নি।");
  }
-
 }
 
-// স্কুল নিবন্ধন
-document.getElementById("registerForm")
-.addEventListener("submit",async function(e){
+async function deleteSchool(id,name){
+ const answer=prompt(
+  "সতর্কতা: স্কুলের নিবন্ধন Delete হবে।\n"+
+  "স্কুল: "+name+"\n"+
+  "নিশ্চিত করতে DELETE লিখুন।"
+ );
+ if(answer!=="DELETE")return;
 
+ try{
+  const response=await fetch("/api/super-admin/schools",{
+   method:"DELETE",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({school_id:id})
+  });
+  const data=await response.json();
+  alert(data.message || "কাজ সম্পন্ন হয়নি।");
+  if(response.ok && data.success)await loadSchools();
+ }catch(error){
+  alert("সার্ভারের সঙ্গে সংযোগ করা যায়নি।");
+ }
+}
+
+document.getElementById("registerForm").addEventListener("submit",async function(e){
  e.preventDefault();
 
  const form=this;
@@ -381,45 +345,47 @@ document.getElementById("registerForm")
  const message=document.getElementById("message");
 
  btn.disabled=true;
- btn.textContent="অপেক্ষা করুন...";
- message.textContent="";
+ message.textContent="অপেক্ষা করুন...";
 
  try{
+  const payload=Object.fromEntries(new FormData(form).entries());
+  let response;
 
-  const formData=new FormData(form);
-  const payload=Object.fromEntries(formData.entries());
-
-  const response=await fetch("/api/super-admin/schools",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(payload)
-  });
+  if(editingSchoolId){
+   payload.school_id=editingSchoolId;
+   response=await fetch("/api/super-admin/schools",{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+   });
+  }else{
+   response=await fetch("/api/super-admin/schools",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+   });
+  }
 
   const data=await response.json();
-
   message.textContent=data.message || "কাজ সম্পন্ন হয়নি।";
   message.style.color=data.success?"green":"red";
 
-  if(data.success){
+  if(response.ok && data.success){
    form.reset();
+   editingSchoolId=null;
+   hideForm();
    await loadSchools();
+   alert(data.message);
   }
-
  }catch(error){
-
   message.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
   message.style.color="red";
-
  }finally{
-
   btn.disabled=false;
-  btn.textContent="স্কুল নিবন্ধন করুন";
-
+  btn.textContent=editingSchoolId?"পরিবর্তন সংরক্ষণ":"স্কুল নিবন্ধন করুন";
  }
-
 });
 
-// লগআউট
 async function logout(){
  try{
   await fetch("/api/admin/logout",{method:"POST"});
@@ -428,14 +394,9 @@ async function logout(){
  }
 }
 
-// Dashboard চালু
 (async()=>{
- if(await checkAccess()){
-  await loadSchools();
- }
+ if(await checkAccess())await loadSchools();
 })();
-
 </script>
-
 </body>
 </html>
