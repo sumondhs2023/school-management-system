@@ -1,37 +1,26 @@
 
-async function hashPassword(password, saltHex, iterations) {
-  const salt = Uint8Array.from(
-    saltHex.match(/.{2}/g),
+function hexToBytes(hex) {
+  if (!hex || hex.length % 2 !== 0) {
+    throw new Error("Invalid hex");
+  }
+
+  return Uint8Array.from(
+    hex.match(/.{2}/g),
     x => parseInt(x, 16)
   );
+}
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
-
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      salt,
-      iterations,
-      hash: "SHA-256"
-    },
-    key,
-    256
-  );
-
-  return Array.from(new Uint8Array(bits))
+function bytesToHex(bytes) {
+  return Array.from(bytes)
     .map(b => b.toString(16).padStart(2, "0"))
     .join("");
 }
 
-function toBase64Url(bytes) {
+function base64url(bytes) {
   let binary = "";
-  bytes.forEach(b => binary += String.fromCharCode(b));
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
 
   return btoa(binary)
     .replace(/\+/g, "-")
@@ -39,19 +28,60 @@ function toBase64Url(bytes) {
     .replace(/=+$/g, "");
 }
 
-async function createSession(username, secret) {
-  const payload = toBase64Url(
-    new TextEncoder().encode(
-      JSON.stringify({
-        username,
-        exp: Date.now() + 8 * 60 * 60 * 1000
-      })
-    )
+async function verifyPassword(password, storedHash) {
+  try {
+    const parts = storedHash.split("$");
+
+    if (parts.length !== 4 || parts[0] !== "pbkdf2") {
+      return false;
+    }
+
+    const iterations = Number(parts[1]);
+    const saltHex = parts[2];
+    const expectedHash = parts[3];
+
+    if (!Number.isInteger(iterations) || iterations < 1) {
+      return false;
+    }
+
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(password),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+
+    const derivedBits = await crypto.subtle.deriveBits(
+      {
+        name: "PBKDF2",
+        salt: hexToBytes(saltHex),
+        iterations,
+        hash: "SHA-256"
+      },
+      key,
+      256
+    );
+
+    return bytesToHex(new Uint8Array(derivedBits)) === expectedHash;
+  } catch {
+    return false;
+  }
+}
+
+async function createSession(username, env) {
+  const payload = {
+    username,
+    exp: Date.now() + 8 * 60 * 60 * 1000
+  };
+
+  const encodedPayload = base64url(
+    new TextEncoder().encode(JSON.stringify(payload))
   );
 
-  const key = await crypto.subtle.importKey(
+  const secretKey = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
+    new TextEncoder().encode(env.SESSION_SECRET),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -59,107 +89,120 @@ async function createSession(username, secret) {
 
   const signature = await crypto.subtle.sign(
     "HMAC",
-    key,
-    new TextEncoder().encode(payload)
+    secretKey,
+    new TextEncoder().encode(encodedPayload)
   );
 
-  return payload + "." +
-    toBase64Url(new Uint8Array(signature));
+  return encodedPayload + "." + base64url(new Uint8Array(signature));
+}
+
+function jsonResponse(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...headers
+    }
+  });
 }
 
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
-      throw new Error("Required configuration missing");
+      return jsonResponse({
+        success: false,
+        message: "সার্ভার কনফিগারেশন পাওয়া যায়নি।"
+      }, 500);
     }
 
-    const { username, password } = await request.json();
+    const body = await request.json();
+    const username = String(body.username || "").trim();
+    const password = String(body.password || "");
 
-    if (
-      typeof username !== "string" ||
-      typeof password !== "string" ||
-      !username.trim() ||
-      !password
-    ) {
-      return Response.json({
+    if (!username || !password) {
+      return jsonResponse({
         success: false,
         message: "ইউজারনেম ও পাসওয়ার্ড দিন।"
-      }, { status: 400 });
+      }, 400);
     }
-
-    const cleanUsername = username.trim();
 
     const admin = await env.DB.prepare(
-      "SELECT * FROM admins WHERE username = ?"
-    ).bind(cleanUsername).first();
+      `SELECT id, username, password_hash, role, school_id
+       FROM admins
+       WHERE username = ?
+       LIMIT 1`
+    ).bind(username).first();
 
     if (!admin) {
-      return Response.json({
+      return jsonResponse({
         success: false,
-        message: "ভুল ইউজারনেম অথবা পাসওয়ার্ড।"
-      }, { status: 401 });
+        message: "ইউজারনেম অথবা পাসওয়ার্ড সঠিক নয়।"
+      }, 401);
     }
 
-    const parts = admin.password_hash.split("$");
-
-    if (parts.length !== 4 || parts[0] !== "pbkdf2") {
-      throw new Error("Invalid password hash");
-    }
-
-    const iterations = Number(parts[1]);
-
-    if (
-      !Number.isInteger(iterations) ||
-      iterations !== 100000
-    ) {
-      throw new Error("Invalid iterations");
-    }
-
-    const calculatedHash = await hashPassword(
+    const passwordOK = await verifyPassword(
       password,
-      parts[2],
-      iterations
+      admin.password_hash
     );
 
-    if (calculatedHash !== parts[3]) {
-      return Response.json({
+    if (!passwordOK) {
+      return jsonResponse({
         success: false,
-        message: "ভুল ইউজারনেম অথবা পাসওয়ার্ড।"
-      }, { status: 401 });
+        message: "ইউজারনেম অথবা পাসওয়ার্ড সঠিক নয়।"
+      }, 401);
     }
 
-    const role = admin.role || "school_admin";
-
-    if (!["super_admin", "school_admin"].includes(role)) {
-      return Response.json({
-        success: false,
-        message: "এই অ্যাকাউন্টের অনুমতি নেই।"
-      }, { status: 403 });
-    }
-
-    const session = await createSession(
-      cleanUsername,
-      env.SESSION_SECRET
-    );
-
-    return Response.json(
-      {
-        success: true,
-        message: "লগইন সফল হয়েছে।",
-        role: role
-      },
-      {
-        headers: {
-          "Set-Cookie":
-            `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
-        }
+    if (admin.role === "super_admin") {
+      if (admin.school_id !== null) {
+        return jsonResponse({
+          success: false,
+          message: "Super Admin অ্যাকাউন্টের তথ্য সঠিক নয়।"
+        }, 403);
       }
-    );
+    } else if (admin.role === "school_admin") {
+      if (admin.school_id === null || admin.school_id === undefined) {
+        return jsonResponse({
+          success: false,
+          message: "এই Admin অ্যাকাউন্টের সঙ্গে কোনো স্কুল যুক্ত নেই।"
+        }, 403);
+      }
+
+      const school = await env.DB.prepare(
+        `SELECT id, status
+         FROM schools
+         WHERE id = ?
+         LIMIT 1`
+      ).bind(admin.school_id).first();
+
+      if (!school || school.status !== "approved") {
+        return jsonResponse({
+          success: false,
+          message: "আপনার স্কুল এখনো অনুমোদিত নয় অথবা স্থগিত রয়েছে। স্কুল অনুমোদিত হলে লগইন করতে পারবেন।"
+        }, 403);
+      }
+    } else {
+      return jsonResponse({
+        success: false,
+        message: "এই অ্যাকাউন্টের Admin Role সঠিক নয়।"
+      }, 403);
+    }
+
+    const session = await createSession(admin.username, env);
+
+    return jsonResponse({
+      success: true,
+      message: "লগইন সফল হয়েছে।",
+      role: admin.role,
+      school_id: admin.school_id
+    }, 200, {
+      "Set-Cookie":
+        `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
+    });
 
   } catch (error) {
-    return Response.json({
+    return jsonResponse({
       success: false,
-      message: "সার্ভারে সমস্যা হয়েছে।"
-    }, { status: 500 });
+      message: "লগইন করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+    }, 500);
   }
 }
