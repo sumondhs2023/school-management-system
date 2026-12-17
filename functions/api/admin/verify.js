@@ -1,8 +1,7 @@
 
 function base64urlToBytes(value) {
-  const base64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+  let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  base64 += "=".repeat((4 - base64.length % 4) % 4);
 
   const binary = atob(base64);
 
@@ -31,7 +30,6 @@ export async function onRequestGet({ request, env }) {
     }
 
     const parts = match[1].split(".");
-
     if (parts.length !== 2) {
       throw new Error("Invalid session");
     }
@@ -58,9 +56,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     const data = JSON.parse(
-      new TextDecoder().decode(
-        base64urlToBytes(payload)
-      )
+      new TextDecoder().decode(base64urlToBytes(payload))
     );
 
     if (
@@ -71,7 +67,6 @@ export async function onRequestGet({ request, env }) {
       throw new Error("Expired session");
     }
 
-    // Database থেকে Admin-এর Role যাচাই
     const admin = await env.DB.prepare(`
       SELECT id, username, role, school_id
       FROM admins
@@ -95,13 +90,25 @@ export async function onRequestGet({ request, env }) {
       }, { status: 403 });
     }
 
-    if (role === "super_admin" && admin.school_id !== null) {
-      throw new Error("Invalid super admin account");
+    // Super Admin যাচাই
+    if (role === "super_admin") {
+      if (admin.school_id !== null) {
+        throw new Error("Invalid super admin account");
+      }
+
+      return Response.json({
+        success: true,
+        role: "super_admin",
+        school_id: null,
+        username: admin.username,
+        applications: []
+      });
     }
 
+    // School Admin-এর স্কুল যাচাই
     if (
-      role === "school_admin" &&
-      (admin.school_id === null || admin.school_id === undefined)
+      admin.school_id === null ||
+      admin.school_id === undefined
     ) {
       return Response.json({
         success: false,
@@ -109,51 +116,58 @@ export async function onRequestGet({ request, env }) {
       }, { status: 403 });
     }
 
+    const school = await env.DB.prepare(`
+      SELECT id, eiin, school_name, status
+      FROM schools
+      WHERE id = ?
+      LIMIT 1
+    `).bind(admin.school_id).first();
+
+    if (!school) {
+      return Response.json({
+        success: false,
+        message: "এই অ্যাডমিনের স্কুল পাওয়া যায়নি।"
+      }, { status: 403 });
+    }
+
+    if (school.status !== "approved") {
+      return Response.json({
+        success: false,
+        message: "আপনার স্কুল বর্তমানে অনুমোদিত নয়। Super Admin-এর সঙ্গে যোগাযোগ করুন।"
+      }, { status: 403 });
+    }
+
+    // নিজের স্কুলের আবেদন
     let applications = [];
 
-    if (role === "super_admin") {
+    const columns = await env.DB.prepare(
+      "PRAGMA table_info(admissions)"
+    ).all();
+
+    const hasSchoolId = (columns.results || [])
+      .some(column => column.name === "school_id");
+
+    if (hasSchoolId) {
       const result = await env.DB.prepare(`
         SELECT application_id, academic_year, class,
                group_name, student_name, status
         FROM admissions
+        WHERE school_id = ?
         ORDER BY rowid DESC
         LIMIT 200
-      `).all();
+      `).bind(admin.school_id).all();
 
       applications = result.results || [];
-
-    } else {
-      // School Admin শুধু নিজের স্কুলের আবেদন দেখতে পারবে।
-      // পুরোনো admissions টেবিলে school_id না থাকলে
-      // কোনো স্কুলের তথ্য দেখানো হবে না।
-
-      const columns = await env.DB.prepare(
-        "PRAGMA table_info(admissions)"
-      ).all();
-
-      const hasSchoolId = (columns.results || [])
-        .some(column => column.name === "school_id");
-
-      if (hasSchoolId) {
-        const result = await env.DB.prepare(`
-          SELECT application_id, academic_year, class,
-                 group_name, student_name, status
-          FROM admissions
-          WHERE school_id = ?
-          ORDER BY rowid DESC
-          LIMIT 200
-        `).bind(admin.school_id).all();
-
-        applications = result.results || [];
-      }
     }
 
     return Response.json({
       success: true,
-      role: role,
+      role: "school_admin",
       school_id: admin.school_id,
+      eiin: school.eiin,
+      school_name: school.school_name,
       username: admin.username,
-      applications: applications
+      applications
     });
 
   } catch (error) {
