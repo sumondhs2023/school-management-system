@@ -59,7 +59,8 @@ async function getAdmin(request, env) {
 
   const school = await env.DB.prepare(`
     SELECT id, eiin, school_name, address, logo_url,
-           head_teacher_name, contact_mobile, email, status
+           banner_url, head_teacher_name, contact_mobile,
+           email, status
     FROM schools
     WHERE id = ?
     LIMIT 1
@@ -88,6 +89,7 @@ export async function onRequestGet({ request, env }) {
       success: true,
       school
     });
+
   } catch (error) {
     return response("অনুমতি নেই অথবা আবার লগইন করুন।", 401);
   }
@@ -107,18 +109,35 @@ export async function onRequestPut({ request, env }) {
     const head_teacher_name = String(body.head_teacher_name || "").trim();
     const contact_mobile = String(body.contact_mobile || "").trim();
     const email = String(body.email || "").trim();
+
     const logo_url = body.logo_url == null
       ? school.logo_url
       : String(body.logo_url).trim();
+
+    const banner_url = body.banner_url == null
+      ? school.banner_url
+      : String(body.banner_url).trim();
 
     if (!school_name || !address || !head_teacher_name || !contact_mobile) {
       return response("নাম, ঠিকানা, প্রধান শিক্ষকের নাম ও মোবাইল আবশ্যক।");
     }
 
-    if (school_name.length > 200 || address.length > 500 ||
-        head_teacher_name.length > 150 || contact_mobile.length > 30 ||
-        email.length > 150 || (logo_url && logo_url.length > 1000)) {
+    if (
+      school_name.length > 200 ||
+      address.length > 500 ||
+      head_teacher_name.length > 150 ||
+      contact_mobile.length > 30 ||
+      email.length > 150 ||
+      (logo_url && logo_url.length > 1000) ||
+      (banner_url && banner_url.length > 2000)
+    ) {
       return response("তথ্যের দৈর্ঘ্য অনুমোদিত সীমা অতিক্রম করেছে।");
+    }
+
+    for (const url of [logo_url, banner_url]) {
+      if (url && !/^https:\/\//i.test(url)) {
+        return response("লোগো ও ব্যানারের URL অবশ্যই HTTPS হতে হবে।");
+      }
     }
 
     await env.DB.prepare(`
@@ -128,7 +147,8 @@ export async function onRequestPut({ request, env }) {
           head_teacher_name = ?,
           contact_mobile = ?,
           email = ?,
-          logo_url = ?
+          logo_url = ?,
+          banner_url = ?
       WHERE id = ?
     `).bind(
       school_name,
@@ -137,12 +157,13 @@ export async function onRequestPut({ request, env }) {
       contact_mobile,
       email,
       logo_url || null,
+      banner_url || null,
       school.id
     ).run();
 
     return Response.json({
       success: true,
-      message: "স্কুলের প্রোফাইল আপডেট হয়েছে।"
+      message: "স্কুলের প্রোফাইল ও ব্যানার আপডেট হয়েছে।"
     });
 
   } catch (error) {
