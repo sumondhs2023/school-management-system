@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
+header{background:#12345a;color:white;padding:18px}
+header h2{margin:0}
+.container{padding:18px;max-width:1100px;margin:auto}
+.welcome{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001}
+.card h3{font-size:16px;margin-top:0}
+.card p{color:#64748b;font-size:13px}
+button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px}
+.logout{background:#dc3545;float:right}
+</style>
+</head>
+<body>
+
+<header>
+<button class="logout" onclick="logout()">Logout</button>
+<h2>School Admin Dashboard</h2>
+<p>স্কুল পরিচালনা প্যানেল</p>
+</header>
+
+<div class="container">
+<div class="welcome">
+<h2 id="schoolName">স্বাগতম</h2>
+<p>আপনার স্কুলের প্রশাসনিক ড্যাশবোর্ডে স্বাগতম।</p>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>ভর্তি ব্যবস্থাপনা</h3>
+<p>শিক্ষার্থীদের ভর্তি আবেদন পরিচালনা করুন।</p>
+<button onclick="openPage('admission')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>শিক্ষার্থী</h3>
+<p>শিক্ষার্থীদের তথ্য পরিচালনা করুন।</p>
+<button onclick="openPage('students')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>শিক্ষক</h3>
+<p>শিক্ষক ও কর্মচারীর তথ্য।</p>
+<button onclick="openPage('teachers')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>হাজিরা</h3>
+<p>শিক্ষার্থী ও শিক্ষকের উপস্থিতি।</p>
+<button onclick="openPage('attendance')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>পরীক্ষা ও ফলাফল</h3>
+<p>পরীক্ষা এবং ফলাফল পরিচালনা।</p>
+<button onclick="openPage('exams')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>ফি ও পেমেন্ট</h3>
+<p>শিক্ষার্থীদের ফি পরিচালনা।</p>
+<button onclick="openPage('fees')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>নোটিশ</h3>
+<p>স্কুলের নোটিশ প্রকাশ করুন।</p>
+<button onclick="openPage('notices')">প্রবেশ করুন</button>
+</div>
+
+<div class="card">
+<h3>স্কুল প্রোফাইল</h3>
+<p>স্কুলের তথ্য ও লোগো।</p>
+<button onclick="openPage('profile')">প্রবেশ করুন</button>
+</div>
+</div>
+</div>
+
+<script>
+async function checkLogin(){
+ try{
+  const res=await fetch('/api/admin/verify');
+  const data=await res.json();
+  if(!res.ok || !data.success){
+   location.href='/login.html';
+   return;
+  }
+  document.getElementById('schoolName').innerText=
+   data.school_name || 'School Admin';
+ }catch(e){
+  alert('লগইন যাচাই করা যায়নি।');
+ }
+}
+
+function openPage(page){
+ alert('এই মডিউলটি পরবর্তী ধাপে তৈরি করা হবে: '+page);
+}
+
+async function logout(){
+ await fetch('/api/admin/logout',{method:'POST'});
+ location.href='/login.html';
+}
+
+checkLogin();
+</script>
+
+</body>
+</html>
