@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172b4d;
+}
+header{
+ background:linear-gradient(120deg,#102b50,#155e75);
+ color:white;
+ padding:22px 16px;
+}
+header h2{margin:0 0 6px}
+header p{margin:0;font-size:14px}
+.container{padding:16px;max-width:900px;margin:auto}
+.card{
+ background:white;
+ padding:18px;
+ margin-bottom:15px;
+ border-radius:13px;
+ box-shadow:0 3px 12px #00000010;
+}
+.card h3{margin-top:0;color:#155e75}
+.profile{
+ display:flex;
+ align-items:center;
+ gap:15px;
+}
+.photo{
+ width:75px;height:75px;
+ border-radius:50%;
+ background:#dbeafe;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:30px;
+ overflow:hidden;
+}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{line-height:1.8;font-size:14px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.item{
+ background:#f8fafc;
+ border:1px solid #e2e8f0;
+ padding:16px;
+ border-radius:10px;
+ text-align:center;
+}
+.item strong{display:block;color:#155e75;margin-bottom:5px}
+button{
+ border:0;
+ padding:11px 16px;
+ border-radius:8px;
+ background:#dc2626;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+.notice{color:#64748b;font-size:14px}
+@media(max-width:500px){
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h2 id="schoolName">Teacher Portal</h2>
+ <p>শিক্ষক ড্যাশবোর্ড</p>
+</header>
+
+<div class="container">
+
+ <div class="card">
+  <div class="profile">
+   <div class="photo" id="photo">👨‍🏫</div>
+   <div>
+    <h3 id="teacherName">লোড হচ্ছে...</h3>
+    <div id="designation"></div>
+    <small id="username"></small>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>শিক্ষক পরিচিতি</h3>
+  <div class="info" id="profileInfo">
+   তথ্য লোড হচ্ছে...
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>আমার কাজ</h3>
+  <div class="grid">
+   <div class="item">
+    <strong>📚 বিষয় ও ক্লাস</strong>
+    <span>শীঘ্রই যুক্ত হবে</span>
+   </div>
+   <div class="item">
+    <strong>📅 ক্লাস রুটিন</strong>
+    <span>শীঘ্রই যুক্ত হবে</span>
+   </div>
+   <div class="item">
+    <strong>📝 উপস্থিতি</strong>
+    <span>শীঘ্রই যুক্ত হবে</span>
+   </div>
+   <div class="item">
+    <strong>📊 পরীক্ষার নম্বর</strong>
+    <span>শীঘ্রই যুক্ত হবে</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>স্কুলের তথ্য</h3>
+  <p id="schoolInfo">লোড হচ্ছে...</p>
+ </div>
+
+ <div class="card">
+  <button onclick="logout()">Logout</button>
+ </div>
+
+</div>
+
+<script>
+async function loadDashboard(){
+ try{
+  const response=await fetch("/api/admin/verify",{
+   method:"GET",
+   credentials:"include"
+  });
+
+  const data=await response.json();
+
+  if(!response.ok || !data.success){
+   location.href="/admin.html";
+   return;
+  }
+
+  if(data.role!=="teacher"){
+   location.href="/admin.html";
+   return;
+  }
+
+  const p=data.profile || {};
+
+  document.getElementById("schoolName").textContent=
+   data.school_name || "Teacher Portal";
+
+  document.getElementById("teacherName").textContent=
+   p.teacher_name || "শিক্ষক";
+
+  document.getElementById("designation").textContent=
+   p.designation || "শিক্ষক";
+
+  document.getElementById("username").textContent=
+   "Username: "+(data.username || "");
+
+  if(p.photo_url){
+   document.getElementById("photo").innerHTML=
+    '<img src="'+escapeHTML(p.photo_url)+'" alt="Teacher">';
+  }
+
+  document.getElementById("profileInfo").innerHTML=`
+   <b>নাম:</b> ${escapeHTML(p.teacher_name || "-")}<br>
+   <b>মোবাইল:</b> ${escapeHTML(p.mobile || "-")}<br>
+   <b>ইমেইল:</b> ${escapeHTML(p.email || "-")}<br>
+   <b>পদবি:</b> ${escapeHTML(p.designation || "-")}<br>
+   <b>শিক্ষাগত যোগ্যতা:</b> ${escapeHTML(p.qualification || "-")}<br>
+   <b>যোগদানের তারিখ:</b> ${escapeHTML(p.joining_date || "-")}
+  `;
+
+  document.getElementById("schoolInfo").textContent=
+   (data.school_name || "")+" | EIIN: "+(data.eiin || "");
+
+ }catch(error){
+  document.getElementById("teacherName").textContent=
+   "তথ্য লোড করা যায়নি";
+ }
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+async function logout(){
+ try{
+  await fetch("/api/admin/logout",{
+   method:"POST",
+   credentials:"include"
+  });
+ }catch(error){}
+ location.href="/admin.html";
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
