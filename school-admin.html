@@ -24,7 +24,15 @@ label{font-weight:bold;font-size:14px}
 .save{background:#16834a}
 .back{background:#64748b;margin-bottom:15px}
 #message{margin:12px 0;font-weight:bold}
-#logoPreview{max-width:120px;max-height:100px;display:none;margin:10px 0}
+.preview{
+max-width:100%;
+max-height:180px;
+display:none;
+margin:10px 0 18px;
+border-radius:8px;
+object-fit:contain;
+border:1px solid #ddd;
+}
 </style>
 </head>
 
@@ -89,7 +97,7 @@ label{font-weight:bold;font-size:14px}
 
 <div class="card">
 <h3>স্কুল প্রোফাইল</h3>
-<p>স্কুলের তথ্য ও লোগো পরিচালনা করুন।</p>
+<p>স্কুলের তথ্য, লোগো ও ব্যানার পরিচালনা করুন।</p>
 <button onclick="openPage('profile')">প্রবেশ করুন</button>
 </div>
 
@@ -102,7 +110,7 @@ label{font-weight:bold;font-size:14px}
 <button class="back" onclick="closeProfile()">← Dashboard-এ ফিরে যান</button>
 
 <h2>স্কুল প্রোফাইল</h2>
-<p>আপনার স্কুলের তথ্য দেখুন ও প্রয়োজন হলে আপডেট করুন।</p>
+<p>আপনার স্কুলের তথ্য, লোগো ও ব্যানার আপডেট করুন।</p>
 
 <div id="message"></div>
 
@@ -126,12 +134,27 @@ label{font-weight:bold;font-size:14px}
 <label>ইমেইল</label>
 <input id="email" type="email" maxlength="150">
 
-<label>স্কুলের লোগোর Image URL</label>
+<hr>
+
+<h3>স্কুলের লোগো</h3>
+
+<label>লোগোর Image URL</label>
 <input id="logo_url" type="url" placeholder="https://example.com/logo.png">
 
-<img id="logoPreview" alt="School Logo">
+<img id="logoPreview" class="preview" alt="School Logo">
 
-<button type="submit" class="save" id="saveButton">তথ্য সংরক্ষণ করুন</button>
+<hr>
+
+<h3>স্কুলের ব্যানার</h3>
+
+<label>ব্যানারের Image URL</label>
+<input id="banner_url" type="url" placeholder="https://example.com/banner.jpg">
+
+<img id="bannerPreview" class="preview" alt="School Banner">
+
+<button type="submit" class="save" id="saveButton">
+তথ্য সংরক্ষণ করুন
+</button>
 
 </form>
 </div>
@@ -199,8 +222,10 @@ async function loadProfile(){
   document.getElementById('contact_mobile').value=s.contact_mobile || '';
   document.getElementById('email').value=s.email || '';
   document.getElementById('logo_url').value=s.logo_url || '';
+  document.getElementById('banner_url').value=s.banner_url || '';
 
   showLogo(s.logo_url);
+  showBanner(s.banner_url);
 
   message.innerText='স্কুলের তথ্য লোড হয়েছে।';
 
@@ -216,12 +241,29 @@ function showLogo(url){
   img.src=url;
   img.style.display='block';
  }else{
+  img.removeAttribute('src');
+  img.style.display='none';
+ }
+}
+
+function showBanner(url){
+ const img=document.getElementById('bannerPreview');
+
+ if(url){
+  img.src=url;
+  img.style.display='block';
+ }else{
+  img.removeAttribute('src');
   img.style.display='none';
  }
 }
 
 document.getElementById('logo_url').addEventListener('input',function(){
  showLogo(this.value);
+});
+
+document.getElementById('banner_url').addEventListener('input',function(){
+ showBanner(this.value);
 });
 
 document.getElementById('profileForm').addEventListener('submit',async function(e){
@@ -240,7 +282,8 @@ document.getElementById('profileForm').addEventListener('submit',async function(
   head_teacher_name:document.getElementById('head_teacher_name').value.trim(),
   contact_mobile:document.getElementById('contact_mobile').value.trim(),
   email:document.getElementById('email').value.trim(),
-  logo_url:document.getElementById('logo_url').value.trim()
+  logo_url:document.getElementById('logo_url').value.trim(),
+  banner_url:document.getElementById('banner_url').value.trim()
  };
 
  try{
@@ -255,7 +298,7 @@ document.getElementById('profileForm').addEventListener('submit',async function(
   if(!res.ok || !data.success){
    message.innerText=data.message || 'তথ্য সংরক্ষণ হয়নি।';
   }else{
-   message.innerText='সফলভাবে স্কুলের তথ্য আপডেট হয়েছে।';
+   message.innerText='সফলভাবে স্কুলের তথ্য ও ব্যানার আপডেট হয়েছে।';
    document.getElementById('schoolName').innerText=body.school_name;
   }
 
