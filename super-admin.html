@@ -93,14 +93,13 @@ button{padding:10px}
 </div>
 </div>
 
-<!-- School registration form -->
 <div class="panel hidden" id="schoolForm">
 <h3 id="formTitle">নতুন স্কুল নিবন্ধন</h3>
 <form id="registerForm">
 <div class="form-grid">
 <div><label>EIIN নম্বর *</label><input name="eiin" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="৬ সংখ্যার EIIN"></div>
 <div><label>স্কুলের নাম *</label><input name="school_name" required maxlength="200" placeholder="স্কুলের নাম"></div>
-<div><label>ঠিকানা</label><input name="address" maxlength="500" placeholder="স্কুলের ঠিকানা"></div>
+<div><label>ঠিকানা *</label><input name="address" required maxlength="500" placeholder="স্কুলের ঠিকানা"></div>
 <div><label>প্রধান শিক্ষকের নাম</label><input name="head_teacher_name" maxlength="150" placeholder="প্রধান শিক্ষকের নাম"></div>
 <div><label>মোবাইল নম্বর</label><input name="contact_mobile" maxlength="30" placeholder="মোবাইল নম্বর"></div>
 <div><label>ইমেইল</label><input name="email" type="email" maxlength="150" placeholder="ইমেইল ঠিকানা"></div>
@@ -111,30 +110,24 @@ button{padding:10px}
 <div id="message"></div>
 </div>
 
-<!-- School Admin form -->
 <div class="panel hidden" id="adminForm">
 <h3>🔐 নতুন School Admin Account</h3>
-<p class="note">শুধু অনুমোদিত স্কুলের জন্য Admin Account তৈরি করা যাবে। প্রতিটি স্কুলে একটি School Admin Account তৈরি করা যাবে।</p>
-
+<p class="note">শুধু অনুমোদিত স্কুলের জন্য Admin Account তৈরি করা যাবে।</p>
 <form id="createAdminForm">
 <label>স্কুল নির্বাচন করুন *</label>
 <select name="school_id" id="adminSchoolSelect" required>
 <option value="">স্কুল লোড হচ্ছে...</option>
 </select>
-
 <label>Admin Username *</label>
 <input name="username" required minlength="4" maxlength="30" pattern="[A-Za-z0-9_.-]+" placeholder="Admin Username">
-
 <label>Password *</label>
 <input name="password" type="password" required minlength="8" maxlength="128" placeholder="কমপক্ষে ৮ অক্ষর">
-
 <button type="submit" id="adminSubmitBtn">Admin Account তৈরি করুন</button>
 <button type="button" class="secondary" onclick="hideAdminForm()">বন্ধ করুন</button>
 </form>
 <div id="adminMessage"></div>
 </div>
 
-<!-- School list -->
 <div class="panel">
 <div class="top">
 <h3>📚 নিবন্ধিত স্কুলের তালিকা</h3>
@@ -160,20 +153,23 @@ button{padding:10px}
 let editingSchoolId=null;
 let allSchools=[];
 
-/* API routes */
-const API="/api/super-admin/school";
+const API="/api/super-admin/schools";
 const ADMIN_API="/api/super-admin/school-admin";
 
 const statusLabels={
 pending:"অপেক্ষমাণ",
 approved:"অনুমোদিত",
 rejected:"বাতিল",
-suspended:"সাময়িক বন্ধ"
+suspended:"সাময়িক বন্ধ",
+temporarily_closed:"সাময়িক বন্ধ"
 };
 
 async function checkAccess(){
 try{
-const response=await fetch("/api/admin/verify",{credentials:"same-origin",cache:"no-store"});
+const response=await fetch("/api/admin/verify",{
+credentials:"same-origin",
+cache:"no-store"
+});
 const data=await response.json();
 
 if(!response.ok||!data.success||data.role!=="super_admin"){
@@ -189,7 +185,6 @@ return false;
 }
 }
 
-/* School form */
 function showRegisterForm(){
 editingSchoolId=null;
 const form=document.getElementById("registerForm");
@@ -227,7 +222,7 @@ function updateStatistics(schools){
 document.getElementById("totalSchools").textContent=schools.length;
 document.getElementById("approvedSchools").textContent=schools.filter(s=>s.status==="approved").length;
 document.getElementById("pendingSchools").textContent=schools.filter(s=>s.status==="pending").length;
-document.getElementById("otherSchools").textContent=schools.filter(s=>["rejected","suspended"].includes(s.status)).length;
+document.getElementById("otherSchools").textContent=schools.filter(s=>["rejected","suspended","temporarily_closed"].includes(s.status)).length;
 }
 
 function addCell(row,value){
@@ -251,18 +246,29 @@ const list=document.getElementById("schoolList");
 list.innerHTML='<div class="empty">তথ্য লোড হচ্ছে...</div>';
 
 try{
-const response=await fetch(API,{credentials:"same-origin",cache:"no-store"});
+const response=await fetch(API,{
+credentials:"same-origin",
+cache:"no-store"
+});
 const data=await response.json();
 
 if(!response.ok||!data.success){
+allSchools=[];
+updateStatistics(allSchools);
 list.textContent=data.message||"তথ্য পাওয়া যায়নি।";
 return;
 }
 
-allSchools=data.schools||[];
+allSchools=Array.isArray(data.schools)?data.schools:
+Array.isArray(data.data)?data.data:
+Array.isArray(data)?data:[];
+
 updateStatistics(allSchools);
 renderSchools();
+
 }catch(error){
+allSchools=[];
+updateStatistics(allSchools);
 list.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
 }
 }
@@ -273,7 +279,9 @@ const search=document.getElementById("searchInput").value.trim().toLowerCase();
 const filter=document.getElementById("statusFilter").value;
 
 const schools=allSchools.filter(s=>{
-const matchesSearch=String(s.school_name||"").toLowerCase().includes(search)||String(s.eiin||"").toLowerCase().includes(search);
+const matchesSearch=
+String(s.school_name||"").toLowerCase().includes(search)||
+String(s.eiin||"").toLowerCase().includes(search);
 return matchesSearch&&(!filter||s.status===filter);
 });
 
@@ -294,6 +302,7 @@ headRow.appendChild(th);
 
 thead.appendChild(headRow);
 table.appendChild(thead);
+
 const tbody=document.createElement("tbody");
 
 schools.forEach(s=>{
@@ -314,10 +323,18 @@ tr.appendChild(statusTd);
 const actionTd=document.createElement("td");
 actionTd.className="actions";
 
-if(s.status!=="approved")makeButton(actionTd,"Approve","activate",()=>changeStatus(s.id,"approved"));
-if(s.status!=="rejected")makeButton(actionTd,"Reject / Cancel","reject",()=>changeStatus(s.id,"rejected"));
-if(s.status==="approved")makeButton(actionTd,"Suspend","suspend",()=>changeStatus(s.id,"suspended"));
-if(s.status==="suspended")makeButton(actionTd,"Activate","activate",()=>changeStatus(s.id,"approved"));
+if(s.status!=="approved"){
+makeButton(actionTd,"Approve","activate",()=>changeStatus(s.id,"approved"));
+}
+if(s.status!=="rejected"){
+makeButton(actionTd,"Reject / Cancel","reject",()=>changeStatus(s.id,"rejected"));
+}
+if(s.status==="approved"){
+makeButton(actionTd,"Suspend","suspend",()=>changeStatus(s.id,"suspended"));
+}
+if(s.status==="suspended"){
+makeButton(actionTd,"Activate","activate",()=>changeStatus(s.id,"approved"));
+}
 
 makeButton(actionTd,"Edit","edit",()=>editSchool(s));
 makeButton(actionTd,"Delete","delete",()=>deleteSchool(s.id,s.school_name));
@@ -334,7 +351,12 @@ list.replaceChildren(wrap);
 }
 
 async function changeStatus(id,status){
-const labels={approved:"Approve / Activate",rejected:"Reject / Cancel",suspended:"Suspend"};
+const labels={
+approved:"Approve / Activate",
+rejected:"Reject / Cancel",
+suspended:"Suspend"
+};
+
 if(!confirm("আপনি কি স্কুলটির অবস্থা পরিবর্তন করতে চান?\nনতুন অবস্থা: "+labels[status]))return;
 
 try{
@@ -344,16 +366,23 @@ credentials:"same-origin",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({school_id:id,status:status})
 });
+
 const data=await response.json();
 alert(data.message||"কাজ সম্পন্ন হয়নি।");
-if(response.ok&&data.success)await loadSchools();
+
+if(response.ok&&data.success){
+await loadSchools();
+}
 }catch(error){
 alert("সার্ভারের সঙ্গে সংযোগ করা যায়নি।");
 }
 }
 
 async function deleteSchool(id,name){
-const answer=prompt("সতর্কতা: স্কুলের নিবন্ধন স্থায়ীভাবে Delete হবে।\nস্কুল: "+name+"\n\nনিশ্চিত করতে DELETE লিখুন।");
+const answer=prompt(
+"সতর্কতা: স্কুলের নিবন্ধন স্থায়ীভাবে Delete হবে।\nস্কুল: "+name+"\n\nনিশ্চিত করতে DELETE লিখুন।"
+);
+
 if(answer!=="DELETE")return;
 
 try{
@@ -363,17 +392,21 @@ credentials:"same-origin",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({school_id:id})
 });
+
 const data=await response.json();
 alert(data.message||"কাজ সম্পন্ন হয়নি।");
-if(response.ok&&data.success)await loadSchools();
+
+if(response.ok&&data.success){
+await loadSchools();
+}
 }catch(error){
 alert("সার্ভারের সঙ্গে সংযোগ করা যায়নি।");
 }
 }
 
-/* Register and edit submit */
 document.getElementById("registerForm").addEventListener("submit",async function(e){
 e.preventDefault();
+
 const form=this;
 const btn=document.getElementById("submitBtn");
 const message=document.getElementById("message");
@@ -423,7 +456,6 @@ btn.textContent=editingSchoolId!==null?"পরিবর্তন সংরক্
 }
 });
 
-/* School Admin management */
 function showAdminForm(){
 document.getElementById("adminForm").classList.remove("hidden");
 document.getElementById("adminMessage").textContent="";
@@ -441,7 +473,10 @@ const select=document.getElementById("adminSchoolSelect");
 select.innerHTML='<option value="">স্কুল লোড হচ্ছে...</option>';
 
 try{
-const response=await fetch(ADMIN_API,{credentials:"same-origin",cache:"no-store"});
+const response=await fetch(ADMIN_API,{
+credentials:"same-origin",
+cache:"no-store"
+});
 const data=await response.json();
 
 if(!response.ok||!data.success){
@@ -455,7 +490,7 @@ select.innerHTML='<option value="">স্কুল নির্বাচন ক�
 
 schools.forEach(s=>{
 const option=document.createElement("option");
-option.value=s.id;
+option.value=s.school_id||s.id;
 option.textContent=s.school_name+" (EIIN: "+s.eiin+")"+(s.admin_username?" — Admin আছে":"");
 if(s.admin_username)option.disabled=true;
 select.appendChild(option);
@@ -464,6 +499,7 @@ select.appendChild(option);
 if(!schools.length){
 select.innerHTML='<option value="">কোনো অনুমোদিত স্কুল নেই</option>';
 }
+
 }catch(error){
 select.innerHTML='<option value="">সার্ভারের সঙ্গে সংযোগ হয়নি</option>';
 }
@@ -496,7 +532,7 @@ message.textContent=data.message||"কাজ সম্পন্ন হয়নি�
 message.style.color=response.ok&&data.success?"green":"red";
 
 if(response.ok&&data.success){
-alert("School Admin Account তৈরি হয়েছে।\nUsername: "+payload.username+"\nPassword: আপনার দেওয়া Password");
+alert("School Admin Account তৈরি হয়েছে।\nUsername: "+payload.username);
 form.reset();
 await loadApprovedSchoolsForAdmin();
 }
@@ -508,16 +544,17 @@ btn.disabled=false;
 }
 });
 
-/* Logout */
 async function logout(){
 try{
-await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin"});
+await fetch("/api/admin/logout",{
+method:"POST",
+credentials:"same-origin"
+});
 }finally{
 location.href="/admin.html";
 }
 }
 
-/* Start */
 (async function(){
 const allowed=await checkAccess();
 if(allowed)await loadSchools();
