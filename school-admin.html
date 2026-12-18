@@ -1,24 +1,33 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Admin Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
 header{background:#12345a;color:white;padding:18px}
 header h2{margin:0}
 .container{padding:18px;max-width:1100px;margin:auto}
-.welcome{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
+.welcome,.card,.profile-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001}
 .card h3{font-size:16px;margin-top:0}
 .card p{color:#64748b;font-size:13px}
-button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px}
+button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer}
 .logout{background:#dc3545;float:right}
+.profile-box{display:none}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+.save{background:#16834a}
+.back{background:#64748b;margin-bottom:15px}
+#message{margin:12px 0;font-weight:bold}
+#logoPreview{max-width:120px;max-height:100px;display:none;margin:10px 0}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -28,12 +37,14 @@ button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7
 </header>
 
 <div class="container">
+
 <div class="welcome">
 <h2 id="schoolName">স্বাগতম</h2>
 <p>আপনার স্কুলের প্রশাসনিক ড্যাশবোর্ডে স্বাগতম।</p>
 </div>
 
-<div class="grid">
+<div class="grid" id="dashboard">
+
 <div class="card">
 <h3>ভর্তি ব্যবস্থাপনা</h3>
 <p>শিক্ষার্থীদের ভর্তি আবেদন পরিচালনা করুন।</p>
@@ -78,31 +89,183 @@ button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7
 
 <div class="card">
 <h3>স্কুল প্রোফাইল</h3>
-<p>স্কুলের তথ্য ও লোগো।</p>
+<p>স্কুলের তথ্য ও লোগো পরিচালনা করুন।</p>
 <button onclick="openPage('profile')">প্রবেশ করুন</button>
 </div>
+
 </div>
+
+<!-- School Profile -->
+
+<div class="profile-box" id="profileBox">
+
+<button class="back" onclick="closeProfile()">← Dashboard-এ ফিরে যান</button>
+
+<h2>স্কুল প্রোফাইল</h2>
+<p>আপনার স্কুলের তথ্য দেখুন ও প্রয়োজন হলে আপডেট করুন।</p>
+
+<div id="message"></div>
+
+<form id="profileForm">
+
+<label>EIIN নম্বর</label>
+<input id="eiin" readonly>
+
+<label>স্কুলের নাম</label>
+<input id="school_name" required maxlength="200">
+
+<label>স্কুলের ঠিকানা</label>
+<input id="address" required maxlength="500">
+
+<label>প্রধান শিক্ষকের নাম</label>
+<input id="head_teacher_name" required maxlength="150">
+
+<label>যোগাযোগের মোবাইল</label>
+<input id="contact_mobile" required maxlength="30">
+
+<label>ইমেইল</label>
+<input id="email" type="email" maxlength="150">
+
+<label>স্কুলের লোগোর Image URL</label>
+<input id="logo_url" type="url" placeholder="https://example.com/logo.png">
+
+<img id="logoPreview" alt="School Logo">
+
+<button type="submit" class="save" id="saveButton">তথ্য সংরক্ষণ করুন</button>
+
+</form>
+</div>
+
 </div>
 
 <script>
+
 async function checkLogin(){
  try{
   const res=await fetch('/api/admin/verify');
   const data=await res.json();
-  if(!res.ok || !data.success){
+
+  if(!res.ok || !data.success ||
+     data.role!=='school_admin'){
    location.href='/login.html';
    return;
   }
+
   document.getElementById('schoolName').innerText=
    data.school_name || 'School Admin';
+
  }catch(e){
   alert('লগইন যাচাই করা যায়নি।');
  }
 }
 
 function openPage(page){
+
+ if(page==='profile'){
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('profileBox').style.display='block';
+  loadProfile();
+  return;
+ }
+
  alert('এই মডিউলটি পরবর্তী ধাপে তৈরি করা হবে: '+page);
 }
+
+function closeProfile(){
+ document.getElementById('profileBox').style.display='none';
+ document.getElementById('dashboard').style.display='grid';
+}
+
+async function loadProfile(){
+
+ const message=document.getElementById('message');
+ message.innerText='তথ্য লোড হচ্ছে...';
+
+ try{
+  const res=await fetch('/api/admin/school-profile');
+  const data=await res.json();
+
+  if(!res.ok || !data.success){
+   message.innerText=data.message || 'তথ্য পাওয়া যায়নি।';
+   return;
+  }
+
+  const s=data.school;
+
+  document.getElementById('eiin').value=s.eiin || '';
+  document.getElementById('school_name').value=s.school_name || '';
+  document.getElementById('address').value=s.address || '';
+  document.getElementById('head_teacher_name').value=s.head_teacher_name || '';
+  document.getElementById('contact_mobile').value=s.contact_mobile || '';
+  document.getElementById('email').value=s.email || '';
+  document.getElementById('logo_url').value=s.logo_url || '';
+
+  showLogo(s.logo_url);
+
+  message.innerText='স্কুলের তথ্য লোড হয়েছে।';
+
+ }catch(e){
+  message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
+ }
+}
+
+function showLogo(url){
+ const img=document.getElementById('logoPreview');
+
+ if(url){
+  img.src=url;
+  img.style.display='block';
+ }else{
+  img.style.display='none';
+ }
+}
+
+document.getElementById('logo_url').addEventListener('input',function(){
+ showLogo(this.value);
+});
+
+document.getElementById('profileForm').addEventListener('submit',async function(e){
+
+ e.preventDefault();
+
+ const button=document.getElementById('saveButton');
+ const message=document.getElementById('message');
+
+ button.disabled=true;
+ button.innerText='সংরক্ষণ হচ্ছে...';
+
+ const body={
+  school_name:document.getElementById('school_name').value.trim(),
+  address:document.getElementById('address').value.trim(),
+  head_teacher_name:document.getElementById('head_teacher_name').value.trim(),
+  contact_mobile:document.getElementById('contact_mobile').value.trim(),
+  email:document.getElementById('email').value.trim(),
+  logo_url:document.getElementById('logo_url').value.trim()
+ };
+
+ try{
+  const res=await fetch('/api/admin/school-profile',{
+   method:'PUT',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(body)
+  });
+
+  const data=await res.json();
+
+  if(!res.ok || !data.success){
+   message.innerText=data.message || 'তথ্য সংরক্ষণ হয়নি।';
+  }else{
+   message.innerText='সফলভাবে স্কুলের তথ্য আপডেট হয়েছে।';
+   document.getElementById('schoolName').innerText=body.school_name;
+  }
+
+ }catch(e){
+  message.innerText='সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।';
+ }
+
+ button.disabled=false;
+ button.innerText='তথ্য সংরক্ষণ করুন';
+});
 
 async function logout(){
  await fetch('/api/admin/logout',{method:'POST'});
@@ -110,6 +273,7 @@ async function logout(){
 }
 
 checkLogin();
+
 </script>
 
 </body>
