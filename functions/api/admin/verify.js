@@ -11,62 +11,73 @@ function base64urlToBytes(value) {
   );
 }
 
+async function getSession(request, env) {
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(
+    /(?:^|;\s*)admin_session=([^;]+)/
+  );
+
+  if (!match) {
+    throw new Error("Session missing");
+  }
+
+  const parts = match[1].split(".");
+  if (parts.length !== 2) {
+    throw new Error("Invalid session");
+  }
+
+  const [payload, signature] = parts;
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.SESSION_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+
+  const valid = await crypto.subtle.verify(
+    "HMAC",
+    key,
+    base64urlToBytes(signature),
+    new TextEncoder().encode(payload)
+  );
+
+  if (!valid) {
+    throw new Error("Invalid signature");
+  }
+
+  const data = JSON.parse(
+    new TextDecoder().decode(base64urlToBytes(payload))
+  );
+
+  if (
+    !data.username ||
+    !Number.isFinite(data.exp) ||
+    data.exp < Date.now()
+  ) {
+    throw new Error("Expired session");
+  }
+
+  return data;
+}
+
+function fail(message, status = 401) {
+  return Response.json({
+    success: false,
+    message
+  }, { status });
+}
+
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
       throw new Error("Server configuration missing");
     }
 
-    const cookie = request.headers.get("Cookie") || "";
-    const match = cookie.match(
-      /(?:^|;\s*)admin_session=([^;]+)/
-    );
+    const data = await getSession(request, env);
 
-    if (!match) {
-      return Response.json({
-        success: false,
-        message: "আগে অ্যাডমিন লগইন করুন।"
-      }, { status: 401 });
-    }
-
-    const parts = match[1].split(".");
-    if (parts.length !== 2) {
-      throw new Error("Invalid session");
-    }
-
-    const [payload, signature] = parts;
-
-    const key = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(env.SESSION_SECRET),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-
-    const valid = await crypto.subtle.verify(
-      "HMAC",
-      key,
-      base64urlToBytes(signature),
-      new TextEncoder().encode(payload)
-    );
-
-    if (!valid) {
-      throw new Error("Invalid signature");
-    }
-
-    const data = JSON.parse(
-      new TextDecoder().decode(base64urlToBytes(payload))
-    );
-
-    if (
-      !data.username ||
-      !Number.isFinite(data.exp) ||
-      data.exp < Date.now()
-    ) {
-      throw new Error("Expired session");
-    }
-
+    // পুরোনো Admin এবং নতুন Admin Session
     const admin = await env.DB.prepare(`
       SELECT id, username, role, school_id
       FROM admins
@@ -74,106 +85,164 @@ export async function onRequestGet({ request, env }) {
       LIMIT 1
     `).bind(data.username).first();
 
-    if (!admin) {
-      return Response.json({
-        success: false,
-        message: "অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।"
-      }, { status: 401 });
-    }
+    if (admin) {
+      const role = admin.role || "school_admin";
 
-    const role = admin.role || "school_admin";
+      if (data.role && data.role !== role) {
+        return fail("অ্যাকাউন্টের Role পরিবর্তিত হয়েছে। আবার লগইন করুন।");
+      }
 
-    if (!["super_admin", "school_admin"].includes(role)) {
-      return Response.json({
-        success: false,
-        message: "এই অ্যাকাউন্টের অনুমতি নেই।"
-      }, { status: 403 });
-    }
+      if (!["super_admin", "school_admin"].includes(role)) {
+        return fail("এই অ্যাকাউন্টের অনুমতি নেই।", 403);
+      }
 
-    // Super Admin যাচাই
-    if (role === "super_admin") {
-      if (admin.school_id !== null) {
-        throw new Error("Invalid super admin account");
+      if (role === "super_admin") {
+        if (admin.school_id !== null) {
+          throw new Error("Invalid super admin");
+        }
+
+        return Response.json({
+          success: true,
+          role: "super_admin",
+          school_id: null,
+          username: admin.username,
+          applications: []
+        });
+      }
+
+      if (
+        admin.school_id === null ||
+        admin.school_id === undefined
+      ) {
+        return fail("এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।", 403);
+      }
+
+      const school = await env.DB.prepare(`
+        SELECT id, eiin, school_name, status, logo_url
+        FROM schools
+        WHERE id = ?
+        LIMIT 1
+      `).bind(admin.school_id).first();
+
+      if (!school || school.status !== "approved") {
+        return fail("আপনার স্কুল বর্তমানে অনুমোদিত নয়।", 403);
+      }
+
+      const columns = await env.DB.prepare(
+        "PRAGMA table_info(admissions)"
+      ).all();
+
+      const hasSchoolId = (columns.results || [])
+        .some(column => column.name === "school_id");
+
+      let applications = [];
+
+      if (hasSchoolId) {
+        const result = await env.DB.prepare(`
+          SELECT application_id, academic_year, class,
+                 group_name, student_name, status
+          FROM admissions
+          WHERE school_id = ?
+          ORDER BY rowid DESC
+          LIMIT 200
+        `).bind(admin.school_id).all();
+
+        applications = result.results || [];
       }
 
       return Response.json({
         success: true,
-        role: "super_admin",
-        school_id: null,
+        role: "school_admin",
+        school_id: admin.school_id,
+        eiin: school.eiin,
+        school_name: school.school_name,
+        logo_url: school.logo_url,
         username: admin.username,
-        applications: []
+        applications
       });
     }
 
-    // School Admin-এর স্কুল যাচাই
+    // Teacher / Student Session যাচাই
+    const account = await env.DB.prepare(`
+      SELECT id, username, role, school_id,
+             teacher_id, student_id, status
+      FROM portal_accounts
+      WHERE username = ?
+      LIMIT 1
+    `).bind(data.username).first();
+
+    if (!account) {
+      return fail("অ্যাকাউন্ট পাওয়া যায়নি।", 401);
+    }
+
     if (
-      admin.school_id === null ||
-      admin.school_id === undefined
+      !["teacher", "student"].includes(account.role) ||
+      data.role !== account.role
     ) {
-      return Response.json({
-        success: false,
-        message: "এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।"
-      }, { status: 403 });
+      return fail("অ্যাকাউন্টের অনুমতি সঠিক নয়।", 403);
+    }
+
+    if (account.status !== "active") {
+      return fail("আপনার অ্যাকাউন্ট বর্তমানে সক্রিয় নয়।", 403);
     }
 
     const school = await env.DB.prepare(`
-      SELECT id, eiin, school_name, status
+      SELECT id, eiin, school_name, status, logo_url
       FROM schools
       WHERE id = ?
       LIMIT 1
-    `).bind(admin.school_id).first();
+    `).bind(account.school_id).first();
 
-    if (!school) {
-      return Response.json({
-        success: false,
-        message: "এই অ্যাডমিনের স্কুল পাওয়া যায়নি।"
-      }, { status: 403 });
+    if (!school || school.status !== "approved") {
+      return fail("আপনার স্কুল বর্তমানে অনুমোদিত নয়।", 403);
     }
 
-    if (school.status !== "approved") {
-      return Response.json({
-        success: false,
-        message: "আপনার স্কুল বর্তমানে অনুমোদিত নয়। Super Admin-এর সঙ্গে যোগাযোগ করুন।"
-      }, { status: 403 });
+    let profile = null;
+
+    if (account.role === "teacher") {
+      profile = await env.DB.prepare(`
+        SELECT id, teacher_name, mobile, email,
+               designation, qualification, photo_url,
+               joining_date, status
+        FROM teachers
+        WHERE id = ? AND school_id = ?
+        LIMIT 1
+      `).bind(account.teacher_id, account.school_id).first();
+
+      if (!profile || profile.status !== "active") {
+        return fail("শিক্ষকের প্রোফাইল পাওয়া যায়নি অথবা নিষ্ক্রিয়।", 403);
+      }
     }
 
-    // নিজের স্কুলের আবেদন
-    let applications = [];
+    if (account.role === "student") {
+      profile = await env.DB.prepare(`
+        SELECT id, student_name, father_name, mother_name,
+               class, mobile, roll_no, registration_no, status
+        FROM students
+        WHERE id = ? AND school_id = ?
+        LIMIT 1
+      `).bind(account.student_id, account.school_id).first();
 
-    const columns = await env.DB.prepare(
-      "PRAGMA table_info(admissions)"
-    ).all();
-
-    const hasSchoolId = (columns.results || [])
-      .some(column => column.name === "school_id");
-
-    if (hasSchoolId) {
-      const result = await env.DB.prepare(`
-        SELECT application_id, academic_year, class,
-               group_name, student_name, status
-        FROM admissions
-        WHERE school_id = ?
-        ORDER BY rowid DESC
-        LIMIT 200
-      `).bind(admin.school_id).all();
-
-      applications = result.results || [];
+      if (!profile) {
+        return fail("শিক্ষার্থীর তথ্য পাওয়া যায়নি।", 403);
+      }
     }
 
     return Response.json({
       success: true,
-      role: "school_admin",
-      school_id: admin.school_id,
+      role: account.role,
+      username: account.username,
+      school_id: account.school_id,
       eiin: school.eiin,
       school_name: school.school_name,
-      username: admin.username,
-      applications
+      logo_url: school.logo_url,
+      profile
     });
 
   } catch (error) {
-    return Response.json({
-      success: false,
-      message: "তথ্য পাওয়া যায়নি অথবা লগইন সঠিক নয়।"
-    }, { status: 401 });
+    return fail(
+      "লগইন সঠিক নয় অথবা Session শেষ হয়েছে। আবার লগইন করুন।",
+      401
+    );
   }
 }
