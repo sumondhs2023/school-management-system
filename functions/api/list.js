@@ -1,84 +1,164 @@
 
 function base64urlToBytes(value) {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  base64 += "=".repeat((4 - base64.length % 4) % 4);
+
   const binary = atob(base64);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+
+  return Uint8Array.from(
+    binary,
+    c => c.charCodeAt(0)
+  );
 }
 
-async function verifyAdmin(request, env) {
+async function getSession(request, env) {
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
+  const match = cookie.match(
+    /(?:^|;\s*)admin_session=([^;]+)/
+  );
 
-  if (!match || !env.SESSION_SECRET) return false;
+  if (!match) throw new Error("Session missing");
 
-  try {
-    const parts = match[1].split(".");
-    if (parts.length !== 2) return false;
+  const parts = match[1].split(".");
+  if (parts.length !== 2) throw new Error("Invalid session");
 
-    const [payload, signature] = parts;
+  const [payload, signature] = parts;
 
-    const key = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(env.SESSION_SECRET),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.SESSION_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
 
-    const valid = await crypto.subtle.verify(
-      "HMAC",
-      key,
-      base64urlToBytes(signature),
-      new TextEncoder().encode(payload)
-    );
+  const valid = await crypto.subtle.verify(
+    "HMAC",
+    key,
+    base64urlToBytes(signature),
+    new TextEncoder().encode(payload)
+  );
 
-    if (!valid) return false;
+  if (!valid) throw new Error("Invalid signature");
 
-    const data = JSON.parse(
-      new TextDecoder().decode(base64urlToBytes(payload))
-    );
+  const data = JSON.parse(
+    new TextDecoder().decode(base64urlToBytes(payload))
+  );
 
-    return !!data.username && data.exp >= Date.now();
-  } catch {
-    return false;
+  if (
+    !data.username ||
+    !Number.isFinite(data.exp) ||
+    data.exp < Date.now()
+  ) {
+    throw new Error("Expired session");
   }
+
+  return data;
+}
+
+function response(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" }
+  });
 }
 
 export async function onRequestGet({ request, env }) {
   try {
-    if (!(await verifyAdmin(request, env))) {
-      return Response.json(
-        { success: false, message: "অনুমতি নেই।" },
-        { status: 401 }
-      );
+    if (!env.DB || !env.SESSION_SECRET) {
+      return response({
+        success: false,
+        message: "সার্ভার কনফিগারেশন পাওয়া যায়নি।"
+      }, 500);
     }
 
-    if (!env.DB) {
-      return Response.json(
-        { success: false, message: "ডেটাবেজ পাওয়া যায়নি।" },
-        { status: 500 }
-      );
+    // লগইন Session যাচাই
+    const session = await getSession(request, env);
+
+    // Admin account যাচাই
+    const admin = await env.DB.prepare(`
+      SELECT id, username, role, school_id
+      FROM admins
+      WHERE username = ?
+      LIMIT 1
+    `).bind(session.username).first();
+
+    if (!admin) {
+      return response({
+        success: false,
+        message: "অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।"
+      }, 401);
     }
 
+    const role = admin.role || "school_admin";
+
+    if (session.role && session.role !== role) {
+      return response({
+        success: false,
+        message: "আবার লগইন করুন।"
+      }, 401);
+    }
+
+    // শুধু School Admin নিজের স্কুলের আবেদন দেখতে পারবে
+    if (role !== "school_admin") {
+      return response({
+        success: false,
+        message: "এই তালিকা দেখার অনুমতি নেই।"
+      }, 403);
+    }
+
+    if (
+      admin.school_id === null ||
+      admin.school_id === undefined
+    ) {
+      return response({
+        success: false,
+        message: "আপনার অ্যাকাউন্টের সঙ্গে স্কুল যুক্ত নেই।"
+      }, 403);
+    }
+
+    // স্কুলের অনুমোদন যাচাই
+    const school = await env.DB.prepare(`
+      SELECT id, school_name, eiin, status
+      FROM schools
+      WHERE id = ?
+      LIMIT 1
+    `).bind(admin.school_id).first();
+
+    if (!school || school.status !== "approved") {
+      return response({
+        success: false,
+        message: "আপনার স্কুল অনুমোদিত নয়।"
+      }, 403);
+    }
+
+    // শুধু নিজের স্কুলের আবেদন
     const result = await env.DB.prepare(`
-      SELECT application_id, academic_year, class,
-      group_name, student_name, application_data,
-      documents, status
+      SELECT
+        application_id,
+        academic_year,
+        class,
+        group_name,
+        student_name,
+        status
       FROM admissions
+      WHERE school_id = ?
       ORDER BY rowid DESC
       LIMIT 200
-    `).all();
+    `).bind(admin.school_id).all();
 
-    return Response.json({
+    return response({
       success: true,
-      total: result.results.length,
-      applications: result.results
+      school_id: admin.school_id,
+      school_name: school.school_name,
+      eiin: school.eiin,
+      applications: result.results || []
     });
 
   } catch (error) {
-    return Response.json(
-      { success: false, message: "আবেদন তালিকা পাওয়া যায়নি।" },
-      { status: 500 }
-    );
+    return response({
+      success: false,
+      message: "লগইন সঠিক নয় অথবা Session শেষ হয়েছে। আবার লগইন করুন।"
+    }, 401);
   }
 }
