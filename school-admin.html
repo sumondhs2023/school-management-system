@@ -8,30 +8,135 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
-header{background:#12345a;color:white;padding:18px}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172b4d;
+}
+
+header{
+ background:#12345a;
+ color:white;
+ padding:18px;
+}
+
 header h2{margin:0}
-.container{padding:18px;max-width:1100px;margin:auto}
-.welcome,.card,.profile-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.card h3{font-size:16px;margin-top:0}
-.card p{color:#64748b;font-size:13px}
-button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer}
-.logout{background:#dc3545;float:right}
-.profile-box{display:none}
-input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-size:15px}
-label{font-weight:bold;font-size:14px}
+
+.container{
+ padding:18px;
+ max-width:1100px;
+ margin:auto;
+}
+
+.welcome,.card,.profile-box,.admission-box{
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ margin-bottom:18px;
+ box-shadow:0 2px 8px #0001;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:14px;
+}
+
+.card h3{
+ font-size:16px;
+ margin-top:0;
+}
+
+.card p{
+ color:#64748b;
+ font-size:13px;
+}
+
+button{
+ border:0;
+ background:#1769aa;
+ color:white;
+ padding:11px 15px;
+ border-radius:7px;
+ cursor:pointer;
+ font-size:14px;
+}
+
+button:disabled{opacity:.6}
+
+.logout{
+ background:#dc3545;
+ float:right;
+}
+
+.profile-box,.admission-box{
+ display:none;
+}
+
+input{
+ width:100%;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ margin:7px 0 15px;
+ font-size:15px;
+}
+
+label{
+ font-weight:bold;
+ font-size:14px;
+}
+
 .save{background:#16834a}
-.back{background:#64748b;margin-bottom:15px}
-#message{margin:12px 0;font-weight:bold}
+
+.back{
+ background:#64748b;
+ margin-bottom:15px;
+}
+
+#message{
+ margin:12px 0;
+ font-weight:bold;
+}
+
 .preview{
-max-width:100%;
-max-height:180px;
-display:none;
-margin:10px 0 18px;
-border-radius:8px;
-object-fit:contain;
-border:1px solid #ddd;
+ max-width:100%;
+ max-height:180px;
+ display:none;
+ margin:10px 0 18px;
+ border-radius:8px;
+ object-fit:contain;
+ border:1px solid #ddd;
+}
+
+.admission-box{
+ overflow-x:auto;
+}
+
+.admission-box table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:600px;
+ margin-top:15px;
+}
+
+.admission-box th,
+.admission-box td{
+ padding:12px;
+ border:1px solid #e2e8f0;
+ text-align:left;
+}
+
+.admission-box th{
+ background:#12345a;
+ color:white;
+}
+
+@media(max-width:600px){
+ .container{padding:12px}
+ .card,.profile-box,.admission-box{padding:15px}
 }
 </style>
 </head>
@@ -51,55 +156,85 @@ border:1px solid #ddd;
 <p>আপনার স্কুলের প্রশাসনিক ড্যাশবোর্ডে স্বাগতম।</p>
 </div>
 
+<!-- Dashboard Menu -->
+
 <div class="grid" id="dashboard">
 
 <div class="card">
 <h3>ভর্তি ব্যবস্থাপনা</h3>
 <p>শিক্ষার্থীদের ভর্তি আবেদন পরিচালনা করুন।</p>
-<button onclick="openPage('admission')">প্রবেশ করুন</button>
+<button onclick="openPage('admission')">আবেদন দেখুন</button>
 </div>
 
 <div class="card">
 <h3>শিক্ষার্থী</h3>
 <p>শিক্ষার্থীদের তথ্য পরিচালনা করুন।</p>
-<button onclick="openPage('students')">প্রবেশ করুন</button>
+<button onclick="openPage('students')">তালিকা দেখুন</button>
 </div>
 
 <div class="card">
 <h3>শিক্ষক</h3>
 <p>শিক্ষক ও কর্মচারীর তথ্য।</p>
-<button onclick="openPage('teachers')">প্রবেশ করুন</button>
+<button onclick="openPage('teachers')">শিক্ষক ব্যবস্থাপনা খুলুন</button>
 </div>
 
 <div class="card">
 <h3>হাজিরা</h3>
 <p>শিক্ষার্থী ও শিক্ষকের উপস্থিতি।</p>
-<button onclick="openPage('attendance')">প্রবেশ করুন</button>
+<button onclick="openPage('attendance')">হাজিরা দেখুন</button>
 </div>
 
 <div class="card">
 <h3>পরীক্ষা ও ফলাফল</h3>
 <p>পরীক্ষা এবং ফলাফল পরিচালনা।</p>
-<button onclick="openPage('exams')">প্রবেশ করুন</button>
+<button onclick="openPage('exams')">পরীক্ষা দেখুন</button>
 </div>
 
 <div class="card">
 <h3>ফি ও পেমেন্ট</h3>
 <p>শিক্ষার্থীদের ফি পরিচালনা।</p>
-<button onclick="openPage('fees')">প্রবেশ করুন</button>
+<button onclick="openPage('fees')">ফি দেখুন</button>
 </div>
 
 <div class="card">
 <h3>নোটিশ</h3>
 <p>স্কুলের নোটিশ প্রকাশ করুন।</p>
-<button onclick="openPage('notices')">প্রবেশ করুন</button>
+<button onclick="openPage('notices')">নোটিশ দেখুন</button>
 </div>
 
 <div class="card">
 <h3>স্কুল প্রোফাইল</h3>
 <p>স্কুলের তথ্য, লোগো ও ব্যানার পরিচালনা করুন।</p>
-<button onclick="openPage('profile')">প্রবেশ করুন</button>
+<button onclick="openPage('profile')">প্রোফাইল খুলুন</button>
 </div>
+
+</div>
+
+<!-- Admission Applications -->
+
+<div class="admission-box" id="admissionBox">
+
+<button class="back" onclick="closeAdmission()">
+← Dashboard-এ ফিরে যান
+</button>
+
+<h2>শিক্ষার্থী ভর্তি আবেদন</h2>
+
+<div id="admissionMessage">আবেদন লোড হচ্ছে...</div>
+
+<table>
+<thead>
+<tr>
+<th>আবেদন নম্বর</th>
+<th>শিক্ষার্থীর নাম</th>
+<th>শ্রেণি</th>
+<th>শিক্ষাবর্ষ</th>
+<th>স্ট্যাটাস</th>
+</tr>
+</thead>
+
+<tbody id="admissionTable"></tbody>
+</table>
 
 </div>
 
@@ -107,7 +242,9 @@ border:1px solid #ddd;
 
 <div class="profile-box" id="profileBox">
 
-<button class="back" onclick="closeProfile()">← Dashboard-এ ফিরে যান</button>
+<button class="back" onclick="closeProfile()">
+← Dashboard-এ ফিরে যান
+</button>
 
 <h2>স্কুল প্রোফাইল</h2>
 <p>আপনার স্কুলের তথ্য, লোগো ও ব্যানার আপডেট করুন।</p>
@@ -139,7 +276,8 @@ border:1px solid #ddd;
 <h3>স্কুলের লোগো</h3>
 
 <label>লোগোর Image URL</label>
-<input id="logo_url" type="url" placeholder="https://example.com/logo.png">
+<input id="logo_url" type="url"
+placeholder="https://example.com/logo.png">
 
 <img id="logoPreview" class="preview" alt="School Logo">
 
@@ -148,7 +286,8 @@ border:1px solid #ddd;
 <h3>স্কুলের ব্যানার</h3>
 
 <label>ব্যানারের Image URL</label>
-<input id="banner_url" type="url" placeholder="https://example.com/banner.jpg">
+<input id="banner_url" type="url"
+placeholder="https://example.com/banner.jpg">
 
 <img id="bannerPreview" class="preview" alt="School Banner">
 
@@ -163,13 +302,18 @@ border:1px solid #ddd;
 
 <script>
 
+// Login Verification
+
 async function checkLogin(){
+
  try{
+
   const res=await fetch('/api/admin/verify');
   const data=await res.json();
 
   if(!res.ok || !data.success ||
      data.role!=='school_admin'){
+
    location.href='/login.html';
    return;
   }
@@ -178,26 +322,124 @@ async function checkLogin(){
    data.school_name || 'School Admin';
 
  }catch(e){
+
   alert('লগইন যাচাই করা যায়নি।');
+
  }
 }
+
+// Open Dashboard Modules
 
 function openPage(page){
 
  if(page==='profile'){
+
   document.getElementById('dashboard').style.display='none';
+  document.getElementById('admissionBox').style.display='none';
   document.getElementById('profileBox').style.display='block';
+
   loadProfile();
   return;
  }
 
+ if(page==='admission'){
+
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('profileBox').style.display='none';
+  document.getElementById('admissionBox').style.display='block';
+
+  loadAdmissions();
+  return;
+ }
+
  alert('এই মডিউলটি পরবর্তী ধাপে তৈরি করা হবে: '+page);
+
 }
 
+// Close Admission Page
+
+function closeAdmission(){
+
+ document.getElementById('admissionBox').style.display='none';
+ document.getElementById('dashboard').style.display='grid';
+
+}
+
+// Load Admission Applications
+
+async function loadAdmissions(){
+
+ const message=document.getElementById('admissionMessage');
+ const table=document.getElementById('admissionTable');
+
+ message.innerText='আবেদন লোড হচ্ছে...';
+ table.innerHTML='';
+
+ try{
+
+  const res=await fetch('/api/admission/list');
+  const data=await res.json();
+
+  if(!res.ok || !data.success){
+
+   message.innerText=data.message || 'আবেদন পাওয়া যায়নি।';
+   return;
+
+  }
+
+  const applications=data.applications || [];
+
+  if(applications.length===0){
+
+   message.innerText='এখনো কোনো ভর্তি আবেদন জমা পড়েনি।';
+   return;
+
+  }
+
+  message.innerText='মোট আবেদন: '+applications.length+'টি';
+
+  applications.forEach(app=>{
+
+   const tr=document.createElement('tr');
+
+   const values=[
+    app.application_id || '',
+    app.student_name || '',
+    app.class || '',
+    app.academic_year || '',
+    app.status || 'pending'
+   ];
+
+   values.forEach(value=>{
+
+    const td=document.createElement('td');
+    td.textContent=value;
+    tr.appendChild(td);
+
+   });
+
+   table.appendChild(tr);
+
+  });
+
+ }catch(error){
+
+  message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
+
+ }
+
+}
+
+// Close Profile
+
 function closeProfile(){
+
  document.getElementById('profileBox').style.display='none';
  document.getElementById('dashboard').style.display='grid';
+
 }
+
+// Load School Profile
 
 async function loadProfile(){
 
@@ -205,12 +447,15 @@ async function loadProfile(){
  message.innerText='তথ্য লোড হচ্ছে...';
 
  try{
+
   const res=await fetch('/api/admin/school-profile');
   const data=await res.json();
 
   if(!res.ok || !data.success){
+
    message.innerText=data.message || 'তথ্য পাওয়া যায়নি।';
    return;
+
   }
 
   const s=data.school;
@@ -230,41 +475,66 @@ async function loadProfile(){
   message.innerText='স্কুলের তথ্য লোড হয়েছে।';
 
  }catch(e){
+
   message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
+
  }
+
 }
 
+// Logo Preview
+
 function showLogo(url){
+
  const img=document.getElementById('logoPreview');
 
  if(url){
+
   img.src=url;
   img.style.display='block';
+
  }else{
+
   img.removeAttribute('src');
   img.style.display='none';
+
  }
+
 }
 
+// Banner Preview
+
 function showBanner(url){
+
  const img=document.getElementById('bannerPreview');
 
  if(url){
+
   img.src=url;
   img.style.display='block';
+
  }else{
+
   img.removeAttribute('src');
   img.style.display='none';
+
  }
+
 }
 
 document.getElementById('logo_url').addEventListener('input',function(){
+
  showLogo(this.value);
+
 });
 
 document.getElementById('banner_url').addEventListener('input',function(){
+
  showBanner(this.value);
+
 });
+
+// Save School Profile
 
 document.getElementById('profileForm').addEventListener('submit',async function(e){
 
@@ -277,6 +547,7 @@ document.getElementById('profileForm').addEventListener('submit',async function(
  button.innerText='সংরক্ষণ হচ্ছে...';
 
  const body={
+
   school_name:document.getElementById('school_name').value.trim(),
   address:document.getElementById('address').value.trim(),
   head_teacher_name:document.getElementById('head_teacher_name').value.trim(),
@@ -284,36 +555,53 @@ document.getElementById('profileForm').addEventListener('submit',async function(
   email:document.getElementById('email').value.trim(),
   logo_url:document.getElementById('logo_url').value.trim(),
   banner_url:document.getElementById('banner_url').value.trim()
+
  };
 
  try{
+
   const res=await fetch('/api/admin/school-profile',{
+
    method:'PUT',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify(body)
+
   });
 
   const data=await res.json();
 
   if(!res.ok || !data.success){
+
    message.innerText=data.message || 'তথ্য সংরক্ষণ হয়নি।';
+
   }else{
-   message.innerText='সফলভাবে স্কুলের তথ্য ও ব্যানার আপডেট হয়েছে।';
+
+   message.innerText='সফলভাবে স্কুলের তথ্য ও ব্যানার আপডেট হয়েছে.';
    document.getElementById('schoolName').innerText=body.school_name;
+
   }
 
  }catch(e){
+
   message.innerText='সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।';
+
  }
 
  button.disabled=false;
  button.innerText='তথ্য সংরক্ষণ করুন';
+
 });
 
+// Logout
+
 async function logout(){
+
  await fetch('/api/admin/logout',{method:'POST'});
  location.href='/login.html';
+
 }
+
+// Start
 
 checkLogin();
 
