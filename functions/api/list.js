@@ -17,10 +17,15 @@ async function getSession(request, env) {
     /(?:^|;\s*)admin_session=([^;]+)/
   );
 
-  if (!match) throw new Error("Session missing");
+  if (!match) {
+    throw new Error("Session missing");
+  }
 
   const parts = match[1].split(".");
-  if (parts.length !== 2) throw new Error("Invalid session");
+
+  if (parts.length !== 2) {
+    throw new Error("Invalid session");
+  }
 
   const [payload, signature] = parts;
 
@@ -39,7 +44,9 @@ async function getSession(request, env) {
     new TextEncoder().encode(payload)
   );
 
-  if (!valid) throw new Error("Invalid signature");
+  if (!valid) {
+    throw new Error("Invalid signature");
+  }
 
   const data = JSON.parse(
     new TextDecoder().decode(base64urlToBytes(payload))
@@ -56,68 +63,63 @@ async function getSession(request, env) {
   return data;
 }
 
-function response(data, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: { "Cache-Control": "no-store" }
-  });
+function fail(message, status = 401) {
+  return Response.json(
+    {
+      success: false,
+      message
+    },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store"
+      }
+    }
+  );
 }
 
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
-      return response({
-        success: false,
-        message: "সার্ভার কনফিগারেশন পাওয়া যায়নি।"
-      }, 500);
+      return fail("সার্ভার কনফিগারেশন পাওয়া যায়নি।", 500);
     }
 
-    // লগইন Session যাচাই
-    const session = await getSession(request, env);
+    // Session যাচাই
+    const data = await getSession(request, env);
 
-    // Admin account যাচাই
+    // Admin যাচাই
     const admin = await env.DB.prepare(`
       SELECT id, username, role, school_id
       FROM admins
       WHERE username = ?
       LIMIT 1
-    `).bind(session.username).first();
+    `).bind(data.username).first();
 
     if (!admin) {
-      return response({
-        success: false,
-        message: "অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।"
-      }, 401);
+      return fail("অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।", 403);
     }
 
     const role = admin.role || "school_admin";
 
-    if (session.role && session.role !== role) {
-      return response({
-        success: false,
-        message: "আবার লগইন করুন।"
-      }, 401);
+    if (data.role && data.role !== role) {
+      return fail("আবার লগইন করুন।", 401);
     }
 
-    // শুধু School Admin নিজের স্কুলের আবেদন দেখতে পারবে
     if (role !== "school_admin") {
-      return response({
-        success: false,
-        message: "এই তালিকা দেখার অনুমতি নেই।"
-      }, 403);
+      return fail(
+        "শুধুমাত্র School Admin এই তালিকা দেখতে পারবেন।",
+        403
+      );
     }
 
     if (
       admin.school_id === null ||
       admin.school_id === undefined
     ) {
-      return response({
-        success: false,
-        message: "আপনার অ্যাকাউন্টের সঙ্গে স্কুল যুক্ত নেই।"
-      }, 403);
+      return fail("আপনার সঙ্গে কোনো স্কুল যুক্ত নেই।", 403);
     }
 
-    // স্কুলের অনুমোদন যাচাই
+    // স্কুল অনুমোদিত কি না যাচাই
     const school = await env.DB.prepare(`
       SELECT id, school_name, eiin, status
       FROM schools
@@ -126,13 +128,10 @@ export async function onRequestGet({ request, env }) {
     `).bind(admin.school_id).first();
 
     if (!school || school.status !== "approved") {
-      return response({
-        success: false,
-        message: "আপনার স্কুল অনুমোদিত নয়।"
-      }, 403);
+      return fail("আপনার স্কুল অনুমোদিত নয়।", 403);
     }
 
-    // শুধু নিজের স্কুলের আবেদন
+    // শুধু নিজের স্কুলের আবেদন দেখাবে
     const result = await env.DB.prepare(`
       SELECT
         application_id,
@@ -147,18 +146,25 @@ export async function onRequestGet({ request, env }) {
       LIMIT 200
     `).bind(admin.school_id).all();
 
-    return response({
-      success: true,
-      school_id: admin.school_id,
-      school_name: school.school_name,
-      eiin: school.eiin,
-      applications: result.results || []
-    });
+    return Response.json(
+      {
+        success: true,
+        school_id: admin.school_id,
+        school_name: school.school_name,
+        eiin: school.eiin,
+        applications: result.results || []
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
+    );
 
   } catch (error) {
-    return response({
-      success: false,
-      message: "লগইন সঠিক নয় অথবা Session শেষ হয়েছে। আবার লগইন করুন।"
-    }, 401);
+    return fail(
+      "লগইন সঠিক নয় অথবা Session শেষ হয়েছে। আবার লগইন করুন।",
+      401
+    );
   }
 }
