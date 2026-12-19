@@ -28,6 +28,7 @@ textarea{min-height:80px;resize:vertical}
 button{width:100%;padding:15px;background:linear-gradient(100deg,#087a57,#126b49);color:white;border:0;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;margin-top:16px;cursor:pointer}
 button:disabled{opacity:.6}
 footer{text-align:center;color:#718096;padding:20px;font-size:13px}
+.school-info{background:#e9f7ef;border:1px solid #b8dfc8;padding:13px;border-radius:8px;margin-top:12px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:17px}header h1{font-size:23px}}
 </style>
 </head>
@@ -39,12 +40,19 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </header>
 
 <div class="container">
+
 <div class="intro">
 <strong>আবেদন করার আগে নির্দেশনা</strong>
 <p class="note">সঠিক তথ্য দিয়ে ফরম পূরণ করুন। প্রয়োজনীয় ছবি ও সনদপত্র পরিষ্কারভাবে আপলোড করুন। আবেদন জমা দেওয়া মানেই চূড়ান্ত ভর্তি নিশ্চিত নয়।</p>
+<div class="school-info">
+<strong>স্কুলের EIIN:</strong>
+<span id="schoolEiin">যাচাই করা হচ্ছে...</span>
+</div>
 </div>
 
 <form id="admissionForm" action="/api/admission/submit" method="POST" enctype="multipart/form-data">
+
+<input type="hidden" name="eiin" id="eiinInput">
 
 <div class="card">
 <h3>১. ভর্তি সংক্রান্ত তথ্য</h3>
@@ -99,15 +107,19 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 <label>লিঙ্গ <span class="required">*</span></label>
 <select name="gender" required>
 <option value="">নির্বাচন করুন</option>
-<option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option>
+<option>ছেলে</option>
+<option>মেয়ে</option>
+<option>অন্যান্য</option>
 </select>
 </div>
 <div>
 <label>রক্তের গ্রুপ</label>
 <select name="blood_group">
 <option value="">নির্বাচন করুন</option>
-<option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-<option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>AB+</option><option>AB-</option>
+<option>O+</option><option>O-</option>
 </select>
 </div>
 </div>
@@ -196,35 +208,64 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 
 <div class="card">
 <h3>৮. আবেদনকারীর ঘোষণা</h3>
-<label class="check"><input type="checkbox" name="information_correct" value="yes" required> আমি ঘোষণা করছি যে, আবেদন ফরমে দেওয়া সব তথ্য সঠিক।</label>
-<label class="check"><input type="checkbox" name="guardian_consent" value="yes" required> আমি অভিভাবকের সম্মতি নিয়ে আবেদন জমা দিচ্ছি।</label>
+<label class="check">
+<input type="checkbox" name="information_correct" value="yes" required>
+আমি ঘোষণা করছি যে, আবেদন ফরমে দেওয়া সব তথ্য সঠিক।
+</label>
+<label class="check">
+<input type="checkbox" name="guardian_consent" value="yes" required>
+আমি অভিভাবকের সম্মতি নিয়ে আবেদন জমা দিচ্ছি।
+</label>
 <p class="note">আবেদন জমা দেওয়ার পর আবেদন নম্বর ও আবেদন কপি দেওয়া হবে। এটি চূড়ান্ত ভর্তি নিশ্চয়তা নয়।</p>
-<button type="submit">আবেদন জমা দিন</button>
+<button type="submit" id="submitButton">আবেদন জমা দিন</button>
 </div>
+
 </form>
 </div>
 
 <footer>© 2026 | সকল স্বত্ব সংরক্ষিত</footer>
 
 <script>
-const classSelect=document.getElementById("classSelect");
-const groupBox=document.getElementById("groupBox");
-const groupSelect=document.getElementById("groupSelect");
+const params = new URLSearchParams(window.location.search);
+const eiin = (params.get("eiin") || "").trim();
 
-classSelect.addEventListener("change",function(){
-  const isNine=this.value==="9";
-  groupBox.hidden=!isNine;
-  groupSelect.required=isNine;
-  if(!isNine)groupSelect.value="";
+const eiinInput = document.getElementById("eiinInput");
+const schoolEiin = document.getElementById("schoolEiin");
+const submitButton = document.getElementById("submitButton");
+
+if (/^\d{6}$/.test(eiin)) {
+  eiinInput.value = eiin;
+  schoolEiin.textContent = eiin;
+} else {
+  schoolEiin.textContent = "সঠিক EIIN পাওয়া যায়নি";
+  submitButton.disabled = true;
+  submitButton.textContent = "সঠিক স্কুলের ভর্তি লিংক প্রয়োজন";
+}
+
+const classSelect = document.getElementById("classSelect");
+const groupBox = document.getElementById("groupBox");
+const groupSelect = document.getElementById("groupSelect");
+
+classSelect.addEventListener("change", function() {
+  const isNine = this.value === "9";
+  groupBox.hidden = !isNine;
+  groupSelect.required = isNine;
+  if (!isNine) groupSelect.value = "";
 });
 
-document.getElementById("admissionForm").addEventListener("submit",function(e){
-  const form=this;
-  if(!form.checkValidity()){
+document.getElementById("admissionForm").addEventListener("submit", function(e) {
+  if (!/^\d{6}$/.test(eiinInput.value)) {
     e.preventDefault();
-    form.reportValidity();
+    alert("সঠিক স্কুলের ভর্তি লিংক ব্যবহার করুন।");
+    return;
+  }
+
+  if (!this.checkValidity()) {
+    e.preventDefault();
+    this.reportValidity();
   }
 });
 </script>
+
 </body>
 </html>
