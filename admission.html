@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>অনলাইন ভর্তি আবেদন | School Management System</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;font-family:'Hind Siliguri',sans-serif;color:#1e293b}
@@ -31,6 +32,10 @@ textarea{min-height:85px;resize:vertical}
 .school-info{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #cde8d8;font-size:14px}
 .school-info strong{color:#126b49}
 .status{font-size:13px;color:#64748b;margin-top:8px}
+.fee-box{background:#fff8e8;border:1px solid #f0d58c;border-radius:12px;padding:16px;margin-top:15px}
+.fee-title{font-weight:700;color:#805b0a}
+.fee-amount{font-size:27px;font-weight:800;color:#087a57;margin-top:5px}
+.fee-status{font-size:13px;color:#64748b;margin-top:5px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:13px 0}
 .check input{width:17px;height:17px;margin-top:5px;flex-shrink:0}
 button{width:100%;padding:15px;background:linear-gradient(100deg,#087a57,#126b49);color:white;border:0;border-radius:10px;font-size:18px;font-weight:700;font-family:inherit;margin-top:17px;cursor:pointer;box-shadow:0 5px 14px #087a5730}
@@ -46,6 +51,7 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -71,11 +77,14 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
  <select name="school_id" id="schoolSelect" required>
   <option value="">স্কুলের তালিকা লোড হচ্ছে...</option>
  </select>
+
  <p class="status" id="schoolStatus">অনুমোদিত স্কুলের তালিকা থেকে একটি স্কুল নির্বাচন করুন।</p>
+
  <div class="school-info">
   <span>নির্বাচিত স্কুল</span>
   <strong id="schoolName">এখনো নির্বাচন করা হয়নি</strong>
  </div>
+
  <div class="school-info">
   <span>স্কুলের EIIN</span>
   <strong id="schoolEiin">—</strong>
@@ -85,7 +94,7 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 <input type="hidden" name="eiin" id="eiinInput">
 
 <label>শিক্ষাবর্ষ <span class="required">*</span></label>
-<select name="academic_year" required>
+<select name="academic_year" id="academicYear" required>
 <option value="">নির্বাচন করুন</option>
 <option value="2027">২০২৭</option>
 <option value="2028">২০২৮</option>
@@ -109,10 +118,18 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 <option value="Commerce">ব্যবসায় শিক্ষা</option>
 </select>
 </div>
+
+<div class="fee-box">
+ <div class="fee-title">ভর্তি আবেদন ফি</div>
+ <div class="fee-amount" id="feeAmount">৳ ০.০০</div>
+ <div class="fee-status" id="feeStatus">স্কুল, শিক্ষাবর্ষ ও শ্রেণি নির্বাচন করুন।</div>
+</div>
+
 </div>
 
 <div class="card">
 <h3><span class="step">২</span>শিক্ষার্থীর ব্যক্তিগত তথ্য</h3>
+
 <label>শিক্ষার্থীর পূর্ণ নাম (বাংলা) <span class="required">*</span></label>
 <input name="student_name_bn" required maxlength="150">
 
@@ -135,15 +152,19 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 <label>লিঙ্গ <span class="required">*</span></label>
 <select name="gender" required>
 <option value="">নির্বাচন করুন</option>
-<option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option>
+<option>ছেলে</option>
+<option>মেয়ে</option>
+<option>অন্যান্য</option>
 </select>
 </div>
 <div>
 <label>রক্তের গ্রুপ</label>
 <select name="blood_group">
 <option value="">নির্বাচন করুন</option>
-<option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-<option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>AB+</option><option>AB-</option>
+<option>O+</option><option>O-</option>
 </select>
 </div>
 </div>
@@ -155,37 +176,48 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 
 <div class="card">
 <h3><span class="step">৩</span>পিতা-মাতার তথ্য</h3>
+
 <label>পিতার নাম <span class="required">*</span></label>
 <input name="father_name" required>
+
 <label>পিতার পেশা</label>
 <input name="father_occupation">
+
 <label>পিতার মোবাইল নম্বর <span class="required">*</span></label>
 <input type="tel" name="father_phone" required>
 
 <label>মাতার নাম <span class="required">*</span></label>
 <input name="mother_name" required>
+
 <label>মাতার পেশা</label>
 <input name="mother_occupation">
+
 <label>মাতার মোবাইল নম্বর</label>
 <input type="tel" name="mother_phone">
 </div>
 
 <div class="card">
 <h3><span class="step">৪</span>অভিভাবকের তথ্য</h3>
+
 <label>অভিভাবকের নাম</label>
 <input name="guardian_name">
+
 <label>শিক্ষার্থীর সঙ্গে সম্পর্ক</label>
 <input name="guardian_relation">
+
 <label>অভিভাবকের মোবাইল নম্বর</label>
 <input type="tel" name="guardian_phone">
 </div>
 
 <div class="card">
 <h3><span class="step">৫</span>ঠিকানা</h3>
+
 <label>বর্তমান ঠিকানা <span class="required">*</span></label>
 <textarea name="present_address" required></textarea>
+
 <label>স্থায়ী ঠিকানা <span class="required">*</span></label>
 <textarea name="permanent_address" required></textarea>
+
 <div class="grid">
 <div><label>গ্রাম / মহল্লা</label><input name="village"></div>
 <div><label>ডাকঘর</label><input name="post_office"></div>
@@ -196,8 +228,10 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 
 <div class="card">
 <h3><span class="step">৬</span>পূর্ববর্তী শিক্ষাপ্রতিষ্ঠানের তথ্য</h3>
+
 <label>আগের স্কুলের নাম <span class="required">*</span></label>
 <input name="previous_school" required>
+
 <label>সর্বশেষ কোন শ্রেণিতে পড়েছে <span class="required">*</span></label>
 <select name="previous_class" required>
 <option value="">নির্বাচন করুন</option>
@@ -207,10 +241,13 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 <option value="8">অষ্টম</option>
 <option value="9">নবম</option>
 </select>
+
 <label>সর্বশেষ পরীক্ষার নাম</label>
 <input name="last_exam">
+
 <label>পরীক্ষার ফলাফল / জিপিএ</label>
 <input name="last_result">
+
 <label>আগের স্কুলের ঠিকানা</label>
 <textarea name="previous_school_address"></textarea>
 </div>
@@ -218,30 +255,39 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 <div class="card">
 <h3><span class="step">৭</span>প্রয়োজনীয় কাগজপত্র</h3>
 <p class="note">পরিষ্কার ছবি অথবা PDF আপলোড করুন।</p>
+
 <label>জন্মনিবন্ধন সনদের কপি <span class="required">*</span></label>
 <input type="file" name="birth_certificate_file" accept="image/*,.pdf" required>
+
 <label>সর্বশেষ পরীক্ষার মার্কশিট <span class="required">*</span></label>
 <input type="file" name="last_marksheet" accept="image/*,.pdf" required>
+
 <label>পরীক্ষার সনদপত্র (যদি থাকে)</label>
 <input type="file" name="exam_certificate" accept="image/*,.pdf">
+
 <label>অন্যান্য মার্কশিট / সনদপত্র</label>
 <input type="file" name="other_certificates" accept="image/*,.pdf" multiple>
+
 <label>পূর্বের স্কুলের ছাড়পত্র</label>
 <input type="file" name="transfer_certificate" accept="image/*,.pdf">
 </div>
 
 <div class="card">
 <h3><span class="step">৮</span>আবেদনকারীর ঘোষণা</h3>
+
 <label class="check">
 <input type="checkbox" name="information_correct" value="yes" required>
 আমি ঘোষণা করছি যে, আবেদন ফরমে দেওয়া সব তথ্য সঠিক।
 </label>
+
 <label class="check">
 <input type="checkbox" name="guardian_consent" value="yes" required>
 আমি অভিভাবকের সম্মতি নিয়ে আবেদন জমা দিচ্ছি।
 </label>
+
 <p class="note">আবেদন জমা দেওয়ার পর আবেদন নম্বর দেওয়া হবে। এটি চূড়ান্ত ভর্তি নিশ্চয়তা নয়।</p>
-<button type="submit" id="submitButton" disabled>স্কুল নির্বাচন করুন</button>
+
+<button type="submit" id="submitButton" disabled>ভর্তি ফি যাচাই করুন</button>
 </div>
 
 </form>
@@ -257,7 +303,24 @@ const eiinInput = document.getElementById("eiinInput");
 const schoolStatus = document.getElementById("schoolStatus");
 const submitButton = document.getElementById("submitButton");
 
+const academicYear = document.getElementById("academicYear");
+const classSelect = document.getElementById("classSelect");
+const groupBox = document.getElementById("groupBox");
+const groupSelect = document.getElementById("groupSelect");
+const feeAmount = document.getElementById("feeAmount");
+const feeStatus = document.getElementById("feeStatus");
+
 let schools = [];
+let feeLoaded = false;
+let feeRequestNumber = 0;
+
+function resetFee(message){
+ feeLoaded = false;
+ feeAmount.textContent = "৳ ০.০০";
+ feeStatus.textContent = message;
+ submitButton.disabled = true;
+ submitButton.textContent = "ভর্তি ফি যাচাই করুন";
+}
 
 async function loadSchools(){
  try{
@@ -266,6 +329,7 @@ async function loadSchools(){
    headers:{"Accept":"application/json"},
    cache:"no-store"
   });
+
   const data = await response.json();
 
   if(!response.ok || !data.success || !Array.isArray(data.schools)){
@@ -273,10 +337,13 @@ async function loadSchools(){
   }
 
   schools = data.schools;
-  schoolSelect.innerHTML = '<option value="">আপনার পছন্দের স্কুল নির্বাচন করুন</option>';
+
+  schoolSelect.innerHTML =
+   '<option value="">আপনার পছন্দের স্কুল নির্বাচন করুন</option>';
 
   schools.forEach(school=>{
    if(!school.id || !/^\d{6}$/.test(String(school.eiin || ""))) return;
+
    const option = document.createElement("option");
    option.value = school.id;
    option.textContent = school.school_name;
@@ -289,47 +356,152 @@ async function loadSchools(){
    return;
   }
 
-  schoolStatus.textContent = "অনুমোদিত স্কুলের তালিকা থেকে আপনার স্কুল নির্বাচন করুন।";
+  schoolStatus.textContent =
+   "অনুমোদিত স্কুলের তালিকা থেকে আপনার স্কুল নির্বাচন করুন।";
+
  }catch(error){
-  schoolSelect.innerHTML = '<option value="">স্কুলের তালিকা লোড হয়নি</option>';
-  schoolStatus.textContent = "স্কুলের তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
+  schoolSelect.innerHTML =
+   '<option value="">স্কুলের তালিকা লোড হয়নি</option>';
+
+  schoolStatus.textContent =
+   "স্কুলের তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
+ }
+}
+
+async function loadAdmissionFee(){
+
+ const requestNumber = ++feeRequestNumber;
+
+ const schoolId = schoolSelect.value;
+ const year = academicYear.value;
+ const classValue = classSelect.value;
+ const groupValue = groupSelect.value;
+
+ feeLoaded = false;
+ submitButton.disabled = true;
+
+ if(!schoolId || !year || !classValue){
+  resetFee("স্কুল, শিক্ষাবর্ষ ও শ্রেণি নির্বাচন করুন।");
+  return;
+ }
+
+ if(classValue === "9" && !groupValue){
+  resetFee("নবম শ্রেণির বিভাগ নির্বাচন করুন।");
+  return;
+ }
+
+ feeStatus.textContent = "ভর্তি ফি যাচাই করা হচ্ছে...";
+ feeAmount.textContent = "অপেক্ষা করুন...";
+
+ submitButton.textContent = "ভর্তি ফি যাচাই হচ্ছে...";
+
+ try{
+
+  const params = new URLSearchParams({
+   school_id: schoolId,
+   academic_year: year,
+   class: classValue,
+   group: classValue === "9" ? groupValue : ""
+  });
+
+  const response = await fetch(
+   "/api/admission/fee?" + params.toString(),
+   {
+    method:"GET",
+    headers:{"Accept":"application/json"},
+    cache:"no-store"
+   }
+  );
+
+  const data = await response.json();
+
+  if(requestNumber !== feeRequestNumber) return;
+
+  if(!response.ok || !data.success){
+   throw new Error(data.message || "এই শ্রেণির ভর্তি ফি নির্ধারণ করা হয়নি।");
+  }
+
+  if(typeof data.admission_fee !== "number" ||
+     !Number.isFinite(data.admission_fee) ||
+     data.admission_fee < 0){
+   throw new Error("সঠিক ভর্তি ফি পাওয়া যায়নি।");
+  }
+
+  feeAmount.textContent =
+   "৳ " + data.admission_fee.toLocaleString("en-BD");
+
+  feeStatus.textContent =
+   "নির্বাচিত স্কুলের নির্ধারিত ভর্তি ফি।";
+
+  feeLoaded = true;
+
+  submitButton.disabled = false;
+  submitButton.textContent = "আবেদন জমা দিন";
+
+ }catch(error){
+
+  if(requestNumber !== feeRequestNumber) return;
+
+  feeLoaded = false;
+  feeAmount.textContent = "৳ ০.০০";
+  feeStatus.textContent =
+   error.message || "ভর্তি ফি পাওয়া যায়নি।";
+
+  submitButton.disabled = true;
+  submitButton.textContent = "ভর্তি ফি নির্ধারিত হয়নি";
  }
 }
 
 schoolSelect.addEventListener("change",function(){
- const selected = schools.find(s=>String(s.id)===this.value);
+
+ const selected = schools.find(
+  s => String(s.id) === this.value
+ );
 
  if(!selected){
   schoolName.textContent = "এখনো নির্বাচন করা হয়নি";
   schoolEiin.textContent = "—";
   eiinInput.value = "";
-  submitButton.disabled = true;
-  submitButton.textContent = "স্কুল নির্বাচন করুন";
+  resetFee("প্রথমে একটি স্কুল নির্বাচন করুন।");
   return;
  }
 
  schoolName.textContent = selected.school_name;
  schoolEiin.textContent = selected.eiin;
  eiinInput.value = selected.eiin;
- submitButton.disabled = false;
- submitButton.textContent = "আবেদন জমা দিন";
+
+ loadAdmissionFee();
 });
 
-const classSelect = document.getElementById("classSelect");
-const groupBox = document.getElementById("groupBox");
-const groupSelect = document.getElementById("groupSelect");
-
+academicYear.addEventListener("change",loadAdmissionFee);
 classSelect.addEventListener("change",function(){
+
  const isNine = this.value === "9";
+
  groupBox.hidden = !isNine;
  groupSelect.required = isNine;
- if(!isNine) groupSelect.value = "";
+
+ if(!isNine){
+  groupSelect.value = "";
+ }
+
+ loadAdmissionFee();
 });
 
+groupSelect.addEventListener("change",loadAdmissionFee);
+
 document.getElementById("admissionForm").addEventListener("submit",function(e){
- if(!schoolSelect.value || !/^\d{6}$/.test(eiinInput.value)){
+
+ if(!schoolSelect.value ||
+    !/^\d{6}$/.test(eiinInput.value)){
   e.preventDefault();
   alert("প্রথমে একটি সঠিক স্কুল নির্বাচন করুন।");
+  return;
+ }
+
+ if(!feeLoaded){
+  e.preventDefault();
+  alert("আগে ভর্তি ফি যাচাই করুন।");
   return;
  }
 
@@ -345,5 +517,6 @@ document.getElementById("admissionForm").addEventListener("submit",function(e){
 
 loadSchools();
 </script>
+
 </body>
 </html>
