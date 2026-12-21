@@ -1,103 +1,57 @@
 
-function jsonResponse(data, status = 200) {
-  return Response.json(data, {
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
     status,
-    headers: { "Cache-Control": "no-store" }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
   });
-}
-
-function makeApplicationId() {
-  const date = new Date().toISOString()
-    .slice(0, 10).replace(/-/g, "");
-
-  const random = crypto.randomUUID()
-    .replace(/-/g, "").slice(0, 8).toUpperCase();
-
-  return "ADM-" + date + "-" + random;
 }
 
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) {
-      return jsonResponse({
-        success: false,
-        message: "ডেটাবেজ সংযোগ পাওয়া যায়নি।"
-      }, 500);
+      return json({ success: false, message: "Database connection পাওয়া যায়নি" }, 500);
     }
 
     const form = await request.formData();
 
-    // EIIN যাচাই
-    const eiin = String(form.get("eiin") || "").trim();
+    const get = (name) => String(form.get(name) || "").trim();
 
-    if (!/^\d{6}$/.test(eiin)) {
-      return jsonResponse({
-        success: false,
-        message: "সঠিক স্কুলের EIIN পাওয়া যায়নি।"
-      }, 400);
+    const schoolId = Number(get("school_id"));
+    const eiin = get("eiin");
+    const academicYear = get("academic_year");
+    const studentName = get("student_name_bn");
+    const studentClass = get("class");
+    const groupName = get("group");
+
+    if (!Number.isInteger(schoolId) || schoolId < 1) {
+      return json({ success: false, message: "সঠিক স্কুল নির্বাচন করুন" }, 400);
     }
 
-    // EIIN দিয়ে অনুমোদিত স্কুল খুঁজে বের করা
     const school = await env.DB.prepare(`
       SELECT id, school_name, eiin
       FROM schools
-      WHERE eiin = ?
-      AND status = 'approved'
+      WHERE id = ? AND eiin = ? AND status = 'approved'
       LIMIT 1
-    `).bind(eiin).first();
+    `).bind(schoolId, eiin).first();
 
     if (!school) {
-      return jsonResponse({
-        success: false,
-        message: "এই EIIN-এর অনুমোদিত স্কুল পাওয়া যায়নি।"
-      }, 404);
-    }
-
-    const academicYear = String(
-      form.get("academic_year") || ""
-    ).trim();
-
-    const studentClass = String(
-      form.get("class") || ""
-    ).trim();
-
-    const group = String(
-      form.get("group") || ""
-    ).trim();
-
-    const studentName = String(
-      form.get("student_name_bn") || ""
-    ).trim();
-
-    if (!studentName || !academicYear || !studentClass) {
-      return jsonResponse({
-        success: false,
-        message: "প্রয়োজনীয় তথ্য পূরণ করুন।"
-      }, 400);
+      return json({ success: false, message: "নির্বাচিত স্কুলটি অনুমোদিত নয়" }, 400);
     }
 
     if (!["2027", "2028"].includes(academicYear)) {
-      return jsonResponse({
-        success: false,
-        message: "সঠিক শিক্ষাবর্ষ নির্বাচন করুন।"
-      }, 400);
+      return json({ success: false, message: "সঠিক শিক্ষাবর্ষ নির্বাচন করুন" }, 400);
     }
 
     if (!["6", "7", "8", "9"].includes(studentClass)) {
-      return jsonResponse({
-        success: false,
-        message: "সঠিক শ্রেণি নির্বাচন করুন।"
-      }, 400);
+      return json({ success: false, message: "সঠিক শ্রেণি নির্বাচন করুন" }, 400);
     }
 
-    if (
-      studentClass === "9" &&
-      !["Science", "Arts", "Commerce"].includes(group)
-    ) {
-      return jsonResponse({
-        success: false,
-        message: "নবম শ্রেণির বিভাগ নির্বাচন করুন।"
-      }, 400);
+    if (studentClass === "9" &&
+        !["Science", "Arts", "Commerce"].includes(groupName)) {
+      return json({ success: false, message: "নবম শ্রেণির বিভাগ নির্বাচন করুন" }, 400);
     }
 
     const requiredFields = [
@@ -115,72 +69,74 @@ export async function onRequestPost({ request, env }) {
     ];
 
     for (const field of requiredFields) {
-      if (!String(form.get(field) || "").trim()) {
-        return jsonResponse({
+      if (!get(field)) {
+        return json({
           success: false,
-          message: "সব প্রয়োজনীয় তথ্য পূরণ করুন।"
+          message: "প্রয়োজনীয় তথ্য পূরণ করুন: " + field
         }, 400);
       }
     }
 
-    if (
-      form.get("information_correct") !== "yes" ||
-      form.get("guardian_consent") !== "yes"
-    ) {
-      return jsonResponse({
+    if (get("information_correct") !== "yes" ||
+        get("guardian_consent") !== "yes") {
+      return json({
         success: false,
-        message: "আবেদনকারীর ঘোষণা ও অভিভাবকের সম্মতি প্রয়োজন।"
+        message: "আবেদনকারীর ঘোষণা ও অভিভাবকের সম্মতি প্রয়োজন"
       }, 400);
     }
 
-    // ফাইলের তথ্য সংগ্রহ
-    const fileFields = [
+    const requiredFiles = [
       "student_photo",
       "birth_certificate_file",
-      "last_marksheet",
-      "exam_certificate",
-      "other_certificates",
-      "transfer_certificate"
+      "last_marksheet"
     ];
 
-    const documents = {};
+    for (const field of requiredFiles) {
+      const file = form.get(field);
+      if (!(file instanceof File) || file.size === 0) {
+        return json({
+          success: false,
+          message: "প্রয়োজনীয় কাগজপত্র আপলোড করুন"
+        }, 400);
+      }
+    }
 
-    for (const field of fileFields) {
-      const files = form.getAll(field).filter(
-        item => item instanceof File && item.size > 0
-      );
+    function fileInfo(file) {
+      if (!(file instanceof File) || file.size === 0) return null;
 
-      documents[field] = files.map(file => ({
+      return {
         name: file.name,
         type: file.type,
         size: file.size
-      }));
+      };
     }
 
-    if (
-      !documents.student_photo.length ||
-      !documents.birth_certificate_file.length ||
-      !documents.last_marksheet.length
-    ) {
-      return jsonResponse({
-        success: false,
-        message: "ছবি, জন্মনিবন্ধন ও মার্কশিট নির্বাচন করুন।"
-      }, 400);
-    }
+    const documents = {
+      student_photo: fileInfo(form.get("student_photo")),
+      birth_certificate_file: fileInfo(form.get("birth_certificate_file")),
+      last_marksheet: fileInfo(form.get("last_marksheet")),
+      exam_certificate: fileInfo(form.get("exam_certificate")),
+      transfer_certificate: fileInfo(form.get("transfer_certificate")),
+      other_certificates: form.getAll("other_certificates")
+        .filter(file => file instanceof File && file.size > 0)
+        .map(file => fileInfo(file))
+    };
 
-    // আবেদন তথ্য সংগ্রহ
     const applicationData = {};
 
     for (const [key, value] of form.entries()) {
       if (value instanceof File) continue;
-      if (key === "eiin") continue;
-
-      applicationData[key] = String(value).trim();
+      if (["school_id", "eiin"].includes(key)) continue;
+      applicationData[key] = String(value);
     }
 
-    const applicationId = makeApplicationId();
+    applicationData.school_name = school.school_name;
+    applicationData.eiin = school.eiin;
 
-    // নির্দিষ্ট স্কুলের অধীনে আবেদন সংরক্ষণ
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const applicationId = "ADM-" + date + "-" + crypto.randomUUID()
+      .replace(/-/g, "").slice(0, 8).toUpperCase();
+
     await env.DB.prepare(`
       INSERT INTO admissions (
         application_id,
@@ -191,34 +147,35 @@ export async function onRequestPost({ request, env }) {
         application_data,
         documents,
         status,
-        school_id
+        school_id,
+        birth_certificate_no
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
     `).bind(
       applicationId,
       academicYear,
       studentClass,
-      studentClass === "9" ? group : null,
+      studentClass === "9" ? groupName : null,
       studentName,
       JSON.stringify(applicationData),
       JSON.stringify(documents),
-      school.id
+      school.id,
+      get("birth_certificate_no")
     ).run();
 
-    return jsonResponse({
+    return json({
       success: true,
-      message: "আবেদন সফলভাবে জমা হয়েছে।",
+      message: "আপনার ভর্তি আবেদন সফলভাবে জমা হয়েছে",
       application_id: applicationId,
       school_name: school.school_name,
-      eiin: school.eiin,
-      status: "pending",
-      notice: "এটি চূড়ান্ত ভর্তি নিশ্চয়তা নয়।"
+      eiin: school.eiin
     }, 201);
 
   } catch (error) {
-    return jsonResponse({
+    return json({
       success: false,
-      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।"
+      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
+      error: error.message
     }, 500);
   }
 }
