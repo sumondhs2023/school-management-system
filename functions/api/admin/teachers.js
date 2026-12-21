@@ -1,5 +1,5 @@
 
-function base64urlToBytes(value) {
+function decode(value) {
   let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   base64 += "=".repeat((4 - base64.length % 4) % 4);
   const binary = atob(base64);
@@ -9,7 +9,6 @@ function base64urlToBytes(value) {
 async function getSchoolAdmin(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
-
   if (!match) throw new Error("Session missing");
 
   const parts = match[1].split(".");
@@ -28,14 +27,14 @@ async function getSchoolAdmin(request, env) {
   const valid = await crypto.subtle.verify(
     "HMAC",
     key,
-    base64urlToBytes(signature),
+    decode(signature),
     new TextEncoder().encode(payload)
   );
 
   if (!valid) throw new Error("Invalid signature");
 
   const session = JSON.parse(
-    new TextDecoder().decode(base64urlToBytes(payload))
+    new TextDecoder().decode(decode(payload))
   );
 
   if (!session.username || !Number.isFinite(session.exp) ||
@@ -50,7 +49,7 @@ async function getSchoolAdmin(request, env) {
     LIMIT 1
   `).bind(session.username).first();
 
-  if (!admin || admin.role !== "school_admin") {
+  if (!admin || admin.role !== "school_admin" || !admin.school_id) {
     throw new Error("School admin only");
   }
 
@@ -58,23 +57,15 @@ async function getSchoolAdmin(request, env) {
     throw new Error("Role mismatch");
   }
 
-  if (!admin.school_id) throw new Error("School missing");
-
   const school = await env.DB.prepare(`
-    SELECT id, school_name, status
-    FROM schools
-    WHERE id = ?
+    SELECT id FROM schools
+    WHERE id = ? AND status = 'approved'
     LIMIT 1
   `).bind(admin.school_id).first();
 
-  if (!school || school.status !== "approved") {
-    throw new Error("School not approved");
-  }
+  if (!school) throw new Error("School not approved");
 
-  return {
-    school_id: admin.school_id,
-    username: admin.username
-  };
+  return admin;
 }
 
 async function makePasswordHash(password) {
@@ -89,36 +80,36 @@ async function makePasswordHash(password) {
     ["deriveBits"]
   );
 
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      salt,
-      iterations,
-      hash: "SHA-256"
-    },
-    key,
-    256
-  );
+  const bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt,
+    iterations,
+    hash: "SHA-256"
+  }, key, 256);
 
-  const toHex = bytes =>
-    Array.from(bytes)
-      .map(b => b.toString(16).padStart(2, "0"))
-      .join("");
+  const hex = bytes => Array.from(bytes)
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
 
-  return `pbkdf2$${iterations}$${toHex(salt)}$${toHex(new Uint8Array(bits))}`;
+  return `pbkdf2$${iterations}$${hex(salt)}$${hex(new Uint8Array(bits))}`;
 }
 
-function response(message, status = 400) {
-  return Response.json(
-    { success: false, message },
-    { status }
-  );
+function json(data, status = 200) {
+  return Response.json(data, { status });
+}
+
+function error(message, status = 400) {
+  return json({ success: false, message }, status);
+}
+
+function clean(value) {
+  return String(value || "").trim();
 }
 
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
-      return response("Server configuration missing", 500);
+      return error("Server configuration missing", 500);
     }
 
     const admin = await getSchoolAdmin(request, env);
@@ -144,54 +135,47 @@ export async function onRequestGet({ request, env }) {
       ORDER BY t.id DESC
     `).bind(admin.school_id).all();
 
-    return Response.json({
+    return json({
       success: true,
       teachers: result.results || []
     });
 
-  } catch (error) {
-    return response("অনুমতি নেই। আবার লগইন করুন।", 401);
+  } catch (e) {
+    return error("অনুমতি নেই। আবার লগইন করুন।", 401);
   }
 }
 
+// নতুন শিক্ষক তৈরি
 export async function onRequestPost({ request, env }) {
   let teacherId = null;
   let schoolId = null;
 
   try {
-    if (!env.DB || !env.SESSION_SECRET) {
-      return response("Server configuration missing", 500);
-    }
-
     const admin = await getSchoolAdmin(request, env);
     schoolId = admin.school_id;
 
     const body = await request.json();
 
-    const teacher_name = String(body.teacher_name || "").trim();
-    const mobile = String(body.mobile || "").trim();
-    const email = String(body.email || "").trim();
-    const designation = String(body.designation || "").trim();
-    const qualification = String(body.qualification || "").trim();
-    const photo_url = String(body.photo_url || "").trim();
-    const joining_date = String(body.joining_date || "").trim();
-    const username = String(body.username || "").trim();
+    const teacher_name = clean(body.teacher_name);
+    const mobile = clean(body.mobile);
+    const email = clean(body.email);
+    const designation = clean(body.designation);
+    const qualification = clean(body.qualification);
+    const photo_url = clean(body.photo_url);
+    const joining_date = clean(body.joining_date);
+    const username = clean(body.username);
     const password = String(body.password || "");
 
     if (!teacher_name || !username || !password) {
-      return response("শিক্ষকের নাম, Username ও Password দিতে হবে।");
+      return error("শিক্ষকের নাম, Username ও Password দিতে হবে।");
     }
 
     if (username.length < 3 || username.length > 50) {
-      return response("Username কমপক্ষে ৩ অক্ষরের হতে হবে।");
+      return error("Username কমপক্ষে ৩ অক্ষরের হতে হবে।");
     }
 
-    if (password.length < 8) {
-      return response("Password কমপক্ষে ৮ অক্ষরের হতে হবে।");
-    }
-
-    if (password.length > 128) {
-      return response("Password সর্বোচ্চ ১২৮ অক্ষরের হতে পারবে।");
+    if (password.length < 8 || password.length > 128) {
+      return error("Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।");
     }
 
     const existing = await env.DB.prepare(`
@@ -201,77 +185,227 @@ export async function onRequestPost({ request, env }) {
     `).bind(username).first();
 
     if (existing) {
-      return response("এই Username আগে থেকেই ব্যবহার করা হয়েছে।", 409);
+      return error("এই Username আগে থেকেই ব্যবহার করা হয়েছে।", 409);
     }
 
     const password_hash = await makePasswordHash(password);
 
     const inserted = await env.DB.prepare(`
       INSERT INTO teachers (
-        school_id,
-        teacher_name,
-        mobile,
-        email,
-        designation,
-        qualification,
-        photo_url,
-        joining_date,
-        status
+        school_id, teacher_name, mobile, email,
+        designation, qualification, photo_url,
+        joining_date, status
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')
     `).bind(
-      schoolId,
-      teacher_name,
-      mobile,
-      email,
-      designation,
-      qualification,
-      photo_url,
-      joining_date
+      schoolId, teacher_name, mobile, email,
+      designation, qualification, photo_url, joining_date
     ).run();
 
     teacherId = inserted.meta.last_row_id;
 
-    if (!teacherId) {
-      throw new Error("Teacher creation failed");
-    }
+    if (!teacherId) throw new Error("Teacher creation failed");
 
     await env.DB.prepare(`
       INSERT INTO portal_accounts (
-        username,
-        password_hash,
-        role,
-        school_id,
-        teacher_id,
-        student_id,
-        status
+        username, password_hash, role,
+        school_id, teacher_id, student_id, status
       ) VALUES (?, ?, 'teacher', ?, ?, NULL, 'active')
-    `).bind(
-      username,
-      password_hash,
-      schoolId,
-      teacherId
-    ).run();
+    `).bind(username, password_hash, schoolId, teacherId).run();
 
-    return Response.json({
+    return json({
       success: true,
       message: "শিক্ষক ও Login Account তৈরি হয়েছে।",
       teacher_id: teacherId,
       username
     });
 
-  } catch (error) {
+  } catch (e) {
     if (teacherId && schoolId) {
       try {
         await env.DB.prepare(`
-          DELETE FROM teachers
-          WHERE id = ? AND school_id = ?
+          DELETE FROM teachers WHERE id = ? AND school_id = ?
         `).bind(teacherId, schoolId).run();
       } catch (_) {}
     }
+    return error("শিক্ষক তৈরি করা যায়নি। তথ্য ও Admin Login যাচাই করুন।");
+  }
+}
 
-    return response(
-      "শিক্ষক তৈরি করা যায়নি। তথ্য ও Admin Login যাচাই করুন।",
-      400
-    );
+// শিক্ষকের তথ্য Edit
+export async function onRequestPut({ request, env }) {
+  try {
+    const admin = await getSchoolAdmin(request, env);
+    const body = await request.json();
+
+    const id = Number(body.id);
+    const teacher_name = clean(body.teacher_name);
+
+    if (!Number.isInteger(id) || id <= 0 || !teacher_name) {
+      return error("সঠিক শিক্ষক নির্বাচন করুন এবং নাম দিন।");
+    }
+
+    const result = await env.DB.prepare(`
+      UPDATE teachers SET
+        teacher_name = ?,
+        mobile = ?,
+        email = ?,
+        designation = ?,
+        qualification = ?,
+        photo_url = ?,
+        joining_date = ?
+      WHERE id = ? AND school_id = ?
+    `).bind(
+      teacher_name,
+      clean(body.mobile),
+      clean(body.email),
+      clean(body.designation),
+      clean(body.qualification),
+      clean(body.photo_url),
+      clean(body.joining_date),
+      id,
+      admin.school_id
+    ).run();
+
+    if (!result.meta.changes) {
+      return error("শিক্ষক পাওয়া যায়নি।", 404);
+    }
+
+    return json({
+      success: true,
+      message: "শিক্ষকের তথ্য আপডেট হয়েছে।"
+    });
+
+  } catch (e) {
+    return error("তথ্য আপডেট করা যায়নি। আবার লগইন করুন।", 401);
+  }
+}
+
+// অ্যাকাউন্ট Active/Deactivate অথবা Password Reset
+export async function onRequestPatch({ request, env }) {
+  try {
+    const admin = await getSchoolAdmin(request, env);
+    const body = await request.json();
+
+    const id = Number(body.id);
+    const action = clean(body.action);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return error("সঠিক শিক্ষক নির্বাচন করুন।");
+    }
+
+    const teacher = await env.DB.prepare(`
+      SELECT id FROM teachers
+      WHERE id = ? AND school_id = ?
+      LIMIT 1
+    `).bind(id, admin.school_id).first();
+
+    if (!teacher) return error("শিক্ষক পাওয়া যায়নি।", 404);
+
+    if (action === "status") {
+      const status = clean(body.status);
+
+      if (!["active", "inactive"].includes(status)) {
+        return error("সঠিক Status নির্বাচন করুন।");
+      }
+
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE teachers SET status = ?
+          WHERE id = ? AND school_id = ?
+        `).bind(status, id, admin.school_id),
+
+        env.DB.prepare(`
+          UPDATE portal_accounts SET status = ?
+          WHERE teacher_id = ? AND school_id = ? AND role = 'teacher'
+        `).bind(status, id, admin.school_id)
+      ]);
+
+      return json({
+        success: true,
+        message: status === "active"
+          ? "শিক্ষক অ্যাকাউন্ট চালু হয়েছে।"
+          : "শিক্ষক অ্যাকাউন্ট বন্ধ হয়েছে।"
+      });
+    }
+
+    if (action === "reset_password") {
+      const password = String(body.password || "");
+
+      if (password.length < 8 || password.length > 128) {
+        return error("নতুন Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।");
+      }
+
+      const account = await env.DB.prepare(`
+        SELECT id FROM portal_accounts
+        WHERE teacher_id = ? AND school_id = ? AND role = 'teacher'
+        LIMIT 1
+      `).bind(id, admin.school_id).first();
+
+      if (!account) return error("শিক্ষকের Login Account পাওয়া যায়নি।", 404);
+
+      const password_hash = await makePasswordHash(password);
+
+      await env.DB.prepare(`
+        UPDATE portal_accounts SET password_hash = ?
+        WHERE teacher_id = ? AND school_id = ? AND role = 'teacher'
+      `).bind(password_hash, id, admin.school_id).run();
+
+      return json({
+        success: true,
+        message: "শিক্ষকের Password Reset হয়েছে।"
+      });
+    }
+
+    return error("সঠিক Action দেওয়া হয়নি।");
+
+  } catch (e) {
+    return error("অনুরোধ সম্পন্ন হয়নি। আবার লগইন করে চেষ্টা করুন।", 401);
+  }
+}
+
+// শিক্ষক Delete
+export async function onRequestDelete({ request, env }) {
+  try {
+    const admin = await getSchoolAdmin(request, env);
+    const body = await request.json();
+
+    const id = Number(body.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return error("সঠিক শিক্ষক নির্বাচন করুন।");
+    }
+
+    const teacher = await env.DB.prepare(`
+      SELECT id FROM teachers
+      WHERE id = ? AND school_id = ?
+      LIMIT 1
+    `).bind(id, admin.school_id).first();
+
+    if (!teacher) return error("শিক্ষক পাওয়া যায়নি।", 404);
+
+    await env.DB.batch([
+      env.DB.prepare(`
+        DELETE FROM teacher_assignments
+        WHERE teacher_id = ? AND school_id = ?
+      `).bind(id, admin.school_id),
+
+      env.DB.prepare(`
+        DELETE FROM portal_accounts
+        WHERE teacher_id = ? AND school_id = ? AND role = 'teacher'
+      `).bind(id, admin.school_id),
+
+      env.DB.prepare(`
+        DELETE FROM teachers
+        WHERE id = ? AND school_id = ?
+      `).bind(id, admin.school_id)
+    ]);
+
+    return json({
+      success: true,
+      message: "শিক্ষক ও তাঁর Login Account মুছে ফেলা হয়েছে।"
+    });
+
+  } catch (e) {
+    return error("শিক্ষক Delete করা যায়নি। আবার লগইন করে চেষ্টা করুন।", 401);
   }
 }
