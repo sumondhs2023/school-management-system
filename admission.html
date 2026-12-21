@@ -4,58 +4,86 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>অনলাইন ভর্তি আবেদন</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>অনলাইন ভর্তি আবেদন | School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5fa;font-family:'Hind Siliguri',Arial,sans-serif;color:#26364b}
-header{background:linear-gradient(120deg,#102c4e,#087a57);color:white;padding:30px 15px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:5px 0 0;color:#e2eee9}
-.container{max-width:850px;margin:25px auto;padding:0 14px}
-.intro{background:#fff;border-radius:12px;padding:18px;margin-bottom:18px;border-left:5px solid #d9b45b;box-shadow:0 3px 15px #0000000a}
-.card{background:white;border-radius:13px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #102c4e0d}
-h3{color:#126b49;border-bottom:1px solid #e5eaf0;padding-bottom:10px;margin:0 0 15px}
-label{display:block;font-weight:600;margin:13px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:7px;font-size:15px;font-family:inherit;background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:#087a57;box-shadow:0 0 0 2px #087a571a}
-textarea{min-height:80px;resize:vertical}
+body{margin:0;background:#f3f6fb;font-family:'Hind Siliguri',sans-serif;color:#1e293b}
+header{background:linear-gradient(125deg,#102c4e,#087a57);color:white;padding:38px 15px 48px;text-align:center}
+.logo{width:65px;height:65px;margin:auto auto 12px;border-radius:18px;background:#ffffff20;display:grid;place-items:center;font-size:34px}
+header h1{margin:0;font-size:29px;font-weight:800}
+header p{margin:7px 0 0;color:#dcefe7}
+.container{max-width:900px;margin:-22px auto 30px;padding:0 14px;position:relative}
+.intro,.card{background:white;border-radius:15px;padding:22px;margin-bottom:17px;box-shadow:0 5px 25px #0f27420b}
+.intro{border-top:4px solid #d8b45b}
+.intro strong{font-size:18px;color:#153b5b}
+.note{font-size:13px;color:#718096;line-height:1.7;margin:6px 0}
+.card h3{color:#126b49;border-bottom:1px solid #e8edf2;padding-bottom:12px;margin:0 0 16px;font-size:19px}
+.step{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#e6f5ed;color:#087a57;margin-right:7px;font-size:14px}
+label{display:block;font-weight:600;margin:13px 0 6px;font-size:15px}
+.required{color:#dc3545}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid #d6dfeb;border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:#243449}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#087a57;box-shadow:0 0 0 3px #087a5715}
+textarea{min-height:85px;resize:vertical}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.required{color:#d22}
-.note{font-size:13px;color:#718096}
-.check{display:flex;gap:9px;align-items:flex-start;font-weight:400!important}
-.check input{width:auto;margin-top:5px}
-button{width:100%;padding:15px;background:linear-gradient(100deg,#087a57,#126b49);color:white;border:0;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;margin-top:16px;cursor:pointer}
-button:disabled{opacity:.6}
-footer{text-align:center;color:#718096;padding:20px;font-size:13px}
-.school-info{background:#e9f7ef;border:1px solid #b8dfc8;padding:13px;border-radius:8px;margin-top:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:17px}header h1{font-size:23px}}
+.school-box{background:#f0faf5;border:1px solid #bce3cd;border-radius:12px;padding:16px;margin-top:15px}
+.school-box label{margin-top:0;color:#126b49}
+.school-info{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #cde8d8;font-size:14px}
+.school-info strong{color:#126b49}
+.status{font-size:13px;color:#64748b;margin-top:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:13px 0}
+.check input{width:17px;height:17px;margin-top:5px;flex-shrink:0}
+button{width:100%;padding:15px;background:linear-gradient(100deg,#087a57,#126b49);color:white;border:0;border-radius:10px;font-size:18px;font-weight:700;font-family:inherit;margin-top:17px;cursor:pointer;box-shadow:0 5px 14px #087a5730}
+button:disabled{opacity:.5;cursor:not-allowed}
+footer{text-align:center;color:#718096;padding:22px;font-size:13px}
+.file-note{font-size:12px;color:#8492a6;margin-top:4px}
+@media(max-width:600px){
+ header{padding:29px 12px 43px}
+ header h1{font-size:24px}
+ .card,.intro{padding:17px}
+ .grid{grid-template-columns:1fr}
+ .school-info{flex-direction:column;gap:5px}
+}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🎓 অনলাইন ভর্তি আবেদন</h1>
-<p>শিক্ষার্থী ভর্তি আবেদন ফরম</p>
+ <div class="logo">🎓</div>
+ <h1>অনলাইন ভর্তি আবেদন</h1>
+ <p>আপনার পছন্দের শিক্ষাপ্রতিষ্ঠানে ভর্তি আবেদন করুন</p>
 </header>
 
 <div class="container">
 
 <div class="intro">
-<strong>আবেদন করার আগে নির্দেশনা</strong>
-<p class="note">সঠিক তথ্য দিয়ে ফরম পূরণ করুন। প্রয়োজনীয় ছবি ও সনদপত্র পরিষ্কারভাবে আপলোড করুন। আবেদন জমা দেওয়া মানেই চূড়ান্ত ভর্তি নিশ্চিত নয়।</p>
-<div class="school-info">
-<strong>স্কুলের EIIN:</strong>
-<span id="schoolEiin">যাচাই করা হচ্ছে...</span>
-</div>
+ <strong>আবেদন করার আগে নির্দেশনা</strong>
+ <p class="note">সঠিক স্কুল নির্বাচন করে প্রয়োজনীয় তথ্য পূরণ করুন। ছবি ও সনদপত্র পরিষ্কারভাবে আপলোড করুন। আবেদন জমা দেওয়া মানেই চূড়ান্ত ভর্তি নিশ্চিত নয়।</p>
 </div>
 
 <form id="admissionForm" action="/api/admission/submit" method="POST" enctype="multipart/form-data">
 
+<div class="card">
+<h3><span class="step">১</span>স্কুল ও ভর্তি সংক্রান্ত তথ্য</h3>
+
+<div class="school-box">
+ <label>যে স্কুলে ভর্তি হতে চাও <span class="required">*</span></label>
+ <select name="school_id" id="schoolSelect" required>
+  <option value="">স্কুলের তালিকা লোড হচ্ছে...</option>
+ </select>
+ <p class="status" id="schoolStatus">অনুমোদিত স্কুলের তালিকা থেকে একটি স্কুল নির্বাচন করুন।</p>
+ <div class="school-info">
+  <span>নির্বাচিত স্কুল</span>
+  <strong id="schoolName">এখনো নির্বাচন করা হয়নি</strong>
+ </div>
+ <div class="school-info">
+  <span>স্কুলের EIIN</span>
+  <strong id="schoolEiin">—</strong>
+ </div>
+</div>
+
 <input type="hidden" name="eiin" id="eiinInput">
 
-<div class="card">
-<h3>১. ভর্তি সংক্রান্ত তথ্য</h3>
 <label>শিক্ষাবর্ষ <span class="required">*</span></label>
 <select name="academic_year" required>
 <option value="">নির্বাচন করুন</option>
@@ -84,7 +112,7 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </div>
 
 <div class="card">
-<h3>২. শিক্ষার্থীর ব্যক্তিগত তথ্য</h3>
+<h3><span class="step">২</span>শিক্ষার্থীর ব্যক্তিগত তথ্য</h3>
 <label>শিক্ষার্থীর পূর্ণ নাম (বাংলা) <span class="required">*</span></label>
 <input name="student_name_bn" required maxlength="150">
 
@@ -107,30 +135,26 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 <label>লিঙ্গ <span class="required">*</span></label>
 <select name="gender" required>
 <option value="">নির্বাচন করুন</option>
-<option>ছেলে</option>
-<option>মেয়ে</option>
-<option>অন্যান্য</option>
+<option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option>
 </select>
 </div>
 <div>
 <label>রক্তের গ্রুপ</label>
 <select name="blood_group">
 <option value="">নির্বাচন করুন</option>
-<option>A+</option><option>A-</option>
-<option>B+</option><option>B-</option>
-<option>AB+</option><option>AB-</option>
-<option>O+</option><option>O-</option>
+<option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+<option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
 </select>
 </div>
 </div>
 
 <label>শিক্ষার্থীর ছবি <span class="required">*</span></label>
 <input type="file" name="student_photo" accept="image/jpeg,image/png,image/webp" required>
-<p class="note">JPG, PNG অথবা WebP ছবি দিন।</p>
+<p class="file-note">JPG, PNG অথবা WebP ছবি দিন।</p>
 </div>
 
 <div class="card">
-<h3>৩. পিতা-মাতার তথ্য</h3>
+<h3><span class="step">৩</span>পিতা-মাতার তথ্য</h3>
 <label>পিতার নাম <span class="required">*</span></label>
 <input name="father_name" required>
 <label>পিতার পেশা</label>
@@ -147,7 +171,7 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </div>
 
 <div class="card">
-<h3>৪. অভিভাবকের তথ্য</h3>
+<h3><span class="step">৪</span>অভিভাবকের তথ্য</h3>
 <label>অভিভাবকের নাম</label>
 <input name="guardian_name">
 <label>শিক্ষার্থীর সঙ্গে সম্পর্ক</label>
@@ -157,7 +181,7 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </div>
 
 <div class="card">
-<h3>৫. ঠিকানা</h3>
+<h3><span class="step">৫</span>ঠিকানা</h3>
 <label>বর্তমান ঠিকানা <span class="required">*</span></label>
 <textarea name="present_address" required></textarea>
 <label>স্থায়ী ঠিকানা <span class="required">*</span></label>
@@ -171,7 +195,7 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </div>
 
 <div class="card">
-<h3>৬. পূর্ববর্তী শিক্ষাপ্রতিষ্ঠানের তথ্য</h3>
+<h3><span class="step">৬</span>পূর্ববর্তী শিক্ষাপ্রতিষ্ঠানের তথ্য</h3>
 <label>আগের স্কুলের নাম <span class="required">*</span></label>
 <input name="previous_school" required>
 <label>সর্বশেষ কোন শ্রেণিতে পড়েছে <span class="required">*</span></label>
@@ -192,7 +216,7 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </div>
 
 <div class="card">
-<h3>৭. প্রয়োজনীয় কাগজপত্র</h3>
+<h3><span class="step">৭</span>প্রয়োজনীয় কাগজপত্র</h3>
 <p class="note">পরিষ্কার ছবি অথবা PDF আপলোড করুন।</p>
 <label>জন্মনিবন্ধন সনদের কপি <span class="required">*</span></label>
 <input type="file" name="birth_certificate_file" accept="image/*,.pdf" required>
@@ -207,7 +231,7 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 </div>
 
 <div class="card">
-<h3>৮. আবেদনকারীর ঘোষণা</h3>
+<h3><span class="step">৮</span>আবেদনকারীর ঘোষণা</h3>
 <label class="check">
 <input type="checkbox" name="information_correct" value="yes" required>
 আমি ঘোষণা করছি যে, আবেদন ফরমে দেওয়া সব তথ্য সঠিক।
@@ -216,56 +240,110 @@ footer{text-align:center;color:#718096;padding:20px;font-size:13px}
 <input type="checkbox" name="guardian_consent" value="yes" required>
 আমি অভিভাবকের সম্মতি নিয়ে আবেদন জমা দিচ্ছি।
 </label>
-<p class="note">আবেদন জমা দেওয়ার পর আবেদন নম্বর ও আবেদন কপি দেওয়া হবে। এটি চূড়ান্ত ভর্তি নিশ্চয়তা নয়।</p>
-<button type="submit" id="submitButton">আবেদন জমা দিন</button>
+<p class="note">আবেদন জমা দেওয়ার পর আবেদন নম্বর দেওয়া হবে। এটি চূড়ান্ত ভর্তি নিশ্চয়তা নয়।</p>
+<button type="submit" id="submitButton" disabled>স্কুল নির্বাচন করুন</button>
 </div>
 
 </form>
 </div>
 
-<footer>© 2026 | সকল স্বত্ব সংরক্ষিত</footer>
+<footer>© 2026 | School Management System | সকল স্বত্ব সংরক্ষিত</footer>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-const eiin = (params.get("eiin") || "").trim();
-
-const eiinInput = document.getElementById("eiinInput");
+const schoolSelect = document.getElementById("schoolSelect");
+const schoolName = document.getElementById("schoolName");
 const schoolEiin = document.getElementById("schoolEiin");
+const eiinInput = document.getElementById("eiinInput");
+const schoolStatus = document.getElementById("schoolStatus");
 const submitButton = document.getElementById("submitButton");
 
-if (/^\d{6}$/.test(eiin)) {
-  eiinInput.value = eiin;
-  schoolEiin.textContent = eiin;
-} else {
-  schoolEiin.textContent = "সঠিক EIIN পাওয়া যায়নি";
-  submitButton.disabled = true;
-  submitButton.textContent = "সঠিক স্কুলের ভর্তি লিংক প্রয়োজন";
+let schools = [];
+
+async function loadSchools(){
+ try{
+  const response = await fetch("/api/admission/schools",{
+   method:"GET",
+   headers:{"Accept":"application/json"},
+   cache:"no-store"
+  });
+  const data = await response.json();
+
+  if(!response.ok || !data.success || !Array.isArray(data.schools)){
+   throw new Error(data.message || "স্কুলের তালিকা পাওয়া যায়নি");
+  }
+
+  schools = data.schools;
+  schoolSelect.innerHTML = '<option value="">আপনার পছন্দের স্কুল নির্বাচন করুন</option>';
+
+  schools.forEach(school=>{
+   if(!school.id || !/^\d{6}$/.test(String(school.eiin || ""))) return;
+   const option = document.createElement("option");
+   option.value = school.id;
+   option.textContent = school.school_name;
+   schoolSelect.appendChild(option);
+  });
+
+  if(schoolSelect.options.length <= 1){
+   schoolStatus.textContent = "এখনো কোনো অনুমোদিত স্কুল পাওয়া যায়নি।";
+   schoolSelect.disabled = true;
+   return;
+  }
+
+  schoolStatus.textContent = "অনুমোদিত স্কুলের তালিকা থেকে আপনার স্কুল নির্বাচন করুন।";
+ }catch(error){
+  schoolSelect.innerHTML = '<option value="">স্কুলের তালিকা লোড হয়নি</option>';
+  schoolStatus.textContent = "স্কুলের তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
+ }
 }
+
+schoolSelect.addEventListener("change",function(){
+ const selected = schools.find(s=>String(s.id)===this.value);
+
+ if(!selected){
+  schoolName.textContent = "এখনো নির্বাচন করা হয়নি";
+  schoolEiin.textContent = "—";
+  eiinInput.value = "";
+  submitButton.disabled = true;
+  submitButton.textContent = "স্কুল নির্বাচন করুন";
+  return;
+ }
+
+ schoolName.textContent = selected.school_name;
+ schoolEiin.textContent = selected.eiin;
+ eiinInput.value = selected.eiin;
+ submitButton.disabled = false;
+ submitButton.textContent = "আবেদন জমা দিন";
+});
 
 const classSelect = document.getElementById("classSelect");
 const groupBox = document.getElementById("groupBox");
 const groupSelect = document.getElementById("groupSelect");
 
-classSelect.addEventListener("change", function() {
-  const isNine = this.value === "9";
-  groupBox.hidden = !isNine;
-  groupSelect.required = isNine;
-  if (!isNine) groupSelect.value = "";
+classSelect.addEventListener("change",function(){
+ const isNine = this.value === "9";
+ groupBox.hidden = !isNine;
+ groupSelect.required = isNine;
+ if(!isNine) groupSelect.value = "";
 });
 
-document.getElementById("admissionForm").addEventListener("submit", function(e) {
-  if (!/^\d{6}$/.test(eiinInput.value)) {
-    e.preventDefault();
-    alert("সঠিক স্কুলের ভর্তি লিংক ব্যবহার করুন।");
-    return;
-  }
+document.getElementById("admissionForm").addEventListener("submit",function(e){
+ if(!schoolSelect.value || !/^\d{6}$/.test(eiinInput.value)){
+  e.preventDefault();
+  alert("প্রথমে একটি সঠিক স্কুল নির্বাচন করুন।");
+  return;
+ }
 
-  if (!this.checkValidity()) {
-    e.preventDefault();
-    this.reportValidity();
-  }
+ if(!this.checkValidity()){
+  e.preventDefault();
+  this.reportValidity();
+  return;
+ }
+
+ submitButton.disabled = true;
+ submitButton.textContent = "আবেদন জমা হচ্ছে...";
 });
+
+loadSchools();
 </script>
-
 </body>
 </html>
