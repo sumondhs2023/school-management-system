@@ -8,146 +8,44 @@
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f5f9;
- color:#172b4d;
-}
-header{
- background:#12345a;
- color:white;
- padding:18px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
+header{background:#12345a;color:white;padding:18px}
 header h2{margin:0}
-.container{
- padding:18px;
- max-width:1150px;
- margin:auto;
-}
-.welcome,.card,.profile-box,.admission-box{
- background:white;
- padding:20px;
- border-radius:12px;
- margin-bottom:18px;
- box-shadow:0 2px 8px #0001;
-}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:14px;
-}
+.container{padding:18px;max-width:1150px;margin:auto}
+.welcome,.card,.profile-box,.admission-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
 .card h3{font-size:16px;margin-top:0}
 .card p{color:#64748b;font-size:13px}
-button{
- border:0;
- background:#1769aa;
- color:white;
- padding:11px 15px;
- border-radius:7px;
- cursor:pointer;
- font-size:14px;
-}
+button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer;font-size:14px}
 button:disabled{opacity:.6}
 .logout{background:#dc3545;float:right}
 .profile-box,.admission-box{display:none}
-input{
- width:100%;
- padding:12px;
- border:1px solid #cbd5e1;
- border-radius:7px;
- margin:7px 0 15px;
- font-size:15px;
-}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-size:15px}
 label{font-weight:bold;font-size:14px}
-.save{background:#16834a}
+.save,.refresh{background:#16834a}
 .back{background:#64748b;margin-bottom:15px}
-#message,#admissionMessage{
- margin:12px 0;
- font-weight:bold;
-}
-.preview{
- max-width:100%;
- max-height:180px;
- display:none;
- margin:10px 0 18px;
- border-radius:8px;
- object-fit:contain;
- border:1px solid #ddd;
-}
+#message,#admissionMessage{margin:12px 0;font-weight:bold}
+.preview{max-width:100%;max-height:180px;display:none;margin:10px 0 18px;border-radius:8px;object-fit:contain;border:1px solid #ddd}
 .admission-box{overflow-x:auto}
-.admission-box table{
- width:100%;
- border-collapse:collapse;
- min-width:720px;
- margin-top:15px;
-}
-.admission-box th,.admission-box td{
- padding:11px;
- border:1px solid #e2e8f0;
- text-align:left;
- font-size:14px;
-}
+.admission-box table{width:100%;border-collapse:collapse;min-width:760px;margin-top:15px}
+.admission-box th,.admission-box td{padding:11px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
 .admission-box th{background:#12345a;color:white}
-.status{
- display:inline-block;
- padding:5px 9px;
- border-radius:5px;
- font-size:12px;
- font-weight:bold;
-}
+.status{display:inline-block;padding:5px 9px;border-radius:5px;font-size:12px;font-weight:bold}
 .pending{background:#fff0d5;color:#a15c00}
-.approved{background:#dcfce7;color:#166534}
-.rejected{background:#fee2e2;color:#b91c1c}
-.paid{background:#dcfce7;color:#166534}
-.unpaid{background:#fee2e2;color:#b91c1c}
-.stats{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
- gap:12px;
- margin:15px 0;
-}
-.stat{
- padding:16px;
- border-radius:10px;
- background:#f1f5f9;
- border:1px solid #e2e8f0;
-}
-.stat strong{
- display:block;
- font-size:25px;
- margin-top:8px;
-}
+.approved,.paid{background:#dcfce7;color:#166534}
+.rejected,.unpaid{background:#fee2e2;color:#b91c1c}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:15px 0}
+.stat{padding:16px;border-radius:10px;background:#f1f5f9;border:1px solid #e2e8f0}
+.stat strong{display:block;font-size:25px;margin-top:8px}
 .stat small{color:#64748b}
-.details{
- display:none;
- background:#f8fafc;
- border:1px solid #dbe3ed;
- border-radius:10px;
- padding:15px;
- margin-top:15px;
- line-height:1.8;
- overflow-wrap:anywhere;
-}
+.details{display:none;background:#f8fafc;border:1px solid #dbe3ed;border-radius:10px;padding:15px;margin-top:15px;line-height:1.8;overflow-wrap:anywhere}
 .details h3{margin-top:0}
-.detail-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:10px;
-}
-.detail-item{
- background:white;
- padding:10px;
- border-radius:7px;
- border:1px solid #e2e8f0;
-}
-.refresh{background:#16834a}
-.small-btn{padding:7px 10px;font-size:12px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.detail-item{background:white;padding:10px;border-radius:7px;border:1px solid #e2e8f0}
+.small-btn{padding:7px 10px;font-size:12px;margin:2px}
+.delete-btn{background:#dc3545}
 .empty{text-align:center;padding:25px;color:#64748b}
-@media(max-width:600px){
- .container{padding:12px}
- .card,.profile-box,.admission-box{padding:15px}
-}
+@media(max-width:600px){.container{padding:12px}.card,.profile-box,.admission-box{padding:15px}}
 </style>
 </head>
 
@@ -200,7 +98,7 @@ label{font-weight:bold;font-size:14px}
 
 <div class="card">
 <h3>ফি ও পেমেন্ট</h3>
-<p>শিক্ষার্থীদের ফি পরিচালনা।</p>
+<p>শিক্ষার্থীদের ফি পরিচালনা করুন।</p>
 <button onclick="openPage('fees')">ফি দেখুন</button>
 </div>
 
@@ -218,7 +116,7 @@ label{font-weight:bold;font-size:14px}
 
 </div>
 
-<!-- ADMISSION SECTION -->
+<!-- ADMISSION -->
 
 <div class="admission-box" id="admissionBox">
 
@@ -226,26 +124,13 @@ label{font-weight:bold;font-size:14px}
 <button class="refresh" onclick="loadAdmissions()">আবার লোড করুন</button>
 
 <h2>ভর্তি আবেদন ব্যবস্থাপনা</h2>
-
 <div id="admissionMessage">আবেদন লোড হচ্ছে...</div>
 
 <div class="stats">
- <div class="stat">
-  <small>মোট আবেদন</small>
-  <strong id="totalCount">0</strong>
- </div>
- <div class="stat">
-  <small>Paid আবেদন</small>
-  <strong id="paidCount">0</strong>
- </div>
- <div class="stat">
-  <small>Unpaid আবেদন</small>
-  <strong id="unpaidCount">0</strong>
- </div>
- <div class="stat">
-  <small>জমাকৃত টাকা</small>
-  <strong id="paidAmount">৳0</strong>
- </div>
+<div class="stat"><small>মোট আবেদন</small><strong id="totalCount">0</strong></div>
+<div class="stat"><small>Paid আবেদন</small><strong id="paidCount">0</strong></div>
+<div class="stat"><small>Unpaid আবেদন</small><strong id="unpaidCount">0</strong></div>
+<div class="stat"><small>জমাকৃত টাকা</small><strong id="paidAmount">৳0</strong></div>
 </div>
 
 <h3 id="admissionSchool"></h3>
@@ -260,7 +145,7 @@ label{font-weight:bold;font-size:14px}
 <th>শিক্ষাবর্ষ</th>
 <th>পেমেন্ট</th>
 <th>আবেদনের অবস্থা</th>
-<th>বিস্তারিত</th>
+<th>অ্যাকশন</th>
 </tr>
 </thead>
 <tbody id="admissionTable"></tbody>
@@ -268,18 +153,15 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div id="applicationDetails" class="details"></div>
-
 </div>
 
-<!-- PROFILE SECTION -->
+<!-- PROFILE -->
 
 <div class="profile-box" id="profileBox">
 
 <button class="back" onclick="closeProfile()">← Dashboard-এ ফিরে যান</button>
-
 <h2>স্কুল প্রোফাইল</h2>
 <p>আপনার স্কুলের তথ্য, লোগো ও ব্যানার আপডেট করুন।</p>
-
 <div id="message"></div>
 
 <form id="profileForm">
@@ -303,14 +185,12 @@ label{font-weight:bold;font-size:14px}
 <input id="email" type="email" maxlength="150">
 
 <hr>
-
 <h3>স্কুলের লোগো</h3>
 <label>লোগোর Image URL</label>
 <input id="logo_url" type="url" placeholder="https://example.com/logo.png">
 <img id="logoPreview" class="preview" alt="School Logo">
 
 <hr>
-
 <h3>স্কুলের ব্যানার</h3>
 <label>ব্যানারের Image URL</label>
 <input id="banner_url" type="url" placeholder="https://example.com/banner.jpg">
@@ -324,392 +204,443 @@ label{font-weight:bold;font-size:14px}
 
 <script>
 
-let currentApplications = [];
+let currentApplications=[];
 
-function el(id){
- return document.getElementById(id);
-}
+function el(id){return document.getElementById(id);}
 
-// LOGIN CHECK
+// LOGIN
 
 async function checkLogin(){
- try{
-  const res=await fetch('/api/admin/verify',{cache:'no-store'});
-  const data=await res.json();
+try{
+const res=await fetch('/api/admin/verify',{cache:'no-store'});
+const data=await res.json();
 
-  if(!res.ok || !data.success || data.role!=='school_admin'){
-   location.href='/login.html';
-   return;
-  }
+if(!res.ok || !data.success || data.role!=='school_admin'){
+location.href='/login.html';
+return;
+}
+el('schoolName').innerText=data.school_name || 'School Admin';
 
-  el('schoolName').innerText=data.school_name || 'School Admin';
-
- }catch(e){
-  alert('লগইন যাচাই করা যায়নি। আবার লগইন করুন।');
- }
+}catch(e){
+alert('লগইন যাচাই করা যায়নি। আবার লগইন করুন।');
+}
 }
 
 // NAVIGATION
 
 function hideAll(){
- el('dashboard').style.display='none';
- el('profileBox').style.display='none';
- el('admissionBox').style.display='none';
+el('dashboard').style.display='none';
+el('profileBox').style.display='none';
+el('admissionBox').style.display='none';
 }
 
 function openPage(page){
 
- if(page==='profile'){
-  hideAll();
-  el('profileBox').style.display='block';
-  loadProfile();
-  return;
- }
+if(page==='profile'){
+hideAll();
+el('profileBox').style.display='block';
+loadProfile();
+return;
+}
 
- if(page==='admission'){
-  hideAll();
-  el('admissionBox').style.display='block';
-  el('applicationDetails').style.display='none';
-  loadAdmissions();
-  return;
- }
+if(page==='admission'){
+hideAll();
+el('admissionBox').style.display='block';
+el('applicationDetails').style.display='none';
+loadAdmissions();
+return;
+}
 
- if(page==='teachers'){
-  location.href='/teacher-management.html';
-  return;
- }
+if(page==='teachers'){
+location.href='/teacher-management.html';
+return;
+}
 
- const names={
-  students:'শিক্ষার্থী ব্যবস্থাপনা',
-  attendance:'হাজিরা ব্যবস্থাপনা',
-  exams:'পরীক্ষা ও ফলাফল',
-  fees:'ফি ও পেমেন্ট',
-  notices:'নোটিশ ব্যবস্থাপনা'
- };
-
- alert((names[page] || 'এই মডিউল')+' এখনো তৈরি করা হয়নি।');
+const names={
+students:'শিক্ষার্থী ব্যবস্থাপনা',
+attendance:'হাজিরা ব্যবস্থাপনা',
+exams:'পরীক্ষা ও ফলাফল',
+fees:'ফি ও পেমেন্ট',
+notices:'নোটিশ ব্যবস্থাপনা'
+};
+alert((names[page] || 'এই মডিউল')+' এখনো তৈরি করা হয়নি।');
 }
 
 function closeAdmission(){
- el('admissionBox').style.display='none';
- el('dashboard').style.display='grid';
+el('admissionBox').style.display='none';
+el('dashboard').style.display='grid';
 }
 
 function closeProfile(){
- el('profileBox').style.display='none';
- el('dashboard').style.display='grid';
+el('profileBox').style.display='none';
+el('dashboard').style.display='grid';
 }
 
-// ADMISSION LIST
+// LOAD ADMISSIONS
 
 async function loadAdmissions(){
 
- const message=el('admissionMessage');
- const table=el('admissionTable');
+const message=el('admissionMessage');
+const table=el('admissionTable');
 
- message.innerText='আবেদন লোড হচ্ছে...';
- table.innerHTML='';
- el('applicationDetails').style.display='none';
+message.innerText='আবেদন লোড হচ্ছে...';
+table.innerHTML='';
+el('applicationDetails').style.display='none';
 
- try{
+try{
 
-  const res=await fetch('/api/list',{
-   method:'GET',
-   cache:'no-store',
-   credentials:'same-origin'
-  });
+const res=await fetch('/api/list',{
+method:'GET',
+cache:'no-store',
+credentials:'same-origin'
+});
 
-  const data=await res.json();
+const data=await res.json();
 
-  if(!res.ok || !data.success){
-   message.innerText=data.message || 'আবেদন লোড করা যায়নি।';
-   return;
-  }
+if(!res.ok || !data.success){
+message.innerText=data.message || 'আবেদন লোড করা যায়নি।';
+return;
+}
 
-  currentApplications=data.applications || [];
+currentApplications=data.applications || [];
 
-  el('totalCount').innerText=data.total ?? currentApplications.length;
-  el('paidCount').innerText=data.paid_total ?? 0;
-  el('unpaidCount').innerText=data.unpaid_total ?? 0;
-  el('paidAmount').innerText='৳'+Number(data.paid_amount || 0).toLocaleString('en-IN');
-  el('admissionSchool').innerText=(data.school_name || '')+' | EIIN: '+(data.eiin || '');
+el('totalCount').innerText=data.total ?? currentApplications.length;
+el('paidCount').innerText=data.paid_total ?? 0;
+el('unpaidCount').innerText=data.unpaid_total ?? 0;
+el('paidAmount').innerText='৳'+Number(data.paid_amount || 0).toLocaleString('en-IN');
+el('admissionSchool').innerText=(data.school_name || '')+' | EIIN: '+(data.eiin || '');
 
-  if(currentApplications.length===0){
-   message.innerText='এখনো কোনো ভর্তি আবেদন জমা পড়েনি।';
-   return;
-  }
+if(currentApplications.length===0){
+message.innerText='এখনো কোনো ভর্তি আবেদন জমা পড়েনি।';
+return;
+}
 
-  message.innerText='সফলভাবে '+currentApplications.length+'টি আবেদন পাওয়া গেছে।';
+message.innerText='সফলভাবে '+currentApplications.length+'টি আবেদন পাওয়া গেছে।';
 
-  currentApplications.forEach((app,index)=>{
+currentApplications.forEach((app,index)=>{
 
-   const tr=document.createElement('tr');
+const tr=document.createElement('tr');
 
-   function addCell(value){
-    const td=document.createElement('td');
-    td.textContent=value ?? '';
-    tr.appendChild(td);
-   }
+function addCell(value){
+const td=document.createElement('td');
+td.textContent=value ?? '';
+tr.appendChild(td);
+}
 
-   addCell(app.application_id);
-   addCell(app.student_name);
-   addCell(app.class);
-   addCell(app.academic_year);
+addCell(app.application_id);
+addCell(app.student_name);
+addCell(app.class);
+addCell(app.academic_year);
 
-   const paymentCell=document.createElement('td');
-   const payment=document.createElement('span');
-   const paid=String(app.payment_status || 'unpaid').toLowerCase()==='paid';
+const paymentCell=document.createElement('td');
+const payment=document.createElement('span');
+const paid=String(app.payment_status || 'unpaid').toLowerCase()==='paid';
 
-   payment.className='status '+(paid?'paid':'unpaid');
-   payment.textContent=paid?'PAID':'UNPAID';
-   paymentCell.appendChild(payment);
-   tr.appendChild(paymentCell);
+payment.className='status '+(paid?'paid':'unpaid');
+payment.textContent=paid?'PAID':'UNPAID';
+paymentCell.appendChild(payment);
+tr.appendChild(paymentCell);
 
-   const statusCell=document.createElement('td');
-   const status=document.createElement('span');
-   const statusValue=String(app.status || 'pending').toLowerCase();
+const statusCell=document.createElement('td');
+const status=document.createElement('span');
+const statusValue=String(app.status || 'pending').toLowerCase();
 
-   status.className='status '+(
-    statusValue==='approved'?'approved':
-    statusValue==='rejected'?'rejected':'pending'
-   );
+status.className='status '+(
+statusValue==='approved'?'approved':
+statusValue==='rejected'?'rejected':'pending'
+);
 
-   status.textContent=
-    statusValue==='approved'?'অনুমোদিত':
-    statusValue==='rejected'?'বাতিল':'অপেক্ষমাণ';
+status.textContent=
+statusValue==='approved'?'অনুমোদিত':
+statusValue==='rejected'?'বাতিল':'অপেক্ষমাণ';
 
-   statusCell.appendChild(status);
-   tr.appendChild(statusCell);
+statusCell.appendChild(status);
+tr.appendChild(statusCell);
 
-   const actionCell=document.createElement('td');
-   const viewButton=document.createElement('button');
-   viewButton.className='small-btn';
-   viewButton.textContent='বিস্তারিত';
-   viewButton.addEventListener('click',()=>showDetails(index));
-   actionCell.appendChild(viewButton);
-   tr.appendChild(actionCell);
+// ACTIONS
 
-   table.appendChild(tr);
-  });
+const actionCell=document.createElement('td');
 
- }catch(error){
-  message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
- }
+const viewButton=document.createElement('button');
+viewButton.className='small-btn';
+viewButton.textContent='বিস্তারিত';
+viewButton.addEventListener('click',()=>showDetails(index));
+actionCell.appendChild(viewButton);
+
+if(!paid){
+const deleteButton=document.createElement('button');
+deleteButton.className='small-btn delete-btn';
+deleteButton.textContent='Delete';
+deleteButton.addEventListener('click',()=>deleteApplication(app.id));
+actionCell.appendChild(deleteButton);
+}
+
+tr.appendChild(actionCell);
+table.appendChild(tr);
+
+});
+
+}catch(error){
+message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
+}
+}
+
+// DELETE UNPAID APPLICATION
+
+async function deleteApplication(id){
+
+const app=currentApplications.find(item=>Number(item.id)===Number(id));
+
+if(!app){
+alert('আবেদনটি পাওয়া যায়নি।');
+return;
+}
+
+if(String(app.payment_status || 'unpaid').toLowerCase()==='paid'){
+alert('Paid আবেদন Delete করা যাবে না।');
+return;
+}
+
+if(!confirm('আপনি কি নিশ্চিত যে এই Unpaid আবেদনটি Delete করতে চান?')){
+return;
+}
+
+try{
+
+const res=await fetch('/api/admission/delete',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+credentials:'same-origin',
+body:JSON.stringify({id:id})
+});
+
+const data=await res.json();
+
+if(!res.ok || !data.success){
+alert(data.message || 'আবেদন Delete করা যায়নি।');
+return;
+}
+
+alert('আবেদন সফলভাবে Delete হয়েছে।');
+await loadAdmissions();
+
+}catch(error){
+alert('সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।');
+}
 }
 
 // APPLICATION DETAILS
 
 function showDetails(index){
 
- const app=currentApplications[index];
- if(!app)return;
+const app=currentApplications[index];
+if(!app)return;
 
- let info={};
+let info={};
 
- try{
-  info=typeof app.application_data==='string'
-   ?JSON.parse(app.application_data)
-   :(app.application_data || {});
- }catch(e){
-  info={};
- }
+try{
+info=typeof app.application_data==='string'
+?JSON.parse(app.application_data)
+:(app.application_data || {});
+}catch(e){info={};}
 
- const details=el('applicationDetails');
- details.innerHTML='';
+const details=el('applicationDetails');
+details.innerHTML='';
 
- const heading=document.createElement('h3');
- heading.textContent='আবেদনকারীর বিস্তারিত';
- details.appendChild(heading);
+const heading=document.createElement('h3');
+heading.textContent='আবেদনকারীর বিস্তারিত';
+details.appendChild(heading);
 
- const grid=document.createElement('div');
- grid.className='detail-grid';
+const grid=document.createElement('div');
+grid.className='detail-grid';
 
- const fields=[
-  ['আবেদন নম্বর',app.application_id],
-  ['শিক্ষার্থীর নাম',app.student_name],
-  ['বাংলা নাম',info.student_name_bn],
-  ['ইংরেজি নাম',info.student_name_en],
-  ['জন্মতারিখ',info.dob],
-  ['জন্মনিবন্ধন নম্বর',app.birth_certificate_no],
-  ['লিঙ্গ',info.gender],
-  ['রক্তের গ্রুপ',info.blood_group],
-  ['শ্রেণি',app.class],
-  ['শিক্ষাবর্ষ',app.academic_year],
-  ['বাবার নাম',info.father_name],
-  ['বাবার পেশা',info.father_occupation],
-  ['বাবার মোবাইল',info.father_phone],
-  ['মায়ের নাম',info.mother_name],
-  ['মায়ের পেশা',info.mother_occupation],
-  ['মায়ের মোবাইল',info.mother_phone],
-  ['অভিভাবকের নাম',info.guardian_name],
-  ['অভিভাবকের সম্পর্ক',info.guardian_relation],
-  ['অভিভাবকের মোবাইল',info.guardian_phone],
-  ['বর্তমান ঠিকানা',info.present_address],
-  ['স্থায়ী ঠিকানা',info.permanent_address],
-  ['গ্রাম',info.village],
-  ['ডাকঘর',info.post_office],
-  ['উপজেলা',info.upazila],
-  ['জেলা',info.district],
-  ['পূর্ববর্তী স্কুল',info.previous_school],
-  ['পূর্ববর্তী শ্রেণি',info.previous_class],
-  ['শেষ পরীক্ষার ফলাফল',info.last_result],
-  ['পেমেন্ট অবস্থা',app.payment_status],
-  ['পেমেন্ট পরিমাণ',app.payment_amount],
-  ['আবেদনের তারিখ',app.created_at]
- ];
+const fields=[
+['আবেদন নম্বর',app.application_id],
+['শিক্ষার্থীর নাম',app.student_name],
+['বাংলা নাম',info.student_name_bn],
+['ইংরেজি নাম',info.student_name_en],
+['জন্মতারিখ',info.dob],
+['জন্মনিবন্ধন নম্বর',app.birth_certificate_no],
+['লিঙ্গ',info.gender],
+['রক্তের গ্রুপ',info.blood_group],
+['শ্রেণি',app.class],
+['শিক্ষাবর্ষ',app.academic_year],
+['বাবার নাম',info.father_name],
+['বাবার পেশা',info.father_occupation],
+['বাবার মোবাইল',info.father_phone],
+['মায়ের নাম',info.mother_name],
+['মায়ের পেশা',info.mother_occupation],
+['মায়ের মোবাইল',info.mother_phone],
+['অভিভাবকের নাম',info.guardian_name],
+['অভিভাবকের সম্পর্ক',info.guardian_relation],
+['অভিভাবকের মোবাইল',info.guardian_phone],
+['বর্তমান ঠিকানা',info.present_address],
+['স্থায়ী ঠিকানা',info.permanent_address],
+['গ্রাম',info.village],
+['ডাকঘর',info.post_office],
+['উপজেলা',info.upazila],
+['জেলা',info.district],
+['পূর্ববর্তী স্কুল',info.previous_school],
+['পূর্ববর্তী শ্রেণি',info.previous_class],
+['শেষ পরীক্ষা',info.last_exam],
+['শেষ পরীক্ষার ফলাফল',info.last_result],
+['পেমেন্ট অবস্থা',app.payment_status],
+['পেমেন্ট পরিমাণ',app.payment_amount],
+['আবেদনের তারিখ',app.created_at]
+];
 
- fields.forEach(([label,value])=>{
-  if(value===undefined || value===null || value==='')return;
+fields.forEach(([label,value])=>{
+if(value===undefined || value===null || value==='')return;
 
-  const item=document.createElement('div');
-  item.className='detail-item';
+const item=document.createElement('div');
+item.className='detail-item';
 
-  const strong=document.createElement('strong');
-  strong.textContent=label;
+const strong=document.createElement('strong');
+strong.textContent=label;
 
-  const valueText=document.createElement('div');
-  valueText.textContent=String(value);
+const valueText=document.createElement('div');
+valueText.textContent=String(value);
 
-  item.appendChild(strong);
-  item.appendChild(valueText);
-  grid.appendChild(item);
- });
+item.appendChild(strong);
+item.appendChild(valueText);
+grid.appendChild(item);
+});
 
- details.appendChild(grid);
+details.appendChild(grid);
 
- const close=document.createElement('button');
- close.textContent='বিস্তারিত বন্ধ করুন';
- close.className='back';
- close.style.marginTop='15px';
- close.onclick=()=>details.style.display='none';
- details.appendChild(close);
+const close=document.createElement('button');
+close.textContent='বিস্তারিত বন্ধ করুন';
+close.className='back';
+close.style.marginTop='15px';
+close.onclick=()=>details.style.display='none';
 
- details.style.display='block';
- details.scrollIntoView({behavior:'smooth',block:'start'});
+details.appendChild(close);
+details.style.display='block';
+details.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-// SCHOOL PROFILE
+// PROFILE
 
 async function loadProfile(){
 
- const message=el('message');
- message.innerText='তথ্য লোড হচ্ছে...';
+const message=el('message');
+message.innerText='তথ্য লোড হচ্ছে...';
 
- try{
+try{
 
-  const res=await fetch('/api/admin/school-profile',{cache:'no-store'});
-  const data=await res.json();
+const res=await fetch('/api/admin/school-profile',{cache:'no-store'});
+const data=await res.json();
 
-  if(!res.ok || !data.success){
-   message.innerText=data.message || 'তথ্য পাওয়া যায়নি।';
-   return;
-  }
+if(!res.ok || !data.success){
+message.innerText=data.message || 'তথ্য পাওয়া যায়নি।';
+return;
+}
 
-  const s=data.school || {};
+const s=data.school || {};
 
-  el('eiin').value=s.eiin || '';
-  el('school_name').value=s.school_name || '';
-  el('address').value=s.address || '';
-  el('head_teacher_name').value=s.head_teacher_name || '';
-  el('contact_mobile').value=s.contact_mobile || '';
-  el('email').value=s.email || '';
-  el('logo_url').value=s.logo_url || '';
-  el('banner_url').value=s.banner_url || '';
+el('eiin').value=s.eiin || '';
+el('school_name').value=s.school_name || '';
+el('address').value=s.address || '';
+el('head_teacher_name').value=s.head_teacher_name || '';
+el('contact_mobile').value=s.contact_mobile || '';
+el('email').value=s.email || '';
+el('logo_url').value=s.logo_url || '';
+el('banner_url').value=s.banner_url || '';
 
-  showLogo(s.logo_url);
-  showBanner(s.banner_url);
+showLogo(s.logo_url);
+showBanner(s.banner_url);
 
-  message.innerText='স্কুলের তথ্য লোড হয়েছে।';
+message.innerText='স্কুলের তথ্য লোড হয়েছে।';
 
- }catch(e){
-  message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
- }
+}catch(e){
+message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
+}
 }
 
 function showLogo(url){
- const img=el('logoPreview');
- if(url){
-  img.src=url;
-  img.style.display='block';
- }else{
-  img.removeAttribute('src');
-  img.style.display='none';
- }
+const img=el('logoPreview');
+if(url){
+img.src=url;
+img.style.display='block';
+}else{
+img.removeAttribute('src');
+img.style.display='none';
+}
 }
 
 function showBanner(url){
- const img=el('bannerPreview');
- if(url){
-  img.src=url;
-  img.style.display='block';
- }else{
-  img.removeAttribute('src');
-  img.style.display='none';
- }
+const img=el('bannerPreview');
+if(url){
+img.src=url;
+img.style.display='block';
+}else{
+img.removeAttribute('src');
+img.style.display='none';
+}
 }
 
 el('logo_url').addEventListener('input',function(){
- showLogo(this.value);
+showLogo(this.value);
 });
 
 el('banner_url').addEventListener('input',function(){
- showBanner(this.value);
+showBanner(this.value);
 });
 
 // SAVE PROFILE
 
 el('profileForm').addEventListener('submit',async function(e){
 
- e.preventDefault();
+e.preventDefault();
 
- const button=el('saveButton');
- const message=el('message');
+const button=el('saveButton');
+const message=el('message');
 
- button.disabled=true;
- button.innerText='সংরক্ষণ হচ্ছে...';
+button.disabled=true;
+button.innerText='সংরক্ষণ হচ্ছে...';
 
- const body={
-  school_name:el('school_name').value.trim(),
-  address:el('address').value.trim(),
-  head_teacher_name:el('head_teacher_name').value.trim(),
-  contact_mobile:el('contact_mobile').value.trim(),
-  email:el('email').value.trim(),
-  logo_url:el('logo_url').value.trim(),
-  banner_url:el('banner_url').value.trim()
- };
+const body={
+school_name:el('school_name').value.trim(),
+address:el('address').value.trim(),
+head_teacher_name:el('head_teacher_name').value.trim(),
+contact_mobile:el('contact_mobile').value.trim(),
+email:el('email').value.trim(),
+logo_url:el('logo_url').value.trim(),
+banner_url:el('banner_url').value.trim()
+};
 
- try{
+try{
 
-  const res=await fetch('/api/admin/school-profile',{
-   method:'PUT',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(body)
-  });
+const res=await fetch('/api/admin/school-profile',{
+method:'PUT',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(body)
+});
 
-  const data=await res.json();
+const data=await res.json();
 
-  if(!res.ok || !data.success){
-   message.innerText=data.message || 'তথ্য সংরক্ষণ হয়নি।';
-  }else{
-   message.innerText='সফলভাবে স্কুলের তথ্য আপডেট হয়েছে।';
-   el('schoolName').innerText=body.school_name;
-  }
+if(!res.ok || !data.success){
+message.innerText=data.message || 'তথ্য সংরক্ষণ হয়নি।';
+}else{
+message.innerText='সফলভাবে স্কুলের তথ্য আপডেট হয়েছে।';
+el('schoolName').innerText=body.school_name;
+}
 
- }catch(e){
-  message.innerText='সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।';
- }
+}catch(e){
+message.innerText='সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।';
+}
 
- button.disabled=false;
- button.innerText='তথ্য সংরক্ষণ করুন';
+button.disabled=false;
+button.innerText='তথ্য সংরক্ষণ করুন';
 });
 
 // LOGOUT
 
 async function logout(){
- try{
-  await fetch('/api/admin/logout',{method:'POST'});
- }catch(e){}
- location.href='/login.html';
+try{
+await fetch('/api/admin/logout',{method:'POST'});
+}catch(e){}
+location.href='/login.html';
 }
 
 // START
