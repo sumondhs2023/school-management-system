@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | High School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',sans-serif;background:#f3f6fb;color:#17243a}
+.topbar{
+  background:linear-gradient(120deg,#102b59,#174b91);
+  color:white;padding:22px 18px 55px;
+  border-radius:0 0 25px 25px
+}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:17px;font-weight:800}
+.brand small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.logout{
+  background:#ffffff20;border:1px solid #ffffff55;
+  color:white;padding:8px 15px;border-radius:9px;cursor:pointer
+}
+.welcome{margin-top:27px}
+.welcome h1{font-size:25px;font-weight:800}
+.welcome p{font-size:13px;opacity:.85;margin-top:4px}
+.container{max-width:1050px;margin:-32px auto 30px;padding:0 15px}
+.card{
+  background:white;border-radius:16px;padding:18px;
+  box-shadow:0 5px 22px #18365c0b;margin-bottom:17px
+}
+.profile{display:flex;align-items:center;gap:15px}
+.avatar{
+  width:68px;height:68px;border-radius:50%;
+  background:#e5efff;display:flex;align-items:center;
+  justify-content:center;color:#174b91;
+  font-size:27px;font-weight:800;flex-shrink:0
+}
+.profile h2{font-size:19px;color:#173966}
+.profile p{font-size:13px;color:#718096}
+.schoolline{
+  margin-top:12px;padding-top:12px;
+  border-top:1px solid #edf1f7;font-size:13px;color:#53657c
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}
+.stat{
+  background:white;border-radius:14px;padding:16px 12px;
+  box-shadow:0 5px 22px #18365c0b;border-bottom:3px solid #2874cf
+}
+.stat:nth-child(2){border-color:#16a477}
+.stat:nth-child(3){border-color:#e6a23c}
+.stat strong{display:block;font-size:23px;color:#173966}
+.stat span{font-size:12px;color:#718096}
+.section-title{font-size:18px;font-weight:800;color:#173966;margin-bottom:14px}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.info-item{background:#f6f8fc;padding:12px;border-radius:10px}
+.info-item span{display:block;font-size:12px;color:#7a8799}
+.info-item strong{font-size:14px;word-break:break-word}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.menu-item{
+  background:#f6f8fc;border:1px solid #edf1f7;
+  border-radius:13px;padding:16px 10px;text-align:center;
+  min-height:115px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:7px
+}
+.menu-icon{font-size:27px}
+.menu-item strong{font-size:14px;color:#173966}
+.menu-item small{font-size:11px;color:#8995a6}
+.coming{opacity:.75}
+.notice{
+  background:#eef6ff;border-left:4px solid #2874cf;
+  padding:12px;border-radius:8px;color:#456080;font-size:13px
+}
+footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
+@media(max-width:600px){
+  .stats{gap:8px}
+  .stat{padding:13px 9px}
+  .stat strong{font-size:20px}
+  .stat span{font-size:11px}
+  .info-grid{grid-template-columns:1fr}
+  .menu-grid{grid-template-columns:repeat(2,1fr)}
+  .welcome h1{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="topline">
+    <div class="brand">
+      HIGH SCHOOL
+      <small>MANAGEMENT SYSTEM</small>
+    </div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+  <div class="welcome">
+    <h1>শিক্ষার্থী ড্যাশবোর্ড</h1>
+    <p>তোমার শিক্ষার্থী পোর্টালে স্বাগতম</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <div class="profile">
+      <div class="avatar" id="avatar">শি</div>
+      <div>
+        <h2 id="studentName">লোড হচ্ছে...</h2>
+        <p id="studentClass">শ্রেণি: —</p>
+        <p id="studentRoll">রোল: —</p>
+      </div>
+    </div>
+    <div class="schoolline">
+      <strong>প্রতিষ্ঠান:</strong> <span id="schoolName">লোড হচ্ছে...</span>
+      <br>
+      <strong>EIIN:</strong> <span id="schoolEiin">—</span>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <strong id="classStat">—</strong>
+      <span>আমার শ্রেণি</span>
+    </div>
+    <div class="stat">
+      <strong id="rollStat">—</strong>
+      <span>আমার রোল</span>
+    </div>
+    <div class="stat">
+      <strong id="regStat">—</strong>
+      <span>রেজিস্ট্রেশন</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">আমার পরিচিতি</h2>
+    <div class="info-grid">
+      <div class="info-item"><span>শিক্ষার্থীর নাম</span><strong id="infoName">—</strong></div>
+      <div class="info-item"><span>পিতার নাম</span><strong id="fatherName">—</strong></div>
+      <div class="info-item"><span>মাতার নাম</span><strong id="motherName">—</strong></div>
+      <div class="info-item"><span>মোবাইল নম্বর</span><strong id="mobile">—</strong></div>
+      <div class="info-item"><span>শ্রেণি</span><strong id="infoClass">—</strong></div>
+      <div class="info-item"><span>রোল নম্বর</span><strong id="infoRoll">—</strong></div>
+      <div class="info-item"><span>রেজিস্ট্রেশন নম্বর</span><strong id="infoReg">—</strong></div>
+      <div class="info-item"><span>ইউজারনেম</span><strong id="username">—</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">শিক্ষার্থী সেবা</h2>
+    <div class="menu-grid">
+      <div class="menu-item coming"><div class="menu-icon">📅</div><strong>ক্লাস রুটিন</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">📝</div><strong>উপস্থিতি</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">📚</div><strong>হোমওয়ার্ক</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">🏆</div><strong>পরীক্ষার ফলাফল</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">💳</div><strong>বেতন ও ফি</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">🧾</div><strong>পেমেন্ট ইতিহাস</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">📢</div><strong>নোটিশ</strong><small>শিগগিরই আসছে</small></div>
+      <div class="menu-item coming"><div class="menu-icon">📄</div><strong>ডকুমেন্ট</strong><small>শিগগিরই আসছে</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">গুরুত্বপূর্ণ তথ্য</h2>
+    <div class="notice">
+      তোমার স্কুলের নোটিশ, ক্লাস রুটিন, পরীক্ষার ফলাফল ও অন্যান্য তথ্য
+      এই ড্যাশবোর্ডে যুক্ত করা হবে। কোনো তথ্যের প্রয়োজন হলে স্কুল
+      কর্তৃপক্ষের সঙ্গে যোগাযোগ করো।
+    </div>
+  </section>
+
+  <footer>High School Management System</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function setText(id,value){
+  $(id).textContent =
+    value !== null && value !== undefined && value !== ""
+    ? value : "—";
+}
+
+async function loadStudentDashboard(){
+  try{
+    const response = await fetch("/api/admin/verify",{
+      method:"GET",
+      credentials:"same-origin",
+      cache:"no-store"
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(data.message || "লগইন যাচাই করা যায়নি");
+    }
+
+    if(data.role !== "student"){
+      location.href="/admin.html";
+      return;
+    }
+
+    const p = data.profile || {};
+
+    setText("studentName",p.student_name);
+    setText("studentClass","শ্রেণি: "+(p.class || "—"));
+    setText("studentRoll","রোল: "+(p.roll_no || "—"));
+
+    setText("schoolName",data.school_name);
+    setText("schoolEiin",data.eiin);
+
+    setText("classStat",p.class);
+    setText("rollStat",p.roll_no);
+    setText("regStat",p.registration_no);
+
+    setText("infoName",p.student_name);
+    setText("fatherName",p.father_name);
+    setText("motherName",p.mother_name);
+    setText("mobile",p.mobile);
+    setText("infoClass",p.class);
+    setText("infoRoll",p.roll_no);
+    setText("infoReg",p.registration_no);
+    setText("username",data.username);
+
+    const firstLetter =
+      (p.student_name || "শি").trim().charAt(0);
+    $("avatar").textContent = firstLetter;
+
+  }catch(error){
+    alert(error.message || "তথ্য লোড করা যায়নি। আবার লগইন করুন।");
+    location.href="/admin.html";
+  }
+}
+
+async function logout(){
+  if(!confirm("তুমি কি লগআউট করতে চাও?")) return;
+
+  try{
+    await fetch("/api/admin/logout",{
+      method:"POST",
+      credentials:"same-origin"
+    });
+  }catch(e){}
+
+  location.href="/admin.html";
+}
+
+loadStudentDashboard();
+</script>
+
+</body>
+</html>
