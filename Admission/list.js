@@ -9,6 +9,7 @@ function base64urlToBytes(value) {
 async function getSession(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
+
   if (!match) throw new Error("Session missing");
 
   const parts = match[1].split(".");
@@ -113,20 +114,42 @@ export async function onRequestGet({ request, env }) {
         class,
         group_name,
         student_name,
-        status
+        status,
+        payment_status,
+        payment_amount
       FROM admissions
       WHERE school_id = ?
       ORDER BY rowid DESC
       LIMIT 200
     `).bind(admin.school_id).all();
 
+    const applications = result.results || [];
+
+    const paid = applications.filter(
+      app => String(app.payment_status || "unpaid").toLowerCase() === "paid"
+    );
+
+    const unpaid = applications.filter(
+      app => String(app.payment_status || "unpaid").toLowerCase() !== "paid"
+    );
+
+    const totalAmount = paid.reduce(
+      (sum, app) => sum + Number(app.payment_amount || 0),
+      0
+    );
+
     return response({
       success: true,
       school_id: admin.school_id,
       school_name: school.school_name,
       eiin: school.eiin,
-      total: (result.results || []).length,
-      applications: result.results || []
+
+      total: applications.length,
+      paid_total: paid.length,
+      unpaid_total: unpaid.length,
+      total_amount: totalAmount,
+
+      applications: applications
     });
 
   } catch (error) {
