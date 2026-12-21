@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>শিক্ষার্থী ব্যবস্থাপনা | High School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;font-family:'Hind Siliguri',sans-serif;color:#17243b}
+header{background:linear-gradient(120deg,#123b75,#1766b1);color:white;padding:22px 16px}
+.header{max-width:1100px;margin:auto}
+header h2{margin:0;font-size:23px}
+header p{margin:5px 0 0;color:#dceaff}
+.container{max-width:1100px;margin:22px auto;padding:0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+button,.btn{border:0;border-radius:8px;padding:10px 16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.back{background:#e4ecf7;color:#174477}
+.primary{background:#1766b1;color:white}
+.danger{background:#ffe5e5;color:#b42318}
+.card{background:white;border-radius:13px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #18365b0d}
+.card h3{margin:0 0 16px;color:#174477}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #d6dfeb;border-radius:8px;font:15px 'Hind Siliguri',sans-serif;background:#fff}
+input:focus,select:focus{outline:2px solid #b9d8ff;border-color:#1766b1}
+.full{grid-column:1/-1}
+.note{font-size:13px;color:#64748b;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{background:white;border-radius:12px;padding:16px;box-shadow:0 3px 12px #18365b0d}
+.stat span{font-size:13px;color:#64748b}
+.stat strong{display:block;font-size:25px;color:#174477;margin-top:4px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #edf1f6;font-size:14px}
+th{background:#f5f8fc;color:#34516f}
+.status{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.active{background:#dcfce7;color:#16723a}
+.inactive{background:#fee2e2;color:#b42318}
+#message{margin:12px 0;font-weight:600}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}.card{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="header">
+  <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+  <p>High School Management System</p>
+ </div>
+</header>
+
+<div class="container">
+ <div class="top">
+  <div>
+   <h2 style="margin:0">শিক্ষার্থী প্যানেল</h2>
+   <div class="note">নতুন শিক্ষার্থী ও তার Login ID তৈরি করুন</div>
+  </div>
+  <button class="back" onclick="location.href='/school-admin.html'">← ড্যাশবোর্ড</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><span>মোট শিক্ষার্থী</span><strong id="total">০</strong></div>
+  <div class="stat"><span>সক্রিয়</span><strong id="activeCount">০</strong></div>
+  <div class="stat"><span>নিষ্ক্রিয়</span><strong id="inactiveCount">০</strong></div>
+ </div>
+
+ <div class="card">
+  <h3>＋ নতুন শিক্ষার্থী যুক্ত করুন</h3>
+  <form id="studentForm">
+   <div class="grid">
+    <div>
+     <label>শিক্ষার্থীর নাম *</label>
+     <input name="student_name" required placeholder="শিক্ষার্থীর পূর্ণ নাম">
+    </div>
+    <div>
+     <label>পিতার নাম</label>
+     <input name="father_name" placeholder="পিতার নাম">
+    </div>
+    <div>
+     <label>মাতার নাম</label>
+     <input name="mother_name" placeholder="মাতার নাম">
+    </div>
+    <div>
+     <label>শ্রেণি *</label>
+     <select name="class" required>
+      <option value="">শ্রেণি নির্বাচন</option>
+      <option value="6">ষষ্ঠ</option>
+      <option value="7">সপ্তম</option>
+      <option value="8">অষ্টম</option>
+      <option value="9">নবম</option>
+      <option value="10">দশম</option>
+     </select>
+    </div>
+    <div>
+     <label>রোল নম্বর *</label>
+     <input name="roll_no" required placeholder="যেমন: ১০১">
+    </div>
+    <div>
+     <label>রেজিস্ট্রেশন নম্বর</label>
+     <input name="registration_no" placeholder="রেজিস্ট্রেশন নম্বর">
+    </div>
+    <div>
+     <label>মোবাইল নম্বর</label>
+     <input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX">
+    </div>
+    <div>
+     <label>Login Username *</label>
+     <input name="username" required placeholder="শিক্ষার্থীর Login ID">
+    </div>
+    <div class="full">
+     <label>প্রাথমিক পাসওয়ার্ড *</label>
+     <input type="password" name="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর">
+     <div class="note">শিক্ষার্থী এই Username ও Password দিয়ে লগইন করবে। পরে নিজের পাসওয়ার্ড পরিবর্তন করতে পারবে।</div>
+    </div>
+    <div class="full">
+     <button class="primary" id="saveBtn" type="submit">শিক্ষার্থী তৈরি করুন</button>
+    </div>
+   </div>
+  </form>
+  <div id="message"></div>
+ </div>
+
+ <div class="card">
+  <h3>শিক্ষার্থীদের তালিকা</h3>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>নাম</th>
+      <th>শ্রেণি</th>
+      <th>রোল</th>
+      <th>Username</th>
+      <th>মোবাইল</th>
+      <th>অবস্থা</th>
+     </tr>
+    </thead>
+    <tbody id="studentList">
+     <tr><td colspan="6">তথ্য লোড হচ্ছে...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</div>
+
+<script>
+const form=document.getElementById('studentForm');
+const message=document.getElementById('message');
+const list=document.getElementById('studentList');
+
+function showMessage(text,success=false){
+ message.textContent=text;
+ message.style.color=success?'#16803d':'#c02626';
+}
+
+async function loadStudents(){
+ try{
+  const res=await fetch('/api/admin/students',{credentials:'same-origin'});
+  const data=await res.json();
+  if(!res.ok||!data.success){
+   list.innerHTML='<tr><td colspan="6">শিক্ষার্থীর তালিকা পাওয়া যায়নি।</td></tr>';
+   return;
+  }
+  const students=data.students||[];
+  document.getElementById('total').textContent=students.length;
+  document.getElementById('activeCount').textContent=students.filter(s=>s.status==='active').length;
+  document.getElementById('inactiveCount').textContent=students.filter(s=>s.status!=='active').length;
+
+  if(!students.length){
+   list.innerHTML='<tr><td colspan="6">এখনো কোনো শিক্ষার্থী যুক্ত করা হয়নি।</td></tr>';
+   return;
+  }
+
+  list.innerHTML=students.map(s=>`
+   <tr>
+    <td>${escapeHTML(s.student_name||'')}</td>
+    <td>${escapeHTML(String(s.class||''))}</td>
+    <td>${escapeHTML(String(s.roll_no||''))}</td>
+    <td>${escapeHTML(s.username||'')}</td>
+    <td>${escapeHTML(s.mobile||'')}</td>
+    <td><span class="status ${s.status==='active'?'active':'inactive'}">${s.status==='active'?'সক্রিয়':'নিষ্ক্রিয়'}</span></td>
+   </tr>
+  `).join('');
+ }catch(e){
+  list.innerHTML='<tr><td colspan="6">সার্ভারের সাথে সংযোগ করা যায়নি।</td></tr>';
+ }
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=document.getElementById('saveBtn');
+ btn.disabled=true;
+ btn.textContent='তৈরি হচ্ছে...';
+ showMessage('');
+
+ try{
+  const payload=Object.fromEntries(new FormData(form).entries());
+  const res=await fetch('/api/admin/students',{
+   method:'POST',
+   credentials:'same-origin',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(payload)
+  });
+  const data=await res.json();
+
+  if(!res.ok||!data.success){
+   showMessage(data.message||'শিক্ষার্থী তৈরি করা যায়নি।');
+  }else{
+   showMessage('শিক্ষার্থী ও Login ID সফলভাবে তৈরি হয়েছে।',true);
+   form.reset();
+   await loadStudents();
+  }
+ }catch(err){
+  showMessage('সার্ভারের সাথে সংযোগ করা যায়নি।');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='শিক্ষার্থী তৈরি করুন';
+ }
+});
+
+loadStudents();
+</script>
+</body>
+</html>
