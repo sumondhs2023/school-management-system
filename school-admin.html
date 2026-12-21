@@ -4,24 +4,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School Admin Dashboard</title>
+<title>School Admin Dashboard | High School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
-header{background:#12345a;color:white;padding:18px}
-header h2{margin:0}
+body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f1f5f9;color:#172b4d}
+header{background:linear-gradient(120deg,#12345a,#1769aa);color:white;padding:20px}
+.header-inner{max-width:1150px;margin:auto}
+header h2{margin:0;font-size:24px}
+header p{margin:5px 0 0;color:#dbeafe}
 .container{padding:18px;max-width:1150px;margin:auto}
-.welcome,.card,.profile-box,.admission-box,.fee-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.card h3{font-size:16px;margin-top:0}
-.card p{color:#64748b;font-size:13px}
-button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer;font-size:14px}
+.welcome,.card,.profile-box,.admission-box,.fee-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #0000000d}
+.welcome h2{margin:0 0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{border:1px solid #e5edf6;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 7px 20px #12345a15}
+.card h3{font-size:18px;margin:0 0 8px;color:#174477}
+.card p{color:#64748b;font-size:14px;min-height:42px}
+button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600}
 button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#dc3545;float:right}
 .profile-box,.admission-box,.fee-box{display:none}
-input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-size:15px}
-label{font-weight:bold;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-family:inherit;font-size:15px}
+label{font-weight:600;font-size:14px}
 .save,.refresh{background:#16834a}
 .back{background:#64748b;margin-bottom:15px}
 #message,#admissionMessage,#feeMessage{margin:12px 0;font-weight:bold}
@@ -55,6 +61,7 @@ label{font-weight:bold;font-size:14px}
 @media(max-width:600px){
 .container{padding:12px}
 .card,.profile-box,.admission-box,.fee-box{padding:15px}
+header h2{font-size:21px}
 }
 </style>
 </head>
@@ -62,9 +69,11 @@ label{font-weight:bold;font-size:14px}
 <body>
 
 <header>
+<div class="header-inner">
 <button class="logout" onclick="logout()">Logout</button>
 <h2>School Admin Dashboard</h2>
 <p>স্কুল পরিচালনা প্যানেল</p>
+</div>
 </header>
 
 <div class="container">
@@ -89,26 +98,26 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div class="card">
-<h3>শিক্ষার্থী</h3>
-<p>শিক্ষার্থীদের তথ্য পরিচালনা করুন।</p>
-<button onclick="openPage('students')">তালিকা দেখুন</button>
+<h3>শিক্ষার্থী ব্যবস্থাপনা</h3>
+<p>নতুন শিক্ষার্থী, Login ID এবং শিক্ষার্থীদের তালিকা পরিচালনা করুন।</p>
+<button onclick="openPage('students')">শিক্ষার্থী ব্যবস্থাপনা খুলুন</button>
 </div>
 
 <div class="card">
-<h3>শিক্ষক</h3>
-<p>শিক্ষক ও কর্মচারীর তথ্য।</p>
+<h3>শিক্ষক ব্যবস্থাপনা</h3>
+<p>শিক্ষক ও কর্মচারীর তথ্য এবং Login ID পরিচালনা করুন।</p>
 <button onclick="openPage('teachers')">শিক্ষক ব্যবস্থাপনা খুলুন</button>
 </div>
 
 <div class="card">
 <h3>হাজিরা</h3>
-<p>শিক্ষার্থী ও শিক্ষকের উপস্থিতি।</p>
+<p>শিক্ষার্থী ও শিক্ষকের উপস্থিতি পরিচালনা করুন।</p>
 <button onclick="openPage('attendance')">হাজিরা দেখুন</button>
 </div>
 
 <div class="card">
 <h3>পরীক্ষা ও ফলাফল</h3>
-<p>পরীক্ষা এবং ফলাফল পরিচালনা।</p>
+<p>পরীক্ষা এবং ফলাফল পরিচালনা করুন।</p>
 <button onclick="openPage('exams')">পরীক্ষা দেখুন</button>
 </div>
 
@@ -120,7 +129,7 @@ label{font-weight:bold;font-size:14px}
 
 <div class="card">
 <h3>নোটিশ</h3>
-<p>স্কুলের নোটিশ প্রকাশ করুন।</p>
+<p>স্কুলের নোটিশ প্রকাশ ও পরিচালনা করুন।</p>
 <button onclick="openPage('notices')">নোটিশ দেখুন</button>
 </div>
 
@@ -296,7 +305,6 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <script>
-
 let currentApplications=[];
 let selectedApplicationIds=new Set();
 let admissionFilter='all';
@@ -362,8 +370,12 @@ location.href='/teacher-management.html';
 return;
 }
 
+if(page==='students'){
+location.href='/students.html';
+return;
+}
+
 const names={
-students:'শিক্ষার্থী ব্যবস্থাপনা',
 attendance:'হাজিরা ব্যবস্থাপনা',
 exams:'পরীক্ষা ও ফলাফল',
 fees:'ফি ও পেমেন্ট',
@@ -1026,6 +1038,7 @@ try{
 const res=await fetch('/api/admin/school-profile',{
 method:'PUT',
 headers:{'Content-Type':'application/json'},
+credentials:'same-origin',
 body:JSON.stringify(body)
 });
 
