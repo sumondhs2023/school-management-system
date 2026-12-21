@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -11,24 +12,24 @@ body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
 header{background:#12345a;color:white;padding:18px}
 header h2{margin:0}
 .container{padding:18px;max-width:1150px;margin:auto}
-.welcome,.card,.profile-box,.admission-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
+.welcome,.card,.profile-box,.admission-box,.fee-box{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
 .card h3{font-size:16px;margin-top:0}
 .card p{color:#64748b;font-size:13px}
 button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer;font-size:14px}
 button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#dc3545;float:right}
-.profile-box,.admission-box{display:none}
-input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-size:15px}
+.profile-box,.admission-box,.fee-box{display:none}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-size:15px}
 label{font-weight:bold;font-size:14px}
 .save,.refresh{background:#16834a}
 .back{background:#64748b;margin-bottom:15px}
-#message,#admissionMessage{margin:12px 0;font-weight:bold}
+#message,#admissionMessage,#feeMessage{margin:12px 0;font-weight:bold}
 .preview{max-width:100%;max-height:180px;display:none;margin:10px 0 18px;border-radius:8px;object-fit:contain;border:1px solid #ddd}
 .admission-box{overflow-x:auto}
-.admission-box table{width:100%;border-collapse:collapse;min-width:800px;margin-top:15px}
-.admission-box th,.admission-box td{padding:11px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
-.admission-box th{background:#12345a;color:white}
+.admission-box table,.fee-table{width:100%;border-collapse:collapse;min-width:800px;margin-top:15px}
+.admission-box th,.admission-box td,.fee-table th,.fee-table td{padding:11px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
+.admission-box th,.fee-table th{background:#12345a;color:white}
 .status{display:inline-block;padding:5px 9px;border-radius:5px;font-size:12px;font-weight:bold}
 .pending{background:#fff0d5;color:#a15c00}
 .approved,.paid{background:#dcfce7;color:#166534}
@@ -44,17 +45,16 @@ label{font-weight:bold;font-size:14px}
 .small-btn{padding:7px 10px;font-size:12px;margin:2px}
 .delete-btn,.bulk-delete{background:#dc3545}
 .empty{text-align:center;padding:25px;color:#64748b}
-
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .filter-btn{background:#e2e8f0;color:#12345a}
 .filter-btn.active{background:#12345a;color:white}
 .bulk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:9px;margin:12px 0}
 .select-cell{text-align:center!important;width:52px}
 .select-cell input{width:18px;height:18px;margin:0;vertical-align:middle}
-
+.fee-form{max-width:500px;background:#f8fafc;padding:15px;border-radius:10px}
 @media(max-width:600px){
 .container{padding:12px}
-.card,.profile-box,.admission-box{padding:15px}
+.card,.profile-box,.admission-box,.fee-box{padding:15px}
 }
 </style>
 </head>
@@ -80,6 +80,12 @@ label{font-weight:bold;font-size:14px}
 <h3>ভর্তি ব্যবস্থাপনা</h3>
 <p>শিক্ষার্থীদের ভর্তি আবেদন পরিচালনা করুন।</p>
 <button onclick="openPage('admission')">আবেদন দেখুন</button>
+</div>
+
+<div class="card">
+<h3>ভর্তি ফি নির্ধারণ</h3>
+<p>নিজের স্কুলের শ্রেণিভিত্তিক ভর্তি ফি নির্ধারণ করুন।</p>
+<button onclick="openPage('admissionFees')">ভর্তি ফি নির্ধারণ করুন</button>
 </div>
 
 <div class="card">
@@ -145,27 +151,19 @@ label{font-weight:bold;font-size:14px}
 
 <h3 id="admissionSchool"></h3>
 
-<!-- FILTER -->
-
 <div class="filter-bar">
 <button type="button" class="filter-btn active" id="filterAll" onclick="setAdmissionFilter('all')">সব আবেদন</button>
 <button type="button" class="filter-btn" id="filterPaid" onclick="setAdmissionFilter('paid')">শুধু Paid</button>
 <button type="button" class="filter-btn" id="filterUnpaid" onclick="setAdmissionFilter('unpaid')">শুধু Unpaid</button>
 </div>
 
-<!-- BULK DELETE -->
-
 <div class="bulk-bar">
 <label style="display:flex;align-items:center;gap:7px">
 <input type="checkbox" id="selectAllUnpaid" onchange="toggleSelectAll(this.checked)" style="width:18px;margin:0">
 দৃশ্যমান Unpaid সব Mark করুন
 </label>
-
 <span id="selectedCount">০টি নির্বাচিত</span>
-
-<button type="button" class="bulk-delete" id="bulkDeleteButton" onclick="deleteSelectedApplications()" disabled>
-নির্বাচিত আবেদন Delete
-</button>
+<button type="button" class="bulk-delete" id="bulkDeleteButton" onclick="deleteSelectedApplications()" disabled>নির্বাচিত আবেদন Delete</button>
 </div>
 
 <div style="overflow-x:auto">
@@ -187,6 +185,67 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div id="applicationDetails" class="details"></div>
+</div>
+
+<!-- ADMISSION FEE SETTINGS -->
+
+<div class="fee-box" id="feeBox">
+
+<button class="back" onclick="closeFees()">← Dashboard-এ ফিরে যান</button>
+
+<h2>ভর্তি ফি নির্ধারণ</h2>
+<p id="feeSchoolName"></p>
+<div id="feeMessage"></div>
+
+<form id="feeForm" class="fee-form">
+
+<label>শিক্ষাবর্ষ</label>
+<select id="feeYear" required>
+<option value="2027">২০২৭</option>
+<option value="2028">২০২৮</option>
+</select>
+
+<label>শ্রেণি</label>
+<select id="feeClass" required>
+<option value="6">ষষ্ঠ শ্রেণি</option>
+<option value="7">সপ্তম শ্রেণি</option>
+<option value="8">অষ্টম শ্রেণি</option>
+<option value="9">নবম শ্রেণি</option>
+</select>
+
+<div id="feeGroupBox" style="display:none">
+<label>বিভাগ</label>
+<select id="feeGroup">
+<option value="Science">Science</option>
+<option value="Arts">Arts</option>
+<option value="Commerce">Commerce</option>
+</select>
+</div>
+
+<label>ভর্তি ফি (টাকা)</label>
+<input id="feeAmount" type="number" min="0" max="10000000" step="1" required placeholder="যেমন: 1500">
+
+<button type="submit" class="save" id="feeSaveButton">ফি সংরক্ষণ করুন</button>
+
+</form>
+
+<h3>নির্ধারিত ভর্তি ফির তালিকা</h3>
+
+<div style="overflow-x:auto">
+<table class="fee-table">
+<thead>
+<tr>
+<th>শিক্ষাবর্ষ</th>
+<th>শ্রেণি</th>
+<th>বিভাগ</th>
+<th>ভর্তি ফি</th>
+<th>অ্যাকশন</th>
+</tr>
+</thead>
+<tbody id="feeTableBody"></tbody>
+</table>
+</div>
+
 </div>
 
 <!-- PROFILE -->
@@ -271,6 +330,7 @@ function hideAll(){
 el('dashboard').style.display='none';
 el('profileBox').style.display='none';
 el('admissionBox').style.display='none';
+el('feeBox').style.display='none';
 }
 
 function openPage(page){
@@ -287,6 +347,13 @@ hideAll();
 el('admissionBox').style.display='block';
 el('applicationDetails').style.display='none';
 loadAdmissions();
+return;
+}
+
+if(page==='admissionFees'){
+hideAll();
+el('feeBox').style.display='block';
+loadAdmissionFees();
 return;
 }
 
@@ -313,6 +380,11 @@ el('dashboard').style.display='grid';
 
 function closeProfile(){
 el('profileBox').style.display='none';
+el('dashboard').style.display='grid';
+}
+
+function closeFees(){
+el('feeBox').style.display='none';
 el('dashboard').style.display='grid';
 }
 
@@ -400,10 +472,7 @@ el('admissionMessage').innerText='এই তালিকায় '+rows.length+'�
 rows.forEach(({app,index})=>{
 
 const tr=document.createElement('tr');
-
 const paid=String(app.payment_status || 'unpaid').toLowerCase()==='paid';
-
-// CHECKBOX
 
 const selectCell=document.createElement('td');
 selectCell.className='select-cell';
@@ -413,51 +482,35 @@ checkbox.type='checkbox';
 checkbox.disabled=paid;
 checkbox.checked=selectedApplicationIds.has(Number(app.id));
 
-checkbox.title=paid?
-'Paid আবেদন Delete করা যাবে না':
-'Unpaid আবেদন Mark করুন';
+checkbox.title=paid?'Paid আবেদন Delete করা যাবে না':'Unpaid আবেদন Mark করুন';
 
 checkbox.addEventListener('change',()=>{
-
 if(checkbox.checked){
 selectedApplicationIds.add(Number(app.id));
 }else{
 selectedApplicationIds.delete(Number(app.id));
 }
-
 updateBulkControls();
-
 });
 
 selectCell.appendChild(checkbox);
 tr.appendChild(selectCell);
 
-// BASIC INFORMATION
-
 [app.application_id,app.student_name,app.class,app.academic_year].forEach(value=>{
-
 const td=document.createElement('td');
 td.textContent=value ?? '';
 tr.appendChild(td);
-
 });
-
-// PAYMENT STATUS
 
 const paymentCell=document.createElement('td');
 const payment=document.createElement('span');
-
 payment.className='status '+(paid?'paid':'unpaid');
 payment.textContent=paid?'PAID':'UNPAID';
-
 paymentCell.appendChild(payment);
 tr.appendChild(paymentCell);
 
-// APPLICATION STATUS
-
 const statusCell=document.createElement('td');
 const status=document.createElement('span');
-
 const statusValue=String(app.status || 'pending').toLowerCase();
 
 status.className='status '+(
@@ -472,27 +525,20 @@ statusValue==='rejected'?'বাতিল':'অপেক্ষমাণ';
 statusCell.appendChild(status);
 tr.appendChild(statusCell);
 
-// ACTIONS
-
 const actionCell=document.createElement('td');
 
 const viewButton=document.createElement('button');
 viewButton.className='small-btn';
 viewButton.textContent='বিস্তারিত';
 viewButton.addEventListener('click',()=>showDetails(index));
-
 actionCell.appendChild(viewButton);
 
 if(!paid){
-
 const deleteButton=document.createElement('button');
 deleteButton.className='small-btn delete-btn';
 deleteButton.textContent='Delete';
-
 deleteButton.addEventListener('click',()=>deleteApplication(app.id));
-
 actionCell.appendChild(deleteButton);
-
 }
 
 tr.appendChild(actionCell);
@@ -501,10 +547,7 @@ table.appendChild(tr);
 });
 
 updateBulkControls();
-
 }
-
-// UPDATE SELECTED COUNT
 
 function updateBulkControls(){
 
@@ -523,9 +566,8 @@ el('bulkDeleteButton').disabled=selected===0;
 el('selectAllUnpaid').checked=
 eligible.length>0 && selected===eligible.length;
 
+el('selectAllUnpaid').disabled=eligible.length===0;
 }
-
-// SELECT ALL UNPAID
 
 function toggleSelectAll(checked){
 
@@ -535,22 +577,17 @@ const unpaid=String(app.payment_status || 'unpaid').toLowerCase()!=='paid';
 const visible=admissionFilter==='all' || admissionFilter==='unpaid';
 
 if(unpaid && visible){
-
 if(checked){
 selectedApplicationIds.add(Number(app.id));
 }else{
 selectedApplicationIds.delete(Number(app.id));
 }
-
 }
 
 });
 
 renderAdmissionRows();
-
 }
-
-// BULK DELETE
 
 async function deleteSelectedApplications(){
 
@@ -564,15 +601,11 @@ alert('Delete করার জন্য কোনো Unpaid আবেদন Mark
 return;
 }
 
-if(!confirm(
-'আপনি কি নিশ্চিত? নির্বাচিত '+targets.length+
-'টি Unpaid আবেদন Delete হবে। Paid আবেদন Delete হবে না।'
-)){
+if(!confirm('আপনি কি নিশ্চিত? নির্বাচিত '+targets.length+'টি Unpaid আবেদন Delete হবে। Paid আবেদন Delete হবে না।')){
 return;
 }
 
 const button=el('bulkDeleteButton');
-
 button.disabled=true;
 button.innerText='Delete হচ্ছে...';
 
@@ -580,9 +613,7 @@ let success=0;
 let failed=0;
 
 for(const app of targets){
-
 try{
-
 const res=await fetch('/api/admission/delete',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
@@ -597,33 +628,22 @@ success++;
 }else{
 failed++;
 }
-
 }catch(error){
 failed++;
 }
-
 }
 
 selectedApplicationIds.clear();
-
 button.innerText='নির্বাচিত আবেদন Delete';
 
-alert(
-success+'টি আবেদন Delete হয়েছে।'+
-(failed?' '+failed+'টি Delete করা যায়নি।':'')
-);
+alert(success+'টি আবেদন Delete হয়েছে।'+(failed?' '+failed+'টি Delete করা যায়নি.':''));
 
 await loadAdmissions();
-
 }
-
-// SINGLE DELETE
 
 async function deleteApplication(id){
 
-const app=currentApplications.find(item=>
-Number(item.id)===Number(id)
-);
+const app=currentApplications.find(item=>Number(item.id)===Number(id));
 
 if(!app){
 alert('আবেদনটি পাওয়া যায়নি।');
@@ -656,13 +676,11 @@ return;
 }
 
 alert('আবেদন সফলভাবে Delete হয়েছে।');
-
 await loadAdmissions();
 
 }catch(error){
 alert('সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।');
 }
-
 }
 
 // APPLICATION DETAILS
@@ -743,7 +761,6 @@ valueText.textContent=String(value);
 item.appendChild(strong);
 item.appendChild(valueText);
 grid.appendChild(item);
-
 });
 
 details.appendChild(grid);
@@ -755,11 +772,160 @@ close.style.marginTop='15px';
 close.onclick=()=>details.style.display='none';
 
 details.appendChild(close);
-
 details.style.display='block';
 details.scrollIntoView({behavior:'smooth',block:'start'});
-
 }
+
+// ADMISSION FEE MANAGEMENT
+
+el('feeClass').addEventListener('change',function(){
+el('feeGroupBox').style.display=this.value==='9'?'block':'none';
+});
+
+async function loadAdmissionFees(){
+
+const message=el('feeMessage');
+message.innerText='ভর্তি ফি লোড হচ্ছে...';
+
+try{
+
+const res=await fetch('/api/admin/admission-fees',{
+method:'GET',
+cache:'no-store',
+credentials:'same-origin'
+});
+
+const data=await res.json();
+
+if(!res.ok || !data.success){
+message.innerText=data.message || 'ফি লোড করা যায়নি।';
+return;
+}
+
+el('feeSchoolName').innerText=
+(data.school_name || '')+' | EIIN: '+(data.eiin || '');
+
+renderFeeTable(data.fees || []);
+message.innerText='ভর্তি ফির তথ্য সফলভাবে লোড হয়েছে।';
+
+}catch(error){
+message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
+}
+}
+
+function renderFeeTable(fees){
+
+const tbody=el('feeTableBody');
+tbody.innerHTML='';
+
+if(!fees.length){
+const tr=document.createElement('tr');
+const td=document.createElement('td');
+td.colSpan=5;
+td.textContent='এখনো কোনো ভর্তি ফি নির্ধারণ করা হয়নি।';
+tr.appendChild(td);
+tbody.appendChild(tr);
+return;
+}
+
+fees.forEach(fee=>{
+
+const tr=document.createElement('tr');
+
+[
+fee.academic_year,
+fee.class+' শ্রেণি',
+fee.group_name || '-',
+'৳'+Number(fee.amount).toLocaleString('en-IN')
+].forEach(value=>{
+const td=document.createElement('td');
+td.textContent=value;
+tr.appendChild(td);
+});
+
+const action=document.createElement('td');
+const button=document.createElement('button');
+
+button.textContent='পরিবর্তন';
+button.className='small-btn';
+
+button.onclick=()=>{
+
+el('feeYear').value=fee.academic_year;
+el('feeClass').value=fee.class;
+
+el('feeGroupBox').style.display=
+fee.class==='9'?'block':'none';
+
+if(fee.class==='9'){
+el('feeGroup').value=fee.group_name;
+}
+
+el('feeAmount').value=fee.amount;
+
+el('feeForm').scrollIntoView({
+behavior:'smooth',
+block:'start'
+});
+};
+
+action.appendChild(button);
+tr.appendChild(action);
+tbody.appendChild(tr);
+
+});
+}
+
+el('feeForm').addEventListener('submit',async function(e){
+
+e.preventDefault();
+
+const button=el('feeSaveButton');
+const message=el('feeMessage');
+
+const studentClass=el('feeClass').value;
+
+const body={
+academic_year:el('feeYear').value,
+class:studentClass,
+group_name:studentClass==='9'?el('feeGroup').value:'',
+amount:Number(el('feeAmount').value)
+};
+
+if(!Number.isSafeInteger(body.amount) || body.amount<0){
+message.innerText='সঠিক ভর্তি ফি লিখুন।';
+return;
+}
+
+button.disabled=true;
+button.innerText='সংরক্ষণ হচ্ছে...';
+
+try{
+
+const res=await fetch('/api/admin/admission-fees',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+credentials:'same-origin',
+body:JSON.stringify(body)
+});
+
+const data=await res.json();
+
+if(!res.ok || !data.success){
+message.innerText=data.message || 'ফি সংরক্ষণ করা যায়নি।';
+}else{
+message.innerText='ভর্তি ফি সফলভাবে সংরক্ষণ হয়েছে।';
+await loadAdmissionFees();
+}
+
+}catch(error){
+message.innerText='সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।';
+}
+
+button.disabled=false;
+button.innerText='ফি সংরক্ষণ করুন';
+
+});
 
 // PROFILE
 
@@ -797,7 +963,6 @@ message.innerText='স্কুলের তথ্য লোড হয়েছে�
 }catch(e){
 message.innerText='সার্ভারের সঙ্গে সংযোগ করা যায়নি।';
 }
-
 }
 
 function showLogo(url){
@@ -811,7 +976,6 @@ img.style.display='block';
 img.removeAttribute('src');
 img.style.display='none';
 }
-
 }
 
 function showBanner(url){
@@ -825,7 +989,6 @@ img.style.display='block';
 img.removeAttribute('src');
 img.style.display='none';
 }
-
 }
 
 el('logo_url').addEventListener('input',function(){
@@ -893,7 +1056,6 @@ await fetch('/api/admin/logout',{method:'POST'});
 }catch(e){}
 
 location.href='/login.html';
-
 }
 
 // START
