@@ -7,68 +7,90 @@
 <title>শিক্ষক ব্যবস্থাপনা</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#1e293b}
-header{background:#075e35;color:white;padding:20px;text-align:center}
-.container{max-width:850px;margin:auto;padding:15px}
-.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 7px #ddd}
-h3{color:#075e35;margin-top:0}
-input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;background:white}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:linear-gradient(120deg,#064e3b,#087a45);color:white;padding:22px 15px;text-align:center}
+header h2{margin:0 0 7px}
+.container{max-width:1000px;margin:auto;padding:15px}
+.card{background:white;padding:18px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #0000000c}
+h3{color:#075e35;margin:0 0 15px}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white}
 label{font-weight:bold;font-size:14px}
-button{background:#087a45;color:white;border:0;padding:12px 17px;border-radius:6px;font-size:15px;cursor:pointer}
+button{background:#087a45;color:white;border:0;padding:10px 14px;border-radius:7px;font-size:14px;cursor:pointer;margin:3px}
+button:disabled{opacity:.6}
 .back{background:#475569}
-.item{padding:12px;border-bottom:1px solid #ddd;line-height:1.7}
-.message{padding:10px;border-radius:6px;margin:10px 0;display:none}
+.edit{background:#2563eb}
+.reset{background:#7c3aed}
+.danger{background:#dc2626}
+.gray{background:#64748b}
+.green{background:#15803d}
+.item{padding:14px 5px;border-bottom:1px solid #e2e8f0;line-height:1.8}
+.message{padding:12px;border-radius:8px;margin:10px 0;display:none}
 .success{background:#dcfce7;color:#166534}
 .error{background:#fee2e2;color:#991b1b}
+.status{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:bold}
+.active{background:#dcfce7;color:#166534}
+.inactive{background:#fee2e2;color:#991b1b}
+.actions{margin-top:7px}
+.hidden{display:none}
+.small{font-size:13px;color:#64748b}
 </style>
 </head>
 <body>
 
 <header>
 <h2>শিক্ষক ব্যবস্থাপনা</h2>
-<p>শিক্ষক যোগ করুন ও ক্লাস- বিষয় নির্ধারণ করুন</p>
-<button class="back" onclick="location.href='/dashboard.html'">ড্যাশবোর্ডে ফিরে যান</button>
+<p>শিক্ষক অ্যাকাউন্ট, তথ্য ও ক্লাস- বিষয় নিয়ন্ত্রণ</p>
+<button class="back" onclick="location.href='/school-admin.html'">← School Admin Dashboard</button>
 </header>
 
 <div class="container">
-
 <div id="message" class="message"></div>
 
-<div class="card">
-<h3>নতুন শিক্ষক যোগ করুন</h3>
+<div class="card" id="teacherCard">
+<h3 id="formTitle">নতুন শিক্ষক যোগ করুন</h3>
 
 <form id="teacherForm">
+<input type="hidden" name="id" id="teacherId">
+
 <label>শিক্ষকের পূর্ণ নাম</label>
-<input name="teacher_name" required placeholder="শিক্ষকের নাম">
+<input name="teacher_name" id="teacherName" required placeholder="শিক্ষকের নাম">
 
 <label>মোবাইল নম্বর</label>
-<input name="mobile" placeholder="01XXXXXXXXX">
+<input name="mobile" id="teacherMobile" placeholder="01XXXXXXXXX">
 
 <label>ইমেইল</label>
-<input name="email" type="email" placeholder="ইমেইল">
+<input name="email" id="teacherEmail" type="email" placeholder="ইমেইল">
 
 <label>পদবি</label>
-<input name="designation" placeholder="যেমন: সহকারী শিক্ষক">
+<input name="designation" id="teacherDesignation" placeholder="যেমন: সহকারী শিক্ষক">
 
 <label>শিক্ষাগত যোগ্যতা</label>
-<input name="qualification" placeholder="যেমন: B.A, B.Ed">
+<input name="qualification" id="teacherQualification" placeholder="যেমন: B.A, B.Ed">
 
 <label>যোগদানের তারিখ</label>
-<input name="joining_date" type="date">
+<input name="joining_date" id="teacherJoining" type="date">
 
-<label>শিক্ষকের লগইন ইউজারনেম</label>
-<input name="username" required placeholder="ইউজারনেম">
+<div id="accountFields">
+<label>লগইন Username</label>
+<input name="username" id="teacherUsername" required placeholder="ইউজারনেম">
 
-<label>লগইন পাসওয়ার্ড</label>
-<input name="password" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর">
+<label>লগইন Password</label>
+<input name="password" id="teacherPassword" type="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর">
+</div>
 
-<button type="submit">শিক্ষক যোগ করুন</button>
+<button type="submit" id="saveButton">শিক্ষক যোগ করুন</button>
+<button type="button" class="gray hidden" id="cancelEdit">বাতিল</button>
 </form>
 </div>
 
 <div class="card">
-<h3>শিক্ষককে ক্লাস ও বিষয় বরাদ্দ করুন</h3>
+<h3>শিক্ষকদের তালিকা</h3>
+<div class="small">প্রতিটি শিক্ষকের Login ID এবং অ্যাকাউন্ট এখান থেকে পরিচালনা করুন।</div>
+<div id="teacherList">তথ্য লোড হচ্ছে...</div>
+</div>
 
+<div class="card">
+<h3>শিক্ষককে ক্লাস ও বিষয় বরাদ্দ করুন</h3>
 <form id="assignmentForm">
 <label>শিক্ষক নির্বাচন</label>
 <select name="teacher_id" id="teacherSelect" required>
@@ -78,15 +100,12 @@ button{background:#087a45;color:white;border:0;padding:12px 17px;border-radius:6
 <label>ক্লাস</label>
 <select name="class_name" required>
 <option value="">ক্লাস নির্বাচন করুন</option>
-<option>৬</option>
-<option>৭</option>
-<option>৮</option>
-<option>৯</option>
-<option>১০</option>
+<option>৬</option><option>৭</option><option>৮</option>
+<option>৯</option><option>১০</option>
 </select>
 
 <label>শাখা / সেকশন</label>
-<input name="section" placeholder="যেমন: A, B (না থাকলে ফাঁকা রাখুন)">
+<input name="section" placeholder="যেমন: A, B">
 
 <label>বিষয়ের নাম</label>
 <input name="subject_name" required placeholder="যেমন: বাংলা, ইংরেজি, গণিত">
@@ -96,19 +115,14 @@ button{background:#087a45;color:white;border:0;padding:12px 17px;border-radius:6
 </div>
 
 <div class="card">
-<h3>শিক্ষকদের তালিকা</h3>
-<div id="teacherList">তথ্য লোড হচ্ছে...</div>
-</div>
-
-<div class="card">
-<h3>শিক্ষকদের ক্লাস ও বিষয় বরাদ্দের তালিকা</h3>
+<h3>ক্লাস ও বিষয় বরাদ্দের তালিকা</h3>
 <div id="assignmentList">তথ্য লোড হচ্ছে...</div>
 </div>
-
 </div>
 
 <script>
 const messageBox=document.getElementById("message");
+let teachers=[];
 
 function showMessage(message,type){
   messageBox.textContent=message;
@@ -131,68 +145,229 @@ async function api(url,options={}){
   try{data=await response.json()}catch(e){}
 
   if(!response.ok || data.success===false){
-    throw new Error(data.message||data.error||"অনুরোধ সম্পন্ন হয়নি");
+    throw new Error(data.message||"অনুরোধ সম্পন্ন হয়নি");
   }
   return data;
 }
 
 function getArray(data,key){
-  if(Array.isArray(data)) return data;
-  if(Array.isArray(data[key])) return data[key];
-  if(Array.isArray(data.data)) return data.data;
+  if(Array.isArray(data))return data;
+  if(Array.isArray(data[key]))return data[key];
+  if(Array.isArray(data.data))return data.data;
   return [];
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
 
 async function checkAdmin(){
   const data=await api("/api/admin/verify");
-  if(!data.success || data.role!=="school_admin"){
-    throw new Error("শুধু স্কুল অ্যাডমিন এই পেজ ব্যবহার করতে পারবেন।");
+  if(!data.success||data.role!=="school_admin"){
+    throw new Error("শুধু School Admin এই পেজ ব্যবহার করতে পারবেন।");
   }
 }
 
 async function loadTeachers(){
   const data=await api("/api/admin/teachers");
-  const teachers=getArray(data,"teachers");
+  teachers=getArray(data,"teachers");
 
   const select=document.getElementById("teacherSelect");
   select.innerHTML='<option value="">শিক্ষক নির্বাচন করুন</option>';
 
   const list=document.getElementById("teacherList");
+  list.innerHTML="";
 
   if(!teachers.length){
     list.textContent="এখনো কোনো শিক্ষক যোগ করা হয়নি।";
     return;
   }
 
-  list.innerHTML="";
   teachers.forEach(t=>{
-    const option=document.createElement("option");
-    option.value=t.id;
-    option.textContent=t.teacher_name;
-    select.appendChild(option);
+    if(t.status==="active"){
+      const option=document.createElement("option");
+      option.value=t.id;
+      option.textContent=t.teacher_name;
+      select.appendChild(option);
+    }
 
     const item=document.createElement("div");
     item.className="item";
-    item.textContent=
-      "নাম: "+(t.teacher_name||"")+
-      " | মোবাইল: "+(t.mobile||"নেই")+
-      " | পদবি: "+(t.designation||"নেই")+
-      " | ইউজারনেম: "+(t.username||"নেই");
+
+    const status=t.status==="active"
+      ?'<span class="status active">Active</span>'
+      :'<span class="status inactive">Inactive</span>';
+
+    item.innerHTML=`
+      <strong>${escapeHTML(t.teacher_name)}</strong> ${status}<br>
+      মোবাইল: ${escapeHTML(t.mobile||"নেই")}<br>
+      পদবি: ${escapeHTML(t.designation||"নেই")}<br>
+      Username: <strong>${escapeHTML(t.username||"নেই")}</strong>
+      <div class="actions">
+        <button class="edit" data-action="edit" data-id="${t.id}">Edit</button>
+        <button class="${t.status==="active"?"gray":"green"}"
+          data-action="status" data-id="${t.id}"
+          data-status="${t.status==="active"?"inactive":"active"}">
+          ${t.status==="active"?"Deactivate":"Activate"}
+        </button>
+        <button class="reset" data-action="reset" data-id="${t.id}">Password Reset</button>
+        <button class="danger" data-action="delete" data-id="${t.id}">Delete</button>
+      </div>`;
     list.appendChild(item);
   });
 }
+
+function startEdit(id){
+  const t=teachers.find(x=>Number(x.id)===Number(id));
+  if(!t)return;
+
+  document.getElementById("teacherId").value=t.id;
+  document.getElementById("teacherName").value=t.teacher_name||"";
+  document.getElementById("teacherMobile").value=t.mobile||"";
+  document.getElementById("teacherEmail").value=t.email||"";
+  document.getElementById("teacherDesignation").value=t.designation||"";
+  document.getElementById("teacherQualification").value=t.qualification||"";
+  document.getElementById("teacherJoining").value=t.joining_date||"";
+
+  document.getElementById("accountFields").classList.add("hidden");
+  document.getElementById("teacherUsername").required=false;
+  document.getElementById("teacherPassword").required=false;
+  document.getElementById("formTitle").textContent="শিক্ষকের তথ্য Edit করুন";
+  document.getElementById("saveButton").textContent="তথ্য আপডেট করুন";
+  document.getElementById("cancelEdit").classList.remove("hidden");
+
+  document.getElementById("teacherCard").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelEdit(){
+  document.getElementById("teacherForm").reset();
+  document.getElementById("teacherId").value="";
+  document.getElementById("accountFields").classList.remove("hidden");
+  document.getElementById("teacherUsername").required=true;
+  document.getElementById("teacherPassword").required=true;
+  document.getElementById("formTitle").textContent="নতুন শিক্ষক যোগ করুন";
+  document.getElementById("saveButton").textContent="শিক্ষক যোগ করুন";
+  document.getElementById("cancelEdit").classList.add("hidden");
+}
+
+document.getElementById("cancelEdit").addEventListener("click",cancelEdit);
+
+document.getElementById("teacherList").addEventListener("click",async e=>{
+  const btn=e.target.closest("button[data-action]");
+  if(!btn)return;
+
+  const id=Number(btn.dataset.id);
+  const action=btn.dataset.action;
+  const teacher=teachers.find(t=>Number(t.id)===id);
+  if(!teacher)return;
+
+  try{
+    if(action==="edit"){
+      startEdit(id);
+      return;
+    }
+
+    if(action==="status"){
+      const status=btn.dataset.status;
+      const confirmText=status==="active"?"এই শিক্ষককে চালু করবেন?":"এই শিক্ষকের Login বন্ধ করবেন?";
+      if(!confirm(confirmText))return;
+
+      await api("/api/admin/teachers",{
+        method:"PATCH",
+        body:JSON.stringify({id,action:"status",status})
+      });
+      showMessage("অ্যাকাউন্টের Status পরিবর্তন হয়েছে।","success");
+      await loadTeachers();
+      return;
+    }
+
+    if(action==="reset"){
+      const password=prompt("নতুন Password লিখুন (কমপক্ষে ৮ অক্ষর):");
+      if(password===null)return;
+      if(password.length<8||password.length>128){
+        showMessage("Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।","error");
+        return;
+      }
+      if(!confirm("এই শিক্ষকের Password পরিবর্তন করবেন?"))return;
+
+      await api("/api/admin/teachers",{
+        method:"PATCH",
+        body:JSON.stringify({id,action:"reset_password",password})
+      });
+      showMessage("Password Reset হয়েছে। নতুন Password শিক্ষককে দিন।","success");
+      return;
+    }
+
+    if(action==="delete"){
+      if(!confirm("সতর্কতা: এই শিক্ষকের Login Account ও ক্লাস বরাদ্দসহ তথ্য মুছে যাবে। নিশ্চিত?"))return;
+
+      await api("/api/admin/teachers",{
+        method:"DELETE",
+        body:JSON.stringify({id})
+      });
+      showMessage("শিক্ষক Delete হয়েছে।","success");
+      await loadTeachers();
+      await loadAssignments();
+    }
+
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+});
+
+document.getElementById("teacherForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const id=document.getElementById("teacherId").value;
+  const body={
+    teacher_name:document.getElementById("teacherName").value,
+    mobile:document.getElementById("teacherMobile").value,
+    email:document.getElementById("teacherEmail").value,
+    designation:document.getElementById("teacherDesignation").value,
+    qualification:document.getElementById("teacherQualification").value,
+    joining_date:document.getElementById("teacherJoining").value
+  };
+
+  try{
+    if(id){
+      body.id=Number(id);
+      await api("/api/admin/teachers",{
+        method:"PUT",
+        body:JSON.stringify(body)
+      });
+      showMessage("শিক্ষকের তথ্য আপডেট হয়েছে।","success");
+    }else{
+      body.username=document.getElementById("teacherUsername").value;
+      body.password=document.getElementById("teacherPassword").value;
+
+      await api("/api/admin/teachers",{
+        method:"POST",
+        body:JSON.stringify(body)
+      });
+      showMessage("শিক্ষক ও Login Account তৈরি হয়েছে।","success");
+    }
+
+    cancelEdit();
+    await loadTeachers();
+
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+});
 
 async function loadAssignments(){
   const data=await api("/api/admin/assign-teacher");
   const assignments=getArray(data,"assignments");
   const list=document.getElementById("assignmentList");
+  list.innerHTML="";
 
   if(!assignments.length){
     list.textContent="এখনো কোনো ক্লাস বা বিষয় বরাদ্দ করা হয়নি।";
     return;
   }
 
-  list.innerHTML="";
   assignments.forEach(a=>{
     const item=document.createElement("div");
     item.className="item";
@@ -204,24 +379,6 @@ async function loadAssignments(){
     list.appendChild(item);
   });
 }
-
-document.getElementById("teacherForm").addEventListener("submit",async function(e){
-  e.preventDefault();
-  const formData=new FormData(this);
-  const body=Object.fromEntries(formData.entries());
-
-  try{
-    await api("/api/admin/teachers",{
-      method:"POST",
-      body:JSON.stringify(body)
-    });
-    showMessage("শিক্ষক সফলভাবে যোগ করা হয়েছে।","success");
-    this.reset();
-    await loadTeachers();
-  }catch(error){
-    showMessage(error.message,"error");
-  }
-});
 
 document.getElementById("assignmentForm").addEventListener("submit",async function(e){
   e.preventDefault();
@@ -248,7 +405,7 @@ async function start(){
     await loadAssignments();
   }catch(error){
     showMessage(error.message,"error");
-    if(error.message.includes("অ্যাডমিন")){
+    if(error.message.includes("School Admin")){
       setTimeout(()=>location.replace("/admin.html"),1500);
     }
   }
