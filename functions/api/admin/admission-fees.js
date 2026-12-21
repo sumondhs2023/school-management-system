@@ -1,6 +1,6 @@
 
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
+  return Response.json(data, {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
@@ -9,68 +9,56 @@ function json(data, status = 200) {
   });
 }
 
-function decodeBase64Url(value) {
-  const base64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+function base64urlToBytes(value) {
+  let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  base64 += "=".repeat((4 - base64.length % 4) % 4);
 
-  const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-  const binary = atob(padded);
+  const binary = atob(base64);
 
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
-async function getSession(request, secret) {
-  try {
-    const cookie = request.headers.get("Cookie") || "";
+async function getSession(request, env) {
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-    const token = cookie
-      .split(";")
-      .map(v => v.trim())
-      .find(v => v.startsWith("admin_session="))
-      ?.slice("admin_session=".length);
+  if (!match) throw new Error("Session missing");
 
-    if (!token) return null;
+  const parts = match[1].split(".");
+  if (parts.length !== 2) throw new Error("Invalid session");
 
-    const parts = token.split(".");
-    if (parts.length !== 2) return null;
+  const [payload, signature] = parts;
 
-    const [payload, signature] = parts;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.SESSION_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
 
-    const key = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
+  const valid = await crypto.subtle.verify(
+    "HMAC",
+    key,
+    base64urlToBytes(signature),
+    new TextEncoder().encode(payload)
+  );
 
-    const valid = await crypto.subtle.verify(
-      "HMAC",
-      key,
-      decodeBase64Url(signature),
-      new TextEncoder().encode(payload)
-    );
+  if (!valid) throw new Error("Invalid signature");
 
-    if (!valid) return null;
+  const data = JSON.parse(
+    new TextDecoder().decode(base64urlToBytes(payload))
+  );
 
-    const session = JSON.parse(
-      new TextDecoder().decode(decodeBase64Url(payload))
-    );
-
-    if (
-      !session.username ||
-      !session.exp ||
-      session.exp <= Math.floor(Date.now() / 1000)
-    ) {
-      return null;
-    }
-
-    return session;
-
-  } catch {
-    return null;
+  if (
+    !data.username ||
+    !Number.isFinite(data.exp) ||
+    data.exp < Date.now()
+  ) {
+    throw new Error("Expired session");
   }
+
+  return data;
 }
 
 async function authorize(request, env) {
@@ -78,55 +66,61 @@ async function authorize(request, env) {
     return {
       error: json({
         success: false,
-        message: "Server configuration পাওয়া যায়নি"
+        message: "সার্ভার কনফিগারেশন পাওয়া যায়নি"
       }, 500)
     };
   }
 
-  const session = await getSession(
-    request,
-    env.SESSION_SECRET
-  );
-
-  if (!session) {
-    return {
-      error: json({
-        success: false,
-        message: "অনুগ্রহ করে আবার লগইন করুন"
-      }, 401)
-    };
-  }
+  const session = await getSession(request, env);
 
   const admin = await env.DB.prepare(`
-    SELECT username, role, school_id
+    SELECT id, username, role, school_id
     FROM admins
     WHERE username = ?
     LIMIT 1
   `).bind(session.username).first();
 
+  if (!admin) {
+    return {
+      error: json({
+        success: false,
+        message: "অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি"
+      }, 403)
+    };
+  }
+
+  const role = admin.role || "school_admin";
+
+  if (session.role && session.role !== role) {
+    return {
+      error: json({
+        success: false,
+        message: "আবার লগইন করুন"
+      }, 401)
+    };
+  }
+
   if (
-    !admin ||
-    admin.role !== "school_admin" ||
-    session.role !== "school_admin" ||
-    !admin.school_id
+    role !== "school_admin" ||
+    admin.school_id === null ||
+    admin.school_id === undefined
   ) {
     return {
       error: json({
         success: false,
-        message: "এই কাজের অনুমতি আপনার নেই"
+        message: "শুধুমাত্র School Admin এই কাজ করতে পারবেন"
       }, 403)
     };
   }
 
   const school = await env.DB.prepare(`
-    SELECT id, school_name, eiin
+    SELECT id, school_name, eiin, status
     FROM schools
     WHERE id = ?
-      AND status = 'approved'
     LIMIT 1
   `).bind(admin.school_id).first();
 
-  if (!school) {
+  if (!school || school.status !== "approved") {
     return {
       error: json({
         success: false,
@@ -138,7 +132,7 @@ async function authorize(request, env) {
   return { admin, school };
 }
 
-// GET: নিজের স্কুলের ভর্তি ফি দেখা
+// নিজের স্কুলের ফি দেখা
 export async function onRequestGet({ request, env }) {
   try {
     const auth = await authorize(request, env);
@@ -169,13 +163,12 @@ export async function onRequestGet({ request, env }) {
   } catch (error) {
     return json({
       success: false,
-      message: "ভর্তি ফি লোড করা যায়নি",
-      error: error.message
-    }, 500);
+      message: "লগইন সঠিক নয় অথবা Session শেষ হয়েছে। আবার লগইন করুন।"
+    }, 401);
   }
 }
 
-// POST: নিজের স্কুলের ভর্তি ফি নির্ধারণ বা পরিবর্তন
+// নিজের স্কুলের ফি নির্ধারণ বা পরিবর্তন
 export async function onRequestPost({ request, env }) {
   try {
     const auth = await authorize(request, env);
@@ -223,10 +216,7 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    if (
-      studentClass !== "9" &&
-      groupName !== ""
-    ) {
+    if (studentClass !== "9" && groupName !== "") {
       return json({
         success: false,
         message: "এই শ্রেণির জন্য বিভাগ প্রয়োজন নেই"
@@ -278,7 +268,7 @@ export async function onRequestPost({ request, env }) {
       academic_year: academicYear,
       class: studentClass,
       group_name: studentClass === "9" ? groupName : "",
-      amount: amount
+      amount
     });
 
   } catch (error) {
