@@ -1,0 +1,95 @@
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+export async function onRequestGet({ request, env }) {
+  try {
+    if (!env.DB) {
+      return json({ success: false, message: "Database পাওয়া যায়নি" }, 500);
+    }
+
+    const url = new URL(request.url);
+
+    const schoolId = Number(url.searchParams.get("school_id"));
+    const academicYear = url.searchParams.get("academic_year") || "";
+    const studentClass = url.searchParams.get("class") || "";
+    const groupName = url.searchParams.get("group") || "";
+
+    if (!Number.isInteger(schoolId) || schoolId < 1) {
+      return json({ success: false, message: "সঠিক স্কুল নির্বাচন করুন" }, 400);
+    }
+
+    if (!["2027", "2028"].includes(academicYear)) {
+      return json({ success: false, message: "সঠিক শিক্ষাবর্ষ নির্বাচন করুন" }, 400);
+    }
+
+    if (!["6", "7", "8", "9"].includes(studentClass)) {
+      return json({ success: false, message: "সঠিক শ্রেণি নির্বাচন করুন" }, 400);
+    }
+
+    if (
+      studentClass === "9" &&
+      !["Science", "Arts", "Commerce"].includes(groupName)
+    ) {
+      return json({ success: false, message: "বিভাগ নির্বাচন করুন" }, 400);
+    }
+
+    const school = await env.DB.prepare(`
+      SELECT id, school_name, eiin
+      FROM schools
+      WHERE id = ? AND status = 'approved'
+      LIMIT 1
+    `).bind(schoolId).first();
+
+    if (!school) {
+      return json({ success: false, message: "অনুমোদিত স্কুল পাওয়া যায়নি" }, 404);
+    }
+
+    const fee = await env.DB.prepare(`
+      SELECT amount
+      FROM admission_fees
+      WHERE school_id = ?
+        AND academic_year = ?
+        AND class = ?
+        AND group_name = ?
+      LIMIT 1
+    `).bind(
+      schoolId,
+      academicYear,
+      studentClass,
+      studentClass === "9" ? groupName : ""
+    ).first();
+
+    if (!fee) {
+      return json({
+        success: false,
+        configured: false,
+        message: "এই শ্রেণির ভর্তি ফি এখনো নির্ধারণ করা হয়নি।"
+      }, 404);
+    }
+
+    return json({
+      success: true,
+      configured: true,
+      school_name: school.school_name,
+      eiin: school.eiin,
+      academic_year: academicYear,
+      class: studentClass,
+      group: studentClass === "9" ? groupName : "",
+      admission_fee: Number(fee.amount)
+    });
+
+  } catch (error) {
+    return json({
+      success: false,
+      message: "ভর্তি ফির তথ্য পাওয়া যায়নি।"
+    }, 500);
+  }
+}
