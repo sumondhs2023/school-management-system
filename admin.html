@@ -3,240 +3,627 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>High School Management System</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Hind Siliguri',sans-serif;background:#f4f8ff;color:#18345d}
+body{font-family:'Hind Siliguri',sans-serif;background:#f4f7fc;color:#18345b}
 a{text-decoration:none}
 
+/* HEADER */
 header{
-background:#082d68;color:white;padding:13px 25px;
-display:grid;grid-template-columns:auto 1fr auto;
-align-items:center;gap:20px
+ background:#082d68;
+ color:white;
+ padding:13px 4%;
+ display:grid;
+ grid-template-columns:auto 1fr auto;
+ align-items:center;
+ gap:18px;
 }
-.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}
+.logo{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ font-size:19px;
+ font-weight:800;
+}
 .logo-icon{font-size:34px}
-.logo small{display:block;font-size:11px;font-weight:400;color:#d6e5ff}
-nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.logo-text{
+ color:#ffcf24;
+ font-weight:800;
+ letter-spacing:.5px;
+ text-shadow:0 2px 10px rgba(255,207,36,.25);
+}
+.logo small{
+ display:block;
+ font-size:11px;
+ font-weight:500;
+ color:#ffffff;
+ letter-spacing:1px;
+}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:22px;
+ flex-wrap:wrap;
+}
 nav a{color:white;font-size:14px}
-
+nav a:hover{color:#ffcf24}
 .super-login{
-justify-self:end;background:linear-gradient(135deg,#ffe18a,#ffb800);
-color:#26334b;padding:11px 19px;border-radius:10px;
-font-weight:800;font-size:14px;white-space:nowrap;
-box-shadow:0 5px 15px #0003;border:1px solid #fff4;
-transition:.25s
+ background:linear-gradient(135deg,#ffe28c,#ffb800);
+ color:#27344a;
+ padding:10px 15px;
+ border-radius:9px;
+ font-weight:800;
+ font-size:13px;
+ white-space:nowrap;
 }
-.super-login:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0004}
 
+/* HERO */
 .hero{
-min-height:420px;padding:45px 4%;
-display:flex;align-items:center;justify-content:space-between;
-gap:25px;color:white;
-background:linear-gradient(90deg,rgba(3,30,72,.95),rgba(3,35,78,.48)),
-url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800') center/cover
+ min-height:390px;
+ padding:55px 5%;
+ display:flex;
+ align-items:center;
+ color:white;
+ background:
+ linear-gradient(90deg,rgba(3,30,72,.95),rgba(3,35,78,.55)),
+ url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800') center/cover;
 }
-.hero-content{max-width:620px}
-.hero h1{font-size:43px;line-height:1.3;margin-bottom:15px}
+.hero-content{max-width:700px}
+.hero-tag{
+ display:inline-block;
+ background:#079c72;
+ padding:7px 17px;
+ border-radius:25px;
+ margin-bottom:16px;
+ font-size:14px;
+}
+.hero h1{
+ font-size:43px;
+ line-height:1.3;
+ margin-bottom:14px;
+}
 .hero h1 span{color:#ffcf24}
-.hero p{font-size:17px;line-height:1.8;color:#edf5ff;max-width:550px}
-.hero-tag{display:inline-block;background:#079c72;padding:7px 17px;border-radius:25px;margin-bottom:16px;font-size:14px}
-
-.admission-cta{
-display:inline-flex;align-items:center;gap:10px;margin-top:22px;
-background:linear-gradient(135deg,#12c58a,#07875f);
-color:white;padding:13px 23px;border-radius:10px;
-font-weight:800;font-size:16px;
-box-shadow:0 6px 18px #001a4b55;transition:.25s
+.hero p{
+ font-size:17px;
+ line-height:1.8;
+ color:#edf5ff;
+ max-width:590px;
 }
-.admission-cta:hover{transform:translateY(-3px);box-shadow:0 10px 22px #001a4b66}
 
-.login-box{
-width:325px;flex-shrink:0;background:white;color:#17345d;
-border-radius:17px;overflow:hidden;
-box-shadow:0 15px 40px #001a4b66;border:1px solid #ffffff55
+/* ADMISSION AND RESULT */
+.action-section{padding:38px 4%;background:white}
+.action-heading{text-align:center;margin-bottom:24px}
+.action-heading h2{font-size:28px;color:#082d68}
+.action-heading p{font-size:14px;color:#71819a;margin-top:5px}
+.action-grid{
+ max-width:900px;
+ margin:auto;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:18px;
 }
-.login-title{
-background:linear-gradient(135deg,#082d68,#1456a8);
-color:white;text-align:center;padding:15px;font-size:23px;font-weight:700
+.action-card{
+ padding:23px;
+ border-radius:15px;
+ color:white;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ box-shadow:0 7px 20px #163b7020;
+ transition:.2s;
 }
-.login-body{padding:17px 18px 20px}
-.login-body>p{text-align:center;color:#60738e;margin-bottom:14px;font-size:14px}
+.action-card:hover{transform:translateY(-4px)}
+.admission-card{background:linear-gradient(135deg,#12b981,#087c5b)}
+.result-card{background:linear-gradient(135deg,#287cf0,#0644a8)}
+.action-info{display:flex;align-items:center;gap:13px}
+.action-icon{font-size:36px}
+.action-info h3{font-size:20px}
+.action-info p{font-size:13px;color:#ffffffdf}
+.action-arrow{font-size:26px}
 
-.login-link{
-display:flex;align-items:center;justify-content:space-between;
-color:white;padding:13px 15px;border-radius:11px;
-margin-top:11px;font-weight:700;font-size:16px;
-transition:.25s;box-shadow:0 4px 10px #001a4b20;
-border:1px solid #ffffff30
+/* RESULT FORM */
+.result-box{
+ display:none;
+ max-width:600px;
+ margin:25px auto 0;
+ background:#f5f8ff;
+ padding:25px;
+ border:1px solid #dce7f8;
+ border-radius:15px;
 }
-.login-link:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 8px 17px #001a4b30}
-.login-left{display:flex;align-items:center;gap:11px}
-.login-icon{font-size:23px}
-.login-arrow{font-size:21px}
+.result-box.show{display:block}
+.result-box h3{
+ text-align:center;
+ color:#082d68;
+ margin-bottom:7px;
+ font-size:22px;
+}
+.result-box>p{
+ text-align:center;
+ color:#71819a;
+ font-size:13px;
+ margin-bottom:18px;
+}
+.form-group{margin-bottom:14px}
+.form-group label{
+ display:block;
+ font-weight:600;
+ font-size:14px;
+ margin-bottom:6px;
+}
+.form-group input,.form-group select{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccd8e9;
+ border-radius:8px;
+ font-family:inherit;
+ font-size:15px;
+ background:white;
+ outline:none;
+}
+.form-group input:focus,.form-group select:focus{border-color:#287cf0}
+.result-submit{
+ width:100%;
+ border:0;
+ border-radius:9px;
+ padding:12px;
+ background:#1769e8;
+ color:white;
+ font-family:inherit;
+ font-size:16px;
+ font-weight:700;
+ cursor:pointer;
+}
+.result-message{
+ margin-top:12px;
+ text-align:center;
+ font-size:14px;
+ color:#a34b00;
+}
 
-.school{background:linear-gradient(135deg,#1769e8,#0644a8)}
-.teacher{background:linear-gradient(135deg,#9255e8,#6026b5)}
-.student{background:linear-gradient(135deg,#12b981,#07845d)}
+/* LOGIN PORTAL */
+.login-section{
+ padding:48px 4% 55px;
+ background:linear-gradient(180deg,#eaf2ff,#f7faff);
+}
+.section-heading{text-align:center;margin-bottom:30px}
+.small-tag{
+ display:inline-block;
+ background:#dceaff;
+ color:#1454a3;
+ padding:6px 15px;
+ border-radius:20px;
+ font-size:13px;
+ font-weight:700;
+}
+.section-heading h2{
+ font-size:32px;
+ color:#082d68;
+ margin:10px 0 5px;
+}
+.section-heading p{font-size:15px;color:#687d99}
+.login-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:18px;
+ max-width:1000px;
+ margin:auto;
+}
+.login-card{
+ background:white;
+ border-radius:17px;
+ overflow:hidden;
+ box-shadow:0 8px 25px #163b7015;
+ border:1px solid #e5ecf7;
+ transition:.25s;
+ text-align:center;
+}
+.login-card:hover{
+ transform:translateY(-7px);
+ box-shadow:0 15px 32px #163b7028;
+}
+.card-top{height:9px}
+.card-content{padding:23px 15px 22px}
+.card-icon{
+ width:75px;
+ height:75px;
+ margin:0 auto 14px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:20px;
+ font-size:37px;
+}
+.login-card h3{font-size:20px;margin-bottom:7px;color:#17345d}
+.login-card p{
+ font-size:13px;
+ line-height:1.7;
+ color:#71819a;
+ min-height:46px;
+ margin-bottom:18px;
+}
+.login-btn{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ padding:11px 8px;
+ border-radius:9px;
+ color:white;
+ font-size:15px;
+ font-weight:800;
+}
+.school-card .card-top{background:#1769e8}
+.school-card .card-icon{background:#e5efff;color:#1769e8}
+.school-card .login-btn{background:linear-gradient(135deg,#287cf0,#0644a8)}
+.teacher-card .card-top{background:#8951dc}
+.teacher-card .card-icon{background:#f0e8ff;color:#7540c5}
+.teacher-card .login-btn{background:linear-gradient(135deg,#8951dc,#6030a8)}
+.student-card .card-top{background:#0b9c79}
+.student-card .card-icon{background:#ddf8ef;color:#07815f}
+.student-card .login-btn{background:linear-gradient(135deg,#12b981,#087c5b)}
 
-.container{padding:42px 4%}
-.about-services{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;align-items:stretch}
-.about-photo img{width:100%;height:100%;min-height:230px;object-fit:cover;border-radius:13px}
-.about-text{padding:8px 15px}
-.about-text h2{font-size:25px;color:#082d68;margin-bottom:12px}
-.about-text p{font-size:15px;line-height:1.9;color:#61738c;margin-bottom:10px}
-.school-info{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
-.info-item{background:#e3efff;border-radius:9px;padding:10px 13px;font-size:14px;flex:1;min-width:110px}
+/* ABOUT */
+.about-section{padding:55px 5%;background:white}
+.about-content{max-width:1000px;margin:auto;text-align:center}
+.about-content h2{font-size:30px;color:#082d68;margin-bottom:15px}
+.about-content p{font-size:16px;line-height:1.9;color:#657994}
 
-.bottom-grid{display:grid;grid-template-columns:1fr;gap:16px;padding:0 4% 35px}
-.panel{background:white;border-radius:13px;overflow:hidden;box-shadow:0 4px 15px #17345d12}
-.panel-title{background:#082d68;color:white;padding:11px 15px;font-size:19px;font-weight:700}
-.notice-list{padding:8px 15px}
-.notice-item{padding:12px 2px;border-bottom:1px solid #e6edf6;font-size:14px;color:#273d5d}
-.notice-item:last-child{border:0}
-.notice-item span{color:#e13e45;font-weight:700;margin-right:8px}
+/* NOTICE */
+.notice-section{padding:45px 5%;background:#f4f7fc}
+.notice-wrap{max-width:950px;margin:auto}
+.notice-wrap h2{
+ text-align:center;
+ font-size:28px;
+ color:#082d68;
+ margin-bottom:22px;
+}
+.notice-list{
+ background:white;
+ border-radius:13px;
+ padding:20px;
+ box-shadow:0 5px 18px #17345b10;
+}
+.notice-item{
+ padding:13px 5px;
+ border-bottom:1px solid #e8edf5;
+ display:flex;
+ gap:12px;
+ align-items:center;
+}
+.notice-item:last-child{border-bottom:0}
+.notice-dot{
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:#12a77b;
+ flex-shrink:0;
+}
+.notice-item p{font-size:15px;color:#405875}
 
-footer{background:#06265b;color:white;padding:27px 4%;border-top:5px solid #08b77e}
-.footer-content{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.footer-brand{font-size:19px;font-weight:800}
-.footer-brand small{display:block;font-size:12px;font-weight:400}
-.footer-info{font-size:14px;line-height:2}
-.copyright{border-top:1px solid #ffffff30;margin-top:18px;padding-top:13px;text-align:center;font-size:13px;color:#d6e4fa}
+/* CONTACT */
+.contact-section{padding:42px 5%;background:#eaf2ff}
+.contact-wrap{max-width:900px;margin:auto;text-align:center}
+.contact-wrap h2{font-size:28px;color:#082d68;margin-bottom:18px}
+.contact-items{
+ display:flex;
+ justify-content:center;
+ gap:30px;
+ flex-wrap:wrap;
+}
+.contact-items a{color:#1454a3;font-weight:700;font-size:16px}
 
-@media(max-width:650px){
-header{grid-template-columns:1fr auto;grid-template-rows:auto auto;padding:12px;gap:12px}
-.logo{font-size:15px}.logo-icon{font-size:29px}.logo small{font-size:10px}
-.super-login{grid-column:2;grid-row:1;padding:9px 11px;font-size:12px}
-nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:13px}
-nav a{font-size:13px}
-.hero{padding:38px 5%;flex-direction:column;text-align:center}
-.hero h1{font-size:31px}.hero p{font-size:15px}
-.login-box{width:100%;max-width:350px}
-.container{padding:32px 5%}
-.about-services{grid-template-columns:1fr}
-.about-photo img{height:220px;min-height:0}
-.about-text{padding:5px}
-.bottom-grid{padding:0 5% 28px}
-.footer-content{justify-content:center;text-align:center}
+/* FOOTER */
+footer{
+ background:#06234f;
+ color:#dce8fb;
+ text-align:center;
+ padding:23px 12px;
+}
+footer p{font-size:13px;line-height:1.8}
+footer strong{color:white}
+
+/* MOBILE */
+@media(max-width:850px){
+ header{grid-template-columns:1fr auto}
+ nav{
+  grid-column:1/-1;
+  grid-row:2;
+  justify-content:center;
+  gap:15px;
+ }
+}
+@media(max-width:600px){
+ header{padding:12px 3%;gap:8px}
+ .logo{font-size:15px}
+ .logo-icon{font-size:28px}
+ .super-login{font-size:11px;padding:9px}
+ nav{gap:12px}
+ nav a{font-size:12px}
+ .hero{min-height:350px;padding:40px 6%}
+ .hero h1{font-size:30px}
+ .hero p{font-size:15px}
+ .action-grid{grid-template-columns:1fr}
+ .action-card{padding:18px}
+ .login-grid{grid-template-columns:1fr;max-width:380px}
+ .card-content{padding:20px 15px}
+ .card-icon{width:65px;height:65px;font-size:32px}
+ .section-heading h2{font-size:26px}
+ .contact-items{gap:12px;flex-direction:column}
 }
 </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
 <header>
- <div class="logo">
+ <a class="logo" href="/">
   <span class="logo-icon">🎓</span>
-  <div>High School Management System
-   <small>Education for a Smart Bangladesh</small>
-  </div>
- </div>
+  <span>
+   <span class="logo-text">HIGH SCHOOL</span>
+   <small>MANAGEMENT SYSTEM</small>
+  </span>
+ </a>
 
  <nav>
-  <a href="#home">⌂ হোম</a>
+  <a href="#home">হোম</a>
   <a href="#about">পরিচিতি</a>
   <a href="#notice">নোটিশ</a>
   <a href="#contact">যোগাযোগ</a>
  </nav>
 
- <a class="super-login" href="/admin.html?role=super_admin">🛡 Super Admin</a>
+ <a class="super-login" href="/admin.html?role=super_admin">
+  Super Admin Login
+ </a>
 </header>
 
+<!-- HERO -->
 <section class="hero" id="home">
-
  <div class="hero-content">
-  <div class="hero-tag">🎓 Digital Education Platform</div>
-  <h1>শিক্ষাই জাতির <span>মেরুদণ্ড</span></h1>
-  <p>আধুনিক শিক্ষা, নৈতিকতা ও দক্ষতার সমন্বয়ে গড়ে উঠুক আগামী দিনের সুন্দর ভবিষ্যৎ। High School Management System-এ আপনাকে স্বাগতম।</p>
-
-  <a class="admission-cta" href="/admission.html">
-   📝 অনলাইন ভর্তি আবেদন <span>→</span>
-  </a>
+  <span class="hero-tag">ডিজিটাল শিক্ষা ব্যবস্থাপনা</span>
+  <h1>স্মার্ট শিক্ষা ব্যবস্থাপনায়<br><span>নতুন সম্ভাবনা</span></h1>
+  <p>
+   High School Management System একটি আধুনিক অনলাইন শিক্ষা ব্যবস্থাপনা প্ল্যাটফর্ম।
+   ভর্তি, শিক্ষার্থী, শিক্ষক, পরীক্ষা ও ফলাফল ব্যবস্থাপনা হবে আরও সহজ ও দ্রুত।
+  </p>
  </div>
-
- <div class="login-box">
-  <div class="login-title">🔐 Login Portal</div>
-
-  <div class="login-body">
-   <p>আপনার অ্যাকাউন্ট নির্বাচন করুন</p>
-
-   <a class="login-link school" href="/admin.html?role=school_admin">
-    <span class="login-left">
-     <span class="login-icon">🏫</span>
-     <span>School Admin</span>
-    </span>
-    <span class="login-arrow">→</span>
-   </a>
-
-   <a class="login-link teacher" href="/admin.html?role=teacher">
-    <span class="login-left">
-     <span class="login-icon">👨‍🏫</span>
-     <span>Teacher</span>
-    </span>
-    <span class="login-arrow">→</span>
-   </a>
-
-   <a class="login-link student" href="/admin.html?role=student">
-    <span class="login-left">
-     <span class="login-icon">🎓</span>
-     <span>Student</span>
-    </span>
-    <span class="login-arrow">→</span>
-   </a>
-
-  </div>
- </div>
-
 </section>
 
-<section class="container" id="about">
- <div class="about-services">
+<!-- ADMISSION AND RESULT -->
+<section class="action-section">
+ <div class="action-heading">
+  <h2>অনলাইন ভর্তি ও পরীক্ষার ফলাফল</h2>
+  <p>শিক্ষার্থী ও অভিভাবকদের জন্য প্রয়োজনীয় অনলাইন সেবা</p>
+ </div>
 
-  <div class="about-photo">
-   <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900" alt="শিক্ষার্থীদের শিক্ষা কার্যক্রম">
+ <div class="action-grid">
+
+  <a class="action-card admission-card" href="/admission.html">
+   <div class="action-info">
+    <span class="action-icon">📝</span>
+    <div>
+     <h3>অনলাইন ভর্তি আবেদন</h3>
+     <p>নতুন শিক্ষার্থী ভর্তি আবেদন করুন</p>
+    </div>
+   </div>
+   <span class="action-arrow">➜</span>
+  </a>
+
+  <a class="action-card result-card" href="#result-check" onclick="showResultForm(event)">
+   <div class="action-info">
+    <span class="action-icon">📊</span>
+    <div>
+     <h3>পরীক্ষার ফলাফল</h3>
+     <p>রোল ও রেজিস্ট্রেশন দিয়ে ফলাফল দেখুন</p>
+    </div>
+   </div>
+   <span class="action-arrow">➜</span>
+  </a>
+
+ </div>
+
+ <div class="result-box" id="result-check">
+  <h3>শিক্ষার্থীর ফলাফল অনুসন্ধান</h3>
+  <p>আপনার পরীক্ষার তথ্য দিয়ে ফলাফল অনুসন্ধান করুন।</p>
+
+  <form id="resultForm">
+
+   <div class="form-group">
+    <label for="resultSchool">বিদ্যালয় নির্বাচন</label>
+    <select id="resultSchool" required>
+     <option value="">বিদ্যালয় নির্বাচন করুন</option>
+    </select>
+   </div>
+
+   <div class="form-group">
+    <label for="examYear">পরীক্ষার বছর</label>
+    <select id="examYear" required>
+     <option value="">বছর নির্বাচন করুন</option>
+     <option value="2026">২০২৬</option>
+     <option value="2027">২০২৭</option>
+     <option value="2028">২০২৮</option>
+    </select>
+   </div>
+
+   <div class="form-group">
+    <label for="examName">পরীক্ষার নাম</label>
+    <select id="examName" required>
+     <option value="">পরীক্ষা নির্বাচন করুন</option>
+     <option value="Half Yearly">অর্ধবার্ষিক পরীক্ষা</option>
+     <option value="Annual">বার্ষিক পরীক্ষা</option>
+     <option value="Test">নির্বাচনী পরীক্ষা</option>
+     <option value="Model Test">মডেল টেস্ট</option>
+    </select>
+   </div>
+
+   <div class="form-group">
+    <label for="studentRoll">শিক্ষার্থীর রোল নম্বর</label>
+    <input id="studentRoll" type="text" placeholder="রোল নম্বর লিখুন" required>
+   </div>
+
+   <div class="form-group">
+    <label for="studentReg">রেজিস্ট্রেশন নম্বর</label>
+    <input id="studentReg" type="text" placeholder="রেজিস্ট্রেশন নম্বর লিখুন" required>
+   </div>
+
+   <button class="result-submit" type="submit">ফলাফল অনুসন্ধান করুন</button>
+   <div class="result-message" id="resultMessage"></div>
+
+  </form>
+
+  <p style="text-align:center;color:#71819a;font-size:12px;margin-top:12px">
+   ফলাফল প্রকাশিত হলে এখানে দেখা যাবে।
+  </p>
+ </div>
+</section>
+
+<!-- LOGIN PORTAL: ONLY THREE ROLES -->
+<section class="login-section" id="login">
+ <div class="section-heading">
+  <span class="small-tag">LOGIN PORTAL</span>
+  <h2>আপনার পোর্টালে প্রবেশ করুন</h2>
+  <p>আপনার পরিচয় অনুযায়ী নির্দিষ্ট লগইন পোর্টাল নির্বাচন করুন</p>
+ </div>
+
+ <div class="login-grid">
+
+  <div class="login-card school-card">
+   <div class="card-top"></div>
+   <div class="card-content">
+    <div class="card-icon">🏫</div>
+    <h3>School Admin</h3>
+    <p>নিজ বিদ্যালয়ের ভর্তি, শিক্ষক ও শিক্ষার্থী পরিচালনা করুন।</p>
+    <a class="login-btn" href="/admin.html?role=school_admin">School Admin Login</a>
+   </div>
   </div>
 
-  <div class="about-text">
-   <h2>▌আমাদের প্ল্যাটফর্ম সম্পর্কে</h2>
-   <p>High School Management System একটি আধুনিক ডিজিটাল শিক্ষা ব্যবস্থাপনা প্ল্যাটফর্ম। এখানে শিক্ষাপ্রতিষ্ঠানগুলো তাদের শিক্ষা ও প্রশাসনিক কার্যক্রম পরিচালনা করতে পারবে।</p>
-   <p>প্রতিটি প্রতিষ্ঠানের নিজস্ব EIIN এবং আলাদা তথ্য ব্যবস্থাপনা থাকবে।</p>
+  <div class="login-card teacher-card">
+   <div class="card-top"></div>
+   <div class="card-content">
+    <div class="card-icon">👨‍🏫</div>
+    <h3>Teacher</h3>
+    <p>শিক্ষক পোর্টালে প্রবেশ করে প্রয়োজনীয় কাজ করুন।</p>
+    <a class="login-btn" href="/admin.html?role=teacher">Teacher Login</a>
+   </div>
+  </div>
 
-   <div class="school-info">
-    <div class="info-item">🏫 <b>EIIN</b><br>প্রতিষ্ঠানভেদে আলাদা</div>
-    <div class="info-item">📍 <b>ঠিকানা</b><br>প্রতিষ্ঠানভেদে আলাদা</div>
+  <div class="login-card student-card">
+   <div class="card-top"></div>
+   <div class="card-content">
+    <div class="card-icon">🎓</div>
+    <h3>Student</h3>
+    <p>শিক্ষার্থী পোর্টালে প্রবেশ করে প্রয়োজনীয় তথ্য দেখুন।</p>
+    <a class="login-btn" href="/admin.html?role=student">Student Login</a>
    </div>
   </div>
 
  </div>
 </section>
 
-<section class="bottom-grid" id="notice">
- <div class="panel">
-  <div class="panel-title">📢 সর্বশেষ নোটিশ</div>
+<!-- ABOUT -->
+<section class="about-section" id="about">
+ <div class="about-content">
+  <span class="small-tag">ABOUT OUR PLATFORM</span>
+  <h2>আমাদের প্ল্যাটফর্ম সম্পর্কে</h2>
+  <p>
+   High School Management System একটি আধুনিক ও সমন্বিত বিদ্যালয় ব্যবস্থাপনা
+   প্ল্যাটফর্ম। এই ব্যবস্থার মাধ্যমে বিভিন্ন বিদ্যালয় নিজস্ব EIIN অনুযায়ী
+   আলাদা প্রশাসনিক কার্যক্রম পরিচালনা করতে পারবে। ভর্তি আবেদন, শিক্ষক,
+   শিক্ষার্থী, পরীক্ষা, ফলাফল ও অন্যান্য কার্যক্রম ধাপে ধাপে ডিজিটাল
+   ব্যবস্থাপনার আওতায় আনা হবে।
+  </p>
+ </div>
+</section>
+
+<!-- NOTICE -->
+<section class="notice-section" id="notice">
+ <div class="notice-wrap">
+  <h2>সাম্প্রতিক নোটিশ</h2>
+
   <div class="notice-list">
-   <div class="notice-item"><span>NEW</span> ভর্তি সংক্রান্ত বিজ্ঞপ্তি এখানে প্রকাশিত হবে।</div>
-   <div class="notice-item"><span>NEW</span> পরীক্ষার সময়সূচি এখানে প্রকাশিত হবে।</div>
-   <div class="notice-item"><span>NEW</span> প্রতিষ্ঠানের অন্যান্য নোটিশ এখানে দেখানো হবে।</div>
+   <div class="notice-item">
+    <span class="notice-dot"></span>
+    <p>অনলাইন ভর্তি আবেদন সংক্রান্ত তথ্য জানতে ভর্তি বিভাগে প্রবেশ করুন।</p>
+   </div>
+
+   <div class="notice-item">
+    <span class="notice-dot"></span>
+    <p>শিক্ষার্থী ও শিক্ষকগণ নিজ নিজ লগইন পোর্টাল ব্যবহার করুন।</p>
+   </div>
+
+   <div class="notice-item">
+    <span class="notice-dot"></span>
+    <p>পরীক্ষার ফলাফল প্রকাশিত হলে ফলাফল অনুসন্ধান বিভাগ থেকে দেখা যাবে।</p>
+   </div>
   </div>
  </div>
 </section>
 
-<footer id="contact">
- <div class="footer-content">
-  <div class="footer-brand">
-   🎓 High School Management System
-   <small>Education for a Smart Bangladesh</small>
-  </div>
-  <div class="footer-info">☎ যোগাযোগ</div>
-  <div class="footer-info">✉ ইমেইল</div>
- </div>
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+ <div class="contact-wrap">
+  <h2>যোগাযোগ</h2>
 
- <div class="copyright">© 2026 High School Management System. All Rights Reserved.</div>
+  <div class="contact-items">
+   <a href="tel:01921062436">📞 ০১৯২১০৬২৪৩৬</a>
+   <a href="mailto:sumondhs2023@gmail.com">✉ sumondhs2023@gmail.com</a>
+  </div>
+ </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+ <p><strong>HIGH SCHOOL MANAGEMENT SYSTEM</strong></p>
+ <p>আধুনিক ডিজিটাল শিক্ষা ব্যবস্থাপনা প্ল্যাটফর্ম</p>
+ <p>© 2026 All Rights Reserved.</p>
 </footer>
+
+<script>
+function showResultForm(event){
+ event.preventDefault();
+
+ const box=document.getElementById('result-check');
+ box.classList.add('show');
+ box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function loadSchools(){
+ const select=document.getElementById('resultSchool');
+
+ try{
+  const response=await fetch('/api/admission/schools');
+  const data=await response.json();
+
+  if(data.success && Array.isArray(data.schools)){
+   data.schools.forEach(school=>{
+    const option=document.createElement('option');
+    option.value=school.id;
+    option.textContent=school.school_name;
+    select.appendChild(option);
+   });
+  }
+ }catch(error){
+  console.log('School list could not be loaded');
+ }
+}
+
+document.getElementById('resultForm').addEventListener('submit',function(event){
+ event.preventDefault();
+
+ document.getElementById('resultMessage').textContent=
+ 'ফলাফল অনুসন্ধান ব্যবস্থা এখনো ডাটাবেজের সঙ্গে সংযুক্ত করা হয়নি।';
+});
+
+loadSchools();
+</script>
 
 </body>
 </html>
