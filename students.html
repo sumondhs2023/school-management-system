@@ -10,15 +10,19 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;font-family:'Hind Siliguri',sans-serif;color:#17243b}
 header{background:linear-gradient(120deg,#123b75,#1766b1);color:white;padding:22px 16px}
-.header{max-width:1100px;margin:auto}
+.header{max-width:1150px;margin:auto}
 header h2{margin:0;font-size:23px}
 header p{margin:5px 0 0;color:#dceaff}
-.container{max-width:1100px;margin:22px auto;padding:0 14px}
+.container{max-width:1150px;margin:22px auto;padding:0 14px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-button,.btn{border:0;border-radius:8px;padding:10px 16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+button{border:0;border-radius:8px;padding:9px 13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .back{background:#e4ecf7;color:#174477}
 .primary{background:#1766b1;color:white}
+.success{background:#dcfce7;color:#16723a}
+.warning{background:#fff0cf;color:#9a5b00}
 .danger{background:#ffe5e5;color:#b42318}
+.secondary{background:#edf1f7;color:#344b68}
 .card{background:white;border-radius:13px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #18365b0d}
 .card h3{margin:0 0 16px;color:#174477}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
@@ -32,14 +36,26 @@ input:focus,select:focus{outline:2px solid #b9d8ff;border-color:#1766b1}
 .stat span{font-size:13px;color:#64748b}
 .stat strong{display:block;font-size:25px;color:#174477;margin-top:4px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:750px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #edf1f6;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:950px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #edf1f6;font-size:14px;vertical-align:middle}
 th{background:#f5f8fc;color:#34516f}
-.status{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.status{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
 .active{background:#dcfce7;color:#16723a}
 .inactive{background:#fee2e2;color:#b42318}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:6px 9px;font-size:12px}
 #message{margin:12px 0;font-weight:600}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}.card{padding:15px}}
+#formTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hidden{display:none!important}
+.search{max-width:300px;margin-bottom:12px}
+@media(max-width:600px){
+ .grid{grid-template-columns:1fr}
+ .stats{gap:7px}
+ .stat{padding:11px}
+ .stat strong{font-size:21px}
+ .card{padding:15px}
+ header h2{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -52,10 +68,11 @@ th{background:#f5f8fc;color:#34516f}
 </header>
 
 <div class="container">
+
  <div class="top">
   <div>
    <h2 style="margin:0">শিক্ষার্থী প্যানেল</h2>
-   <div class="note">নতুন শিক্ষার্থী ও তার Login ID তৈরি করুন</div>
+   <div class="note">শিক্ষার্থী ও তাদের Login Account পরিচালনা করুন</div>
   </div>
   <button class="back" onclick="location.href='/school-admin.html'">← ড্যাশবোর্ড</button>
  </div>
@@ -67,24 +84,38 @@ th{background:#f5f8fc;color:#34516f}
  </div>
 
  <div class="card">
-  <h3>＋ নতুন শিক্ষার্থী যুক্ত করুন</h3>
+  <div id="formTitle">
+   <h3 id="formHeading">＋ নতুন শিক্ষার্থী যুক্ত করুন</h3>
+   <button type="button" class="secondary hidden" id="cancelEdit" onclick="resetForm()">বাতিল</button>
+  </div>
+
   <form id="studentForm">
+   <input type="hidden" name="id" id="studentId">
+
    <div class="grid">
     <div>
      <label>শিক্ষার্থীর নাম *</label>
-     <input name="student_name" required placeholder="শিক্ষার্থীর পূর্ণ নাম">
+     <input name="student_name" id="student_name" required placeholder="শিক্ষার্থীর পূর্ণ নাম">
     </div>
+
     <div>
      <label>পিতার নাম</label>
-     <input name="father_name" placeholder="পিতার নাম">
+     <input name="father_name" id="father_name" placeholder="পিতার নাম">
     </div>
+
     <div>
      <label>মাতার নাম</label>
-     <input name="mother_name" placeholder="মাতার নাম">
+     <input name="mother_name" id="mother_name" placeholder="মাতার নাম">
     </div>
+
+    <div>
+     <label>জন্ম তারিখ</label>
+     <input type="date" name="date_of_birth" id="date_of_birth">
+    </div>
+
     <div>
      <label>শ্রেণি *</label>
-     <select name="class" required>
+     <select name="class" id="class" required>
       <option value="">শ্রেণি নির্বাচন</option>
       <option value="6">ষষ্ঠ</option>
       <option value="7">সপ্তম</option>
@@ -93,37 +124,55 @@ th{background:#f5f8fc;color:#34516f}
       <option value="10">দশম</option>
      </select>
     </div>
+
     <div>
      <label>রোল নম্বর *</label>
-     <input name="roll_no" required placeholder="যেমন: ১০১">
+     <input name="roll_no" id="roll_no" required placeholder="যেমন: ১০১">
     </div>
+
     <div>
      <label>রেজিস্ট্রেশন নম্বর</label>
-     <input name="registration_no" placeholder="রেজিস্ট্রেশন নম্বর">
+     <input name="registration_no" id="registration_no" placeholder="রেজিস্ট্রেশন নম্বর">
     </div>
+
     <div>
      <label>মোবাইল নম্বর</label>
-     <input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX">
+     <input name="mobile" id="mobile" inputmode="tel" placeholder="01XXXXXXXXX">
     </div>
-    <div>
-     <label>Login Username *</label>
-     <input name="username" required placeholder="শিক্ষার্থীর Login ID">
-    </div>
+
     <div class="full">
-     <label>প্রাথমিক পাসওয়ার্ড *</label>
-     <input type="password" name="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর">
-     <div class="note">শিক্ষার্থী এই Username ও Password দিয়ে লগইন করবে। পরে নিজের পাসওয়ার্ড পরিবর্তন করতে পারবে।</div>
+     <label>ঠিকানা</label>
+     <input name="address" id="address" placeholder="শিক্ষার্থীর ঠিকানা">
     </div>
+
+    <div id="accountFields">
+     <label>Login Username *</label>
+     <input name="username" id="username" required placeholder="শিক্ষার্থীর Login ID">
+    </div>
+
+    <div id="passwordFields">
+     <label>প্রাথমিক পাসওয়ার্ড *</label>
+     <input type="password" name="password" id="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর">
+    </div>
+
+    <div class="full note" id="accountNote">
+     শিক্ষার্থী এই Username ও Password দিয়ে লগইন করবে।
+    </div>
+
     <div class="full">
      <button class="primary" id="saveBtn" type="submit">শিক্ষার্থী তৈরি করুন</button>
     </div>
    </div>
   </form>
+
   <div id="message"></div>
  </div>
 
  <div class="card">
   <h3>শিক্ষার্থীদের তালিকা</h3>
+
+  <input class="search" id="searchBox" placeholder="নাম, রোল বা Username দিয়ে খুঁজুন..." oninput="renderStudents()">
+
   <div class="table-wrap">
    <table>
     <thead>
@@ -134,10 +183,11 @@ th{background:#f5f8fc;color:#34516f}
       <th>Username</th>
       <th>মোবাইল</th>
       <th>অবস্থা</th>
+      <th>কার্যক্রম</th>
      </tr>
     </thead>
     <tbody id="studentList">
-     <tr><td colspan="6">তথ্য লোড হচ্ছে...</td></tr>
+     <tr><td colspan="7">তথ্য লোড হচ্ছে...</td></tr>
     </tbody>
    </table>
   </div>
@@ -145,85 +195,227 @@ th{background:#f5f8fc;color:#34516f}
 </div>
 
 <script>
+const API='/api/admin/students';
 const form=document.getElementById('studentForm');
 const message=document.getElementById('message');
 const list=document.getElementById('studentList');
+let students=[];
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
 
 function showMessage(text,success=false){
  message.textContent=text;
  message.style.color=success?'#16803d':'#c02626';
 }
 
+async function apiRequest(url,options={}){
+ const res=await fetch(url,{
+  credentials:'same-origin',
+  ...options,
+  headers:{
+   'Content-Type':'application/json',
+   ...(options.headers||{})
+  }
+ });
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok||!data.success){
+  throw new Error(data.message||'অনুরোধ সম্পন্ন হয়নি।');
+ }
+ return data;
+}
+
 async function loadStudents(){
  try{
-  const res=await fetch('/api/admin/students',{credentials:'same-origin'});
-  const data=await res.json();
-  if(!res.ok||!data.success){
-   list.innerHTML='<tr><td colspan="6">শিক্ষার্থীর তালিকা পাওয়া যায়নি।</td></tr>';
-   return;
-  }
-  const students=data.students||[];
+  const data=await apiRequest(API);
+  students=data.students||[];
+
   document.getElementById('total').textContent=students.length;
-  document.getElementById('activeCount').textContent=students.filter(s=>s.status==='active').length;
-  document.getElementById('inactiveCount').textContent=students.filter(s=>s.status!=='active').length;
+  document.getElementById('activeCount').textContent=
+   students.filter(s=>s.status==='active').length;
+  document.getElementById('inactiveCount').textContent=
+   students.filter(s=>s.status!=='active').length;
 
-  if(!students.length){
-   list.innerHTML='<tr><td colspan="6">এখনো কোনো শিক্ষার্থী যুক্ত করা হয়নি।</td></tr>';
-   return;
-  }
-
-  list.innerHTML=students.map(s=>`
-   <tr>
-    <td>${escapeHTML(s.student_name||'')}</td>
-    <td>${escapeHTML(String(s.class||''))}</td>
-    <td>${escapeHTML(String(s.roll_no||''))}</td>
-    <td>${escapeHTML(s.username||'')}</td>
-    <td>${escapeHTML(s.mobile||'')}</td>
-    <td><span class="status ${s.status==='active'?'active':'inactive'}">${s.status==='active'?'সক্রিয়':'নিষ্ক্রিয়'}</span></td>
-   </tr>
-  `).join('');
+  renderStudents();
  }catch(e){
-  list.innerHTML='<tr><td colspan="6">সার্ভারের সাথে সংযোগ করা যায়নি।</td></tr>';
+  list.innerHTML='<tr><td colspan="7">শিক্ষার্থীর তালিকা পাওয়া যায়নি। আবার লগইন করে চেষ্টা করুন।</td></tr>';
  }
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
+function renderStudents(){
+ const term=document.getElementById('searchBox').value.toLowerCase().trim();
+
+ const filtered=students.filter(s=>
+  [s.student_name,s.roll_no,s.username,s.mobile,s.class]
+   .some(v=>String(v||'').toLowerCase().includes(term))
+ );
+
+ if(!filtered.length){
+  list.innerHTML='<tr><td colspan="7">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
+  return;
+ }
+
+ list.innerHTML=filtered.map(s=>{
+  const active=s.status==='active';
+  return `
+   <tr>
+    <td>${escapeHTML(s.student_name)}</td>
+    <td>${escapeHTML(s.class)}</td>
+    <td>${escapeHTML(s.roll_no)}</td>
+    <td>${escapeHTML(s.username||'—')}</td>
+    <td>${escapeHTML(s.mobile||'—')}</td>
+    <td><span class="status ${active?'active':'inactive'}">${active?'সক্রিয়':'নিষ্ক্রিয়'}</span></td>
+    <td>
+     <div class="actions">
+      <button class="primary" onclick="editStudent(${Number(s.id)})">Edit</button>
+      <button class="${active?'warning':'success'}" onclick="changeStatus(${Number(s.id)},'${active?'inactive':'active'}')">${active?'বন্ধ করুন':'চালু করুন'}</button>
+      <button class="secondary" onclick="resetPassword(${Number(s.id)})">Password</button>
+      <button class="danger" onclick="deleteStudent(${Number(s.id)})">Delete</button>
+     </div>
+    </td>
+   </tr>
+  `;
+ }).join('');
+}
+
+function resetForm(){
+ form.reset();
+ document.getElementById('studentId').value='';
+ document.getElementById('formHeading').textContent='＋ নতুন শিক্ষার্থী যুক্ত করুন';
+ document.getElementById('saveBtn').textContent='শিক্ষার্থী তৈরি করুন';
+ document.getElementById('cancelEdit').classList.add('hidden');
+
+ document.getElementById('accountFields').classList.remove('hidden');
+ document.getElementById('passwordFields').classList.remove('hidden');
+ document.getElementById('accountNote').classList.remove('hidden');
+
+ document.getElementById('username').required=true;
+ document.getElementById('password').required=true;
+ document.getElementById('username').disabled=false;
+ document.getElementById('password').disabled=false;
+
+ showMessage('');
+}
+
+function editStudent(id){
+ const s=students.find(x=>Number(x.id)===id);
+ if(!s)return;
+
+ document.getElementById('studentId').value=s.id;
+ document.getElementById('student_name').value=s.student_name||'';
+ document.getElementById('father_name').value=s.father_name||'';
+ document.getElementById('mother_name').value=s.mother_name||'';
+ document.getElementById('date_of_birth').value=s.date_of_birth||'';
+ document.getElementById('class').value=String(s.class||'');
+ document.getElementById('roll_no').value=s.roll_no||'';
+ document.getElementById('registration_no').value=s.registration_no||'';
+ document.getElementById('mobile').value=s.mobile||'';
+ document.getElementById('address').value=s.address||'';
+
+ document.getElementById('accountFields').classList.add('hidden');
+ document.getElementById('passwordFields').classList.add('hidden');
+ document.getElementById('accountNote').classList.add('hidden');
+
+ document.getElementById('username').required=false;
+ document.getElementById('password').required=false;
+
+ document.getElementById('formHeading').textContent='শিক্ষার্থীর তথ্য পরিবর্তন করুন';
+ document.getElementById('saveBtn').textContent='তথ্য আপডেট করুন';
+ document.getElementById('cancelEdit').classList.remove('hidden');
+
+ showMessage('তথ্য পরিবর্তন করে আপডেট করুন।',true);
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 
 form.addEventListener('submit',async e=>{
  e.preventDefault();
+
  const btn=document.getElementById('saveBtn');
+ const id=document.getElementById('studentId').value;
+ const payload=Object.fromEntries(new FormData(form).entries());
+
  btn.disabled=true;
- btn.textContent='তৈরি হচ্ছে...';
+ btn.textContent='অপেক্ষা করুন...';
  showMessage('');
 
  try{
-  const payload=Object.fromEntries(new FormData(form).entries());
-  const res=await fetch('/api/admin/students',{
-   method:'POST',
-   credentials:'same-origin',
-   headers:{'Content-Type':'application/json'},
+  const data=await apiRequest(API,{
+   method:id?'PUT':'POST',
    body:JSON.stringify(payload)
   });
-  const data=await res.json();
 
-  if(!res.ok||!data.success){
-   showMessage(data.message||'শিক্ষার্থী তৈরি করা যায়নি।');
-  }else{
-   showMessage('শিক্ষার্থী ও Login ID সফলভাবে তৈরি হয়েছে।',true);
-   form.reset();
-   await loadStudents();
-  }
+  showMessage(data.message||'সফল হয়েছে।',true);
+  resetForm();
+  await loadStudents();
+
  }catch(err){
-  showMessage('সার্ভারের সাথে সংযোগ করা যায়নি।');
+  showMessage(err.message);
  }finally{
   btn.disabled=false;
-  btn.textContent='শিক্ষার্থী তৈরি করুন';
+  btn.textContent=id?'তথ্য আপডেট করুন':'শিক্ষার্থী তৈরি করুন';
  }
 });
+
+async function changeStatus(id,status){
+ const action=status==='active'?'চালু':'বন্ধ';
+ if(!confirm('আপনি কি শিক্ষার্থীর অ্যাকাউন্ট '+action+' করতে চান?'))return;
+
+ try{
+  const data=await apiRequest(API,{
+   method:'PATCH',
+   body:JSON.stringify({id,action:'status',status})
+  });
+  showMessage(data.message,true);
+  await loadStudents();
+ }catch(e){
+  showMessage(e.message);
+ }
+}
+
+async function resetPassword(id){
+ const password=prompt('নতুন Password দিন (কমপক্ষে ৮ অক্ষর):');
+ if(password===null)return;
+
+ if(password.length<8||password.length>128){
+  alert('Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।');
+  return;
+ }
+
+ if(!confirm('এই শিক্ষার্থীর Password পরিবর্তন করবেন?'))return;
+
+ try{
+  const data=await apiRequest(API,{
+   method:'PATCH',
+   body:JSON.stringify({id,action:'reset_password',password})
+  });
+  showMessage(data.message,true);
+ }catch(e){
+  showMessage(e.message);
+ }
+}
+
+async function deleteStudent(id){
+ const s=students.find(x=>Number(x.id)===id);
+ if(!s)return;
+
+ if(!confirm('আপনি কি '+s.student_name+'-কে Delete করতে চান? শিক্ষার্থীর Login Account-ও মুছে যাবে।'))return;
+
+ if(!confirm('সতর্কতা: এই কাজটি ফেরত নেওয়া যাবে না। নিশ্চিত?'))return;
+
+ try{
+  const data=await apiRequest(API,{
+   method:'DELETE',
+   body:JSON.stringify({id})
+  });
+  showMessage(data.message,true);
+  await loadStudents();
+ }catch(e){
+  showMessage(e.message);
+ }
+}
 
 loadStudents();
 </script>
