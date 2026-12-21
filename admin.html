@@ -4,265 +4,148 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School Management System - Login</title>
-
+<title>School Management System Login</title>
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#102b50,#087a65);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:20px;
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#102b50,#087a65);
+ display:flex;justify-content:center;align-items:center;padding:20px;
 }
 .container{
-  width:100%;
-  max-width:430px;
-  background:white;
-  padding:28px;
-  border-radius:18px;
-  box-shadow:0 15px 45px #0003;
+ width:100%;max-width:430px;background:white;padding:28px;
+ border-radius:18px;box-shadow:0 15px 45px #0003;
 }
-.logo{
-  text-align:center;
-  font-size:35px;
-  margin-bottom:5px;
-}
+.logo{text-align:center;font-size:38px;margin-bottom:5px}
 h2{text-align:center;color:#123451;margin:8px 0}
-.subtitle{
-  text-align:center;
-  color:#718096;
-  font-size:13px;
-  margin-bottom:22px;
-}
-.roles{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-bottom:20px;
-}
-.role{
-  padding:15px 7px;
-  border:2px solid #e2e8f0;
-  border-radius:12px;
-  background:white;
-  cursor:pointer;
-  text-align:center;
-  color:#263b50;
-  font-size:14px;
-}
-.role .emoji{
-  display:block;
-  font-size:25px;
-  margin-bottom:7px;
-}
-.role.active{
-  border-color:#087a65;
-  background:#e9f8f2;
-  color:#087a45;
-  font-weight:bold;
-}
-label{
-  display:block;
-  margin-top:13px;
-  font-size:14px;
-  color:#334155;
-}
+.subtitle{text-align:center;color:#718096;font-size:14px;margin-bottom:22px}
+label{display:block;margin-top:14px;font-size:14px;color:#334155}
 input{
-  width:100%;
-  padding:13px;
-  margin-top:7px;
-  border:1px solid #cbd5e1;
-  border-radius:8px;
-  font-size:15px;
+ width:100%;padding:13px;margin-top:7px;border:1px solid #cbd5e1;
+ border-radius:8px;font-size:15px;
 }
 button.login{
-  width:100%;
-  padding:14px;
-  margin-top:20px;
-  background:#087a45;
-  color:white;
-  border:0;
-  border-radius:8px;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
+ width:100%;padding:14px;margin-top:22px;background:#087a45;
+ color:white;border:0;border-radius:8px;font-size:16px;
+ font-weight:bold;cursor:pointer;
 }
 button:disabled{opacity:.6}
-#message{
-  text-align:center;
-  font-size:14px;
-  margin-top:15px;
-}
-.footer{
-  text-align:center;
-  font-size:12px;
-  color:#94a3b8;
-  margin-top:20px;
-}
+#message{text-align:center;font-size:14px;margin-top:15px}
+.footer{text-align:center;font-size:12px;color:#94a3b8;margin-top:22px}
+.back{text-align:center;margin-top:17px}
+.back a{color:#087a65;text-decoration:none;font-size:14px}
 </style>
 </head>
-
 <body>
 
 <div class="container">
+ <div class="logo" id="roleLogo">🏫</div>
+ <h2 id="pageTitle">School Management System</h2>
+ <p class="subtitle" id="subtitle">আপনার অ্যাকাউন্টে লগইন করুন</p>
 
-<div class="logo">🏫</div>
-<h2>School Management System</h2>
-<p class="subtitle">আপনার অ্যাকাউন্ট নির্বাচন করে লগইন করুন</p>
+ <form id="loginForm">
+  <label>ইউজারনেম</label>
+  <input id="username" type="text" placeholder="আপনার ইউজারনেম" required>
 
-<div class="roles">
+  <label>পাসওয়ার্ড</label>
+  <input id="password" type="password" placeholder="আপনার পাসওয়ার্ড" required>
 
-<button type="button" class="role active" data-role="super_admin">
-<span class="emoji">🛡️</span>
-Super Admin
-</button>
+  <button type="submit" class="login" id="loginButton">লগইন করুন</button>
+ </form>
 
-<button type="button" class="role" data-role="school_admin">
-<span class="emoji">🏫</span>
-School Admin
-</button>
-
-<button type="button" class="role" data-role="teacher">
-<span class="emoji">👨‍🏫</span>
-Teacher
-</button>
-
-<button type="button" class="role" data-role="student">
-<span class="emoji">🎓</span>
-Student
-</button>
-
-</div>
-
-<form id="loginForm">
-
-<label>ইউজারনেম</label>
-<input
-  id="username"
-  type="text"
-  placeholder="আপনার ইউজারনেম"
-  required
->
-
-<label>পাসওয়ার্ড</label>
-<input
-  id="password"
-  type="password"
-  placeholder="আপনার পাসওয়ার্ড"
-  required
->
-
-<button type="submit" class="login" id="loginButton">
-লগইন করুন
-</button>
-
-</form>
-
-<p id="message"></p>
-
-<div class="footer">
-© School Management System
-</div>
-
+ <p id="message"></p>
+ <div class="back"><a href="/">← মূল পেজে ফিরে যান</a></div>
+ <div class="footer">© School Management System</div>
 </div>
 
 <script>
-let selectedRole = "super_admin";
+const roleInfo = {
+ super_admin:{
+  title:"Super Admin Login",
+  subtitle:"Super Admin অ্যাকাউন্টে লগইন করুন",
+  emoji:"🛡️"
+ },
+ school_admin:{
+  title:"School Admin Login",
+  subtitle:"আপনার প্রতিষ্ঠানের School Admin হিসেবে লগইন করুন",
+  emoji:"🏫"
+ },
+ teacher:{
+  title:"Teacher Login",
+  subtitle:"শিক্ষক অ্যাকাউন্টে লগইন করুন",
+  emoji:"👨‍🏫"
+ },
+ student:{
+  title:"Student Login",
+  subtitle:"শিক্ষার্থী অ্যাকাউন্টে লগইন করুন",
+  emoji:"🎓"
+ }
+};
 
-const roleButtons = document.querySelectorAll(".role");
+const params = new URLSearchParams(window.location.search);
+const requestedRole = params.get("role");
 
-roleButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    roleButtons.forEach(item => item.classList.remove("active"));
+let selectedRole = Object.prototype.hasOwnProperty.call(roleInfo,requestedRole)
+ ? requestedRole : "super_admin";
 
-    button.classList.add("active");
-    selectedRole = button.dataset.role;
+document.getElementById("roleLogo").textContent=roleInfo[selectedRole].emoji;
+document.getElementById("pageTitle").textContent=roleInfo[selectedRole].title;
+document.getElementById("subtitle").textContent=roleInfo[selectedRole].subtitle;
+document.title=roleInfo[selectedRole].title;
 
-    document.getElementById("message").textContent = "";
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const username=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("message");
+ const button=document.getElementById("loginButton");
+
+ button.disabled=true;
+ message.style.color="#087a45";
+ message.textContent="লগইন হচ্ছে...";
+
+ try{
+  const response=await fetch("/api/admin/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({username,password})
   });
-});
 
-document.getElementById("loginForm")
-.addEventListener("submit", async function(e) {
+  const data=await response.json();
 
-  e.preventDefault();
-
-  const username =
-    document.getElementById("username").value.trim();
-
-  const password =
-    document.getElementById("password").value;
-
-  const message =
-    document.getElementById("message");
-
-  const button =
-    document.getElementById("loginButton");
-
-  button.disabled = true;
-  message.style.color = "#087a45";
-  message.textContent = "লগইন হচ্ছে...";
-
-  try {
-
-    const response = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        username,
-        password
-      })
-    });
-
-    const data = await response.json();
-
-    if (!data.success) {
-      message.style.color = "red";
-      message.textContent =
-        data.message || "লগইন ব্যর্থ হয়েছে।";
-      return;
-    }
-
-    if (data.role !== selectedRole) {
-      message.style.color = "red";
-      message.textContent =
-        "আপনার অ্যাকাউন্টের ধরন নির্বাচিত অপশনের সঙ্গে মিলছে না। সঠিক অপশন নির্বাচন করুন।";
-      return;
-    }
-
-    if (data.role === "super_admin") {
-      window.location.href = "/super-admin.html";
-    }
-    else if (data.role === "school_admin") {
-      window.location.href = "/dashboard.html";
-    }
-    else if (data.role === "teacher") {
-      window.location.href = "/teacher-dashboard.html";
-    }
-    else if (data.role === "student") {
-      window.location.href = "/student-dashboard.html";
-    }
-    else {
-      message.style.color = "red";
-      message.textContent = "অ্যাকাউন্টের Role সঠিক নয়।";
-    }
-
-  } catch(error) {
-    message.style.color = "red";
-    message.textContent =
-      "সার্ভারের সঙ্গে সংযোগ হচ্ছে না।";
-  } finally {
-    button.disabled = false;
+  if(!data.success){
+   message.style.color="red";
+   message.textContent=data.message||"লগইন ব্যর্থ হয়েছে।";
+   return;
   }
 
+  if(data.role!==selectedRole){
+   message.style.color="red";
+   message.textContent="আপনার অ্যাকাউন্টের ধরন এই লগইন পেজের সঙ্গে মিলছে না।";
+   return;
+  }
+
+  if(data.role==="super_admin"){
+   window.location.href="/super-admin.html";
+  }else if(data.role==="school_admin"){
+   window.location.href="/dashboard.html";
+  }else if(data.role==="teacher"){
+   window.location.href="/teacher-dashboard.html";
+  }else if(data.role==="student"){
+   window.location.href="/student-dashboard.html";
+  }else{
+   message.style.color="red";
+   message.textContent="অ্যাকাউন্টের Role সঠিক নয়।";
+  }
+
+ }catch(error){
+  message.style.color="red";
+  message.textContent="সার্ভারের সঙ্গে সংযোগ হচ্ছে না।";
+ }finally{
+  button.disabled=false;
+ }
 });
 </script>
-
 </body>
 </html>
