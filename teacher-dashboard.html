@@ -3,317 +3,610 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard | High School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
-header{background:linear-gradient(120deg,#102b50,#155e75);color:white;padding:22px 16px}
-.container{padding:16px;max-width:950px;margin:auto}
-.card{background:white;padding:18px;margin-bottom:15px;border-radius:13px;box-shadow:0 3px 12px #00000010}
-h3{color:#155e75;margin-top:0}
-.profile{display:flex;align-items:center;gap:15px}
-.photo{width:75px;height:75px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover}
-.info{line-height:1.9;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:11px 7px;border-bottom:1px solid #e2e8f0;text-align:left}
-th{background:#f8fafc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Hind Siliguri',sans-serif;
+  background:#f3f6fb;
+  color:#17243a;
+}
+button,input,select{font-family:inherit}
+.topbar{
+  background:linear-gradient(120deg,#102b59,#174b91);
+  color:white;
+  padding:22px 18px 55px;
+  border-radius:0 0 25px 25px;
+}
+.topline{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.brand{font-size:17px;font-weight:800}
+.brand small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.logout{
+  background:#ffffff20;
+  border:1px solid #ffffff55;
+  color:white;
+  padding:8px 15px;
+  border-radius:9px;
+  cursor:pointer;
+}
+.welcome{margin-top:27px}
+.welcome h1{font-size:25px;font-weight:800}
+.welcome p{font-size:13px;opacity:.85;margin-top:4px}
+.container{
+  max-width:1050px;
+  margin:-32px auto 30px;
+  padding:0 15px;
+}
+.card{
+  background:white;
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 5px 22px #18365c0b;
+  margin-bottom:17px;
+}
+.profile{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+.avatar{
+  width:68px;height:68px;
+  border-radius:50%;
+  background:#e5efff;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  color:#174b91;font-size:27px;font-weight:800;
+  flex-shrink:0;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile h2{font-size:19px;color:#173966}
+.profile p{font-size:13px;color:#718096}
+.schoolline{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid #edf1f7;
+  font-size:13px;
+  color:#53657c;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:17px;
+}
+.stat{
+  background:white;
+  border-radius:14px;
+  padding:16px 12px;
+  box-shadow:0 5px 22px #18365c0b;
+  border-bottom:3px solid #2874cf;
+}
+.stat:nth-child(2){border-color:#16a477}
+.stat:nth-child(3){border-color:#e6a23c}
+.stat strong{display:block;font-size:25px;color:#173966}
+.stat span{font-size:12px;color:#718096}
+.section-title{
+  font-size:18px;
+  font-weight:800;
+  color:#173966;
+  margin-bottom:14px;
+}
+.info-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.info-item{
+  background:#f6f8fc;
+  padding:12px;
+  border-radius:10px;
+}
+.info-item span{display:block;font-size:12px;color:#7a8799}
+.info-item strong{font-size:14px;word-break:break-word}
 .table-wrap{overflow-x:auto}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;margin:6px 0 12px;background:white}
-button{border:0;padding:11px 16px;border-radius:8px;background:#155e75;color:white;font-weight:bold;cursor:pointer}
-.logout{background:#dc2626}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(max-width:500px){.grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{
+  text-align:left;padding:12px 10px;
+  border-bottom:1px solid #edf1f6;
+  font-size:13px;
+}
+th{background:#f5f8fd;color:#456080}
+.empty{
+  padding:18px;text-align:center;
+  color:#8491a3;font-size:13px;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.field label{
+  display:block;font-size:13px;
+  font-weight:600;margin-bottom:6px;
+}
+.field input,.field select{
+  width:100%;padding:11px;
+  border:1px solid #dce4ef;
+  border-radius:9px;background:white;
+  outline:none;font-size:14px;
+}
+.field input:focus,.field select:focus{border-color:#2874cf}
+.btn{
+  border:0;border-radius:9px;
+  padding:11px 17px;
+  cursor:pointer;font-weight:700;
+  font-size:14px;
+}
+.primary{background:#1763b5;color:white}
+.success{background:#11976b;color:white}
+.secondary{background:#edf3fb;color:#174b91}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.message{font-size:13px;margin-top:12px}
+.student-list{margin-top:17px}
+.student-row{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:10px;
+  padding:11px 0;border-bottom:1px solid #edf1f6;
+}
+.student-name{font-size:14px;font-weight:600}
+.student-roll{font-size:12px;color:#8190a3}
+.student-row select{
+  padding:7px;border:1px solid #dce4ef;
+  border-radius:8px;background:white;
+}
+.notice{
+  background:#eef6ff;border-left:4px solid #2874cf;
+  padding:12px;border-radius:8px;
+  color:#456080;font-size:13px;
+}
+footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
+@media(max-width:600px){
+  .stats{gap:8px}
+  .stat{padding:13px 9px}
+  .stat strong{font-size:21px}
+  .stat span{font-size:11px}
+  .form-grid,.info-grid{grid-template-columns:1fr}
+  .welcome h1{font-size:22px}
+}
 </style>
 </head>
+
 <body>
-<header>
-<h2 id="schoolName">Teacher Portal</h2>
-<p>শিক্ষক ড্যাশবোর্ড</p>
+
+<header class="topbar">
+  <div class="topline">
+    <div class="brand">
+      HIGH SCHOOL
+      <small>MANAGEMENT SYSTEM</small>
+    </div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+  <div class="welcome">
+    <h1>শিক্ষক ড্যাশবোর্ড</h1>
+    <p>আপনার শিক্ষক পোর্টালে স্বাগতম</p>
+  </div>
 </header>
 
-<div class="container">
+<main class="container">
 
-<div class="card">
-<div class="profile">
-<div class="photo" id="photo">👨‍🏫</div>
-<div>
-<h3 id="teacherName">লোড হচ্ছে...</h3>
-<div id="designation"></div>
-<small id="username"></small>
-</div>
-</div>
-</div>
+  <section class="card">
+    <div class="profile">
+      <div class="avatar" id="avatar">শি</div>
+      <div>
+        <h2 id="teacherName">লোড হচ্ছে...</h2>
+        <p id="teacherDesignation">শিক্ষক</p>
+        <p id="teacherUsername"></p>
+      </div>
+    </div>
+    <div class="schoolline">
+      <strong>প্রতিষ্ঠান:</strong> <span id="schoolName">লোড হচ্ছে...</span>
+      <br>
+      <strong>EIIN:</strong> <span id="schoolEiin">—</span>
+    </div>
+  </section>
 
-<div class="card">
-<h3>শিক্ষক পরিচিতি</h3>
-<div class="info" id="profileInfo">লোড হচ্ছে...</div>
-</div>
+  <section class="stats">
+    <div class="stat">
+      <strong id="classCount">০</strong>
+      <span>নির্ধারিত ক্লাস</span>
+    </div>
+    <div class="stat">
+      <strong id="subjectCount">০</strong>
+      <span>বিষয়</span>
+    </div>
+    <div class="stat">
+      <strong id="assignmentCount">০</strong>
+      <span>অ্যাসাইনমেন্ট</span>
+    </div>
+  </section>
 
-<div class="card">
-<h3>আমার বরাদ্দকৃত ক্লাস ও বিষয়</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>ক্লাস</th><th>সেকশন</th><th>বিষয়</th></tr></thead>
-<tbody id="assignmentList"><tr><td colspan="3">লোড হচ্ছে...</td></tr></tbody>
-</table>
-</div>
-</div>
+  <section class="card">
+    <h2 class="section-title">শিক্ষক পরিচিতি</h2>
+    <div class="info-grid">
+      <div class="info-item">
+        <span>শিক্ষকের নাম</span>
+        <strong id="infoName">—</strong>
+      </div>
+      <div class="info-item">
+        <span>পদবি</span>
+        <strong id="infoDesignation">—</strong>
+      </div>
+      <div class="info-item">
+        <span>মোবাইল</span>
+        <strong id="infoMobile">—</strong>
+      </div>
+      <div class="info-item">
+        <span>ইমেইল</span>
+        <strong id="infoEmail">—</strong>
+      </div>
+      <div class="info-item">
+        <span>শিক্ষাগত যোগ্যতা</span>
+        <strong id="infoQualification">—</strong>
+      </div>
+      <div class="info-item">
+        <span>যোগদানের তারিখ</span>
+        <strong id="infoJoining">—</strong>
+      </div>
+    </div>
+  </section>
 
-<div class="card">
-<h3>শিক্ষার্থীদের উপস্থিতি নিন</h3>
+  <section class="card">
+    <h2 class="section-title">আমার নির্ধারিত ক্লাস ও বিষয়</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>শ্রেণি</th>
+            <th>শাখা</th>
+            <th>বিষয়</th>
+          </tr>
+        </thead>
+        <tbody id="assignmentTable">
+          <tr><td colspan="3" class="empty">তথ্য লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-<label>ক্লাস</label>
-<select id="attClass"><option value="">ক্লাস নির্বাচন করুন</option></select>
+  <section class="card">
+    <h2 class="section-title">শিক্ষার্থীদের উপস্থিতি</h2>
+    <div class="notice">
+      আপনার নির্ধারিত ক্লাস নির্বাচন করে শিক্ষার্থীদের উপস্থিতি সংগ্রহ করুন।
+    </div>
 
-<label>সেকশন</label>
-<select id="attSection"><option value="">সেকশন নির্বাচন করুন</option></select>
+    <div class="form-grid" style="margin-top:15px">
+      <div class="field">
+        <label>শ্রেণি ও শাখা নির্বাচন</label>
+        <select id="attendanceClass">
+          <option value="">ক্লাস নির্বাচন করুন</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>তারিখ</label>
+        <input type="date" id="attendanceDate">
+      </div>
+    </div>
 
-<label>বিষয়</label>
-<select id="attSubject"><option value="">বিষয় নির্বাচন করুন</option></select>
+    <div class="actions">
+      <button class="btn primary" onclick="loadStudents()">শিক্ষার্থী দেখুন</button>
+    </div>
 
-<label>তারিখ</label>
-<input type="date" id="attDate">
+    <div id="attendanceMessage" class="message"></div>
+    <div id="studentList" class="student-list"></div>
 
-<button onclick="loadStudents()">শিক্ষার্থী তালিকা দেখুন</button>
+    <div class="actions" id="attendanceActions" style="display:none">
+      <button class="btn secondary" onclick="markAllPresent()">সবাই উপস্থিত</button>
+      <button class="btn success" onclick="saveAttendance()">উপস্থিতি সংরক্ষণ</button>
+    </div>
+  </section>
 
-<div class="table-wrap" style="margin-top:15px">
-<table>
-<thead>
-<tr><th>রোল</th><th>শিক্ষার্থী</th><th>উপস্থিতি</th></tr>
-</thead>
-<tbody id="studentList">
-<tr><td colspan="3">প্রথমে ক্লাস নির্বাচন করুন।</td></tr>
-</tbody>
-</table>
-</div>
+  <footer>
+    High School Management System
+  </footer>
 
-<button onclick="saveAttendance()" style="margin-top:15px">উপস্থিতি সংরক্ষণ করুন</button>
-<p id="attendanceMessage"></p>
-</div>
-
-<div class="card">
-<h3>স্কুলের তথ্য</h3>
-<p id="schoolInfo"></p>
-</div>
-
-<div class="card">
-<button class="logout" onclick="logout()">Logout</button>
-</div>
-
-</div>
+</main>
 
 <script>
-let assignments=[];
+let assignments = [];
+let students = [];
 
-function esc(value){
-return String(value ?? "").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message, color="#53657c"){
+  $(id).textContent = message;
+  $(id).style.color = color;
 }
 
-function setOptions(id,values,placeholder){
-const select=document.getElementById(id);
-select.innerHTML=`<option value="">${placeholder}</option>`;
-values.forEach(value=>{
-const option=document.createElement("option");
-option.value=value;
-option.textContent=value;
-select.appendChild(option);
-});
+function setText(id, value){
+  $(id).textContent = value || "—";
+}
+
+async function api(url, options={}){
+  const response = await fetch(url,{
+    credentials:"same-origin",
+    ...options,
+    headers:{
+      ...(options.headers || {}),
+      ...(options.body ? {"Content-Type":"application/json"} : {})
+    }
+  });
+
+  let data;
+  try{
+    data = await response.json();
+  }catch(e){
+    throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি");
+  }
+
+  if(!response.ok || data.success === false){
+    throw new Error(data.message || "অনুরোধটি সফল হয়নি");
+  }
+  return data;
 }
 
 async function loadDashboard(){
-try{
-const response=await fetch("/api/admin/verify",{credentials:"include"});
-const data=await response.json();
+  try{
+    const data = await api("/api/admin/verify");
 
-if(!response.ok || !data.success || data.role!=="teacher"){
-location.href="/admin.html";
-return;
+    if(data.role !== "teacher"){
+      location.href = "/admin.html";
+      return;
+    }
+
+    const profile = data.profile || {};
+
+    setText("teacherName",profile.teacher_name);
+    setText("teacherDesignation",profile.designation || "শিক্ষক");
+    setText("teacherUsername",data.username ? "ইউজারনেম: "+data.username : "");
+
+    setText("schoolName",data.school_name);
+    setText("schoolEiin",data.eiin);
+
+    setText("infoName",profile.teacher_name);
+    setText("infoDesignation",profile.designation);
+    setText("infoMobile",profile.mobile);
+    setText("infoEmail",profile.email);
+    setText("infoQualification",profile.qualification);
+    setText("infoJoining",profile.joining_date);
+
+    if(profile.photo_url){
+      $("avatar").innerHTML =
+        '<img src="'+escapeAttribute(profile.photo_url)+'" alt="Teacher">';
+    }else{
+      $("avatar").textContent =
+        (profile.teacher_name || "শি").trim().charAt(0);
+    }
+
+    await loadAssignments();
+
+  }catch(error){
+    alert(error.message || "লগইন যাচাই করা যায়নি");
+    location.href="/admin.html";
+  }
 }
 
-const p=data.profile || {};
-document.getElementById("schoolName").textContent=data.school_name || "Teacher Portal";
-document.getElementById("teacherName").textContent=p.teacher_name || "শিক্ষক";
-document.getElementById("designation").textContent=p.designation || "শিক্ষক";
-document.getElementById("username").textContent="Username: "+(data.username || "");
-
-if(p.photo_url){
-const img=document.createElement("img");
-img.src=p.photo_url;
-img.alt="Teacher";
-document.getElementById("photo").replaceChildren(img);
-}
-
-document.getElementById("profileInfo").innerHTML=`
-<b>নাম:</b> ${esc(p.teacher_name)}<br>
-<b>মোবাইল:</b> ${esc(p.mobile)}<br>
-<b>ইমেইল:</b> ${esc(p.email)}<br>
-<b>পদবি:</b> ${esc(p.designation)}<br>
-<b>যোগ্যতা:</b> ${esc(p.qualification)}<br>
-<b>যোগদানের তারিখ:</b> ${esc(p.joining_date)}
-`;
-
-document.getElementById("schoolInfo").textContent=
-(data.school_name || "")+" | EIIN: "+(data.eiin || "");
-
-await loadAssignments();
-}catch(error){
-document.getElementById("teacherName").textContent="তথ্য লোড করা যায়নি";
-}
+function escapeAttribute(value){
+  return String(value).replace(/&/g,"&amp;")
+    .replace(/"/g,"&quot;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
 }
 
 async function loadAssignments(){
-const tbody=document.getElementById("assignmentList");
-try{
-const response=await fetch("/api/admin/teacher-assignments",{credentials:"include"});
-const data=await response.json();
+  try{
+    const data = await api("/api/admin/teacher-assignments");
+    assignments = Array.isArray(data.assignments) ? data.assignments : [];
 
-if(!response.ok || !data.success) throw new Error("Failed");
+    $("assignmentCount").textContent = assignments.length;
 
-assignments=data.assignments || [];
+    const classes = [...new Set(assignments.map(a =>
+      String(a.class_name || "")+"|"+String(a.section || "")
+    ))];
 
-if(!assignments.length){
-tbody.innerHTML='<tr><td colspan="3">এখনো কোনো বিষয় বরাদ্দ হয়নি।</td></tr>';
-return;
+    const subjects = [...new Set(assignments.map(a =>
+      a.subject_name
+    ).filter(Boolean))];
+
+    $("classCount").textContent = classes.length;
+    $("subjectCount").textContent = subjects.length;
+
+    const tbody = $("assignmentTable");
+    tbody.innerHTML = "";
+
+    if(!assignments.length){
+      tbody.innerHTML =
+        '<tr><td colspan="3" class="empty">এখনো কোনো ক্লাস বা বিষয় নির্ধারণ করা হয়নি।</td></tr>';
+    }else{
+      assignments.forEach(item=>{
+        const tr = document.createElement("tr");
+
+        [item.class_name,item.section,item.subject_name].forEach(value=>{
+          const td = document.createElement("td");
+          td.textContent = value || "—";
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    const select = $("attendanceClass");
+    select.innerHTML = '<option value="">ক্লাস নির্বাচন করুন</option>';
+
+    classes.forEach(value=>{
+      const [className,section] = value.split("|");
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = "শ্রেণি "+className+
+        (section ? " - "+section : "");
+      select.appendChild(option);
+    });
+
+  }catch(error){
+    $("assignmentTable").innerHTML =
+      '<tr><td colspan="3" class="empty">'+error.message+'</td></tr>';
+  }
 }
-
-tbody.innerHTML=assignments.map(a=>`
-<tr><td>${esc(a.class_name)}</td><td>${esc(a.section || "-")}</td><td>${esc(a.subject_name)}</td></tr>
-`).join("");
-
-setOptions("attClass",[...new Set(assignments.map(a=>a.class_name))],"ক্লাস নির্বাচন করুন");
-}catch(error){
-tbody.innerHTML='<tr><td colspan="3">তালিকা লোড করা যায়নি।</td></tr>';
-}
-}
-
-function updateSections(){
-const cls=document.getElementById("attClass").value;
-const filtered=assignments.filter(a=>a.class_name===cls);
-setOptions("attSection",[...new Set(filtered.map(a=>a.section || ""))],"সেকশন নির্বাচন করুন");
-updateSubjects();
-}
-
-function updateSubjects(){
-const cls=document.getElementById("attClass").value;
-const section=document.getElementById("attSection").value;
-const filtered=assignments.filter(a=>
-a.class_name===cls && (a.section || "")===section
-);
-setOptions("attSubject",[...new Set(filtered.map(a=>a.subject_name))],"বিষয় নির্বাচন করুন");
-}
-
-document.getElementById("attClass").addEventListener("change",updateSections);
-document.getElementById("attSection").addEventListener("change",updateSubjects);
 
 async function loadStudents(){
-const cls=document.getElementById("attClass").value;
-const date=document.getElementById("attDate").value;
+  const selected = $("attendanceClass").value;
+  const date = $("attendanceDate").value;
 
-if(!cls || !date){
-alert("ক্লাস ও তারিখ নির্বাচন করুন।");
-return;
+  if(!selected){
+    showMessage("attendanceMessage","প্রথমে ক্লাস নির্বাচন করুন।","#d04444");
+    return;
+  }
+
+  if(!date){
+    showMessage("attendanceMessage","তারিখ নির্বাচন করুন।","#d04444");
+    return;
+  }
+
+  const [className,section] = selected.split("|");
+
+  showMessage("attendanceMessage","শিক্ষার্থীদের তথ্য লোড হচ্ছে...");
+
+  $("studentList").innerHTML = "";
+  $("attendanceActions").style.display = "none";
+
+  try{
+    const data = await api(
+      "/api/admin/teacher-attendance?class="+
+      encodeURIComponent(className)+
+      "&date="+encodeURIComponent(date)
+    );
+
+    students = Array.isArray(data.students) ? data.students : [];
+
+    if(!students.length){
+      showMessage("attendanceMessage","এই ক্লাসে কোনো শিক্ষার্থী পাওয়া যায়নি।","#d04444");
+      return;
+    }
+
+    renderStudents();
+    $("attendanceActions").style.display = "flex";
+    showMessage("attendanceMessage",students.length+" জন শিক্ষার্থী পাওয়া গেছে।","#11976b");
+
+  }catch(error){
+    showMessage("attendanceMessage",error.message,"#d04444");
+  }
 }
 
-const tbody=document.getElementById("studentList");
-tbody.innerHTML='<tr><td colspan="3">লোড হচ্ছে...</td></tr>';
+function renderStudents(){
+  const list = $("studentList");
+  list.innerHTML = "";
 
-try{
-const response=await fetch(
-"/api/admin/teacher-attendance?class="+encodeURIComponent(cls)+
-"&date="+encodeURIComponent(date),
-{credentials:"include"}
-);
-const data=await response.json();
+  students.forEach((student,index)=>{
+    const row = document.createElement("div");
+    row.className = "student-row";
 
-if(!response.ok || !data.success){
-throw new Error(data.message || "তথ্য পাওয়া যায়নি");
+    const info = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "student-name";
+    name.textContent = student.student_name || "নাম পাওয়া যায়নি";
+
+    const roll = document.createElement("div");
+    roll.className = "student-roll";
+    roll.textContent = "রোল: "+(student.roll_no || "—");
+
+    info.append(name,roll);
+
+    const select = document.createElement("select");
+    select.dataset.index = index;
+
+    [
+      ["present","উপস্থিত"],
+      ["absent","অনুপস্থিত"],
+      ["late","বিলম্বে"],
+      ["leave","ছুটি"]
+    ].forEach(([value,label])=>{
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    });
+
+    select.value = student.attendance_status || "present";
+
+    row.append(info,select);
+    list.appendChild(row);
+  });
 }
 
-if(!data.students.length){
-tbody.innerHTML='<tr><td colspan="3">এই ক্লাসে কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
-return;
-}
-
-tbody.innerHTML=data.students.map(s=>`
-<tr>
-<td>${esc(s.roll_no || "-")}</td>
-<td>${esc(s.student_name)}</td>
-<td>
-<select class="attendanceStatus" data-id="${s.id}">
-<option value="present" ${s.attendance_status==="present"?"selected":""}>উপস্থিত</option>
-<option value="absent" ${s.attendance_status==="absent"?"selected":""}>অনুপস্থিত</option>
-<option value="late" ${s.attendance_status==="late"?"selected":""}>বিলম্বে</option>
-</select>
-</td>
-</tr>
-`).join("");
-
-}catch(error){
-tbody.innerHTML=`<tr><td colspan="3">${esc(error.message)}</td></tr>`;
-}
+function markAllPresent(){
+  document.querySelectorAll("#studentList select").forEach(select=>{
+    select.value = "present";
+  });
 }
 
 async function saveAttendance(){
-const className=document.getElementById("attClass").value;
-const section=document.getElementById("attSection").value;
-const subject=document.getElementById("attSubject").value;
-const date=document.getElementById("attDate").value;
-const message=document.getElementById("attendanceMessage");
+  const selected = $("attendanceClass").value;
+  const date = $("attendanceDate").value;
 
-if(!className || !subject || !date){
-alert("ক্লাস, বিষয় ও তারিখ নির্বাচন করুন।");
-return;
-}
+  if(!selected || !date || !students.length){
+    showMessage("attendanceMessage","প্রথমে শিক্ষার্থীদের তালিকা লোড করুন।","#d04444");
+    return;
+  }
 
-const records=[...document.querySelectorAll(".attendanceStatus")].map(el=>({
-student_id:Number(el.dataset.id),
-status:el.value
-}));
+  const [className,section] = selected.split("|");
 
-if(!records.length){
-alert("আগে শিক্ষার্থী তালিকা দেখুন।");
-return;
-}
+  const records = [...document.querySelectorAll("#studentList select")].map(select=>({
+    student_id:students[Number(select.dataset.index)].id,
+    status:select.value
+  }));
 
-try{
-const response=await fetch("/api/admin/teacher-attendance",{
-method:"POST",
-credentials:"include",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-class_name:className,
-section,
-subject_name:subject,
-attendance_date:date,
-records
-})
-});
+  try{
+    const data = await api("/api/admin/teacher-attendance",{
+      method:"POST",
+      body:JSON.stringify({
+        class_name:className,
+        section:section,
+        subject_name:"",
+        attendance_date:date,
+        records:records
+      })
+    });
 
-const data=await response.json();
-message.textContent=data.message || "সম্পন্ন";
-message.style.color=data.success?"green":"red";
+    showMessage(
+      "attendanceMessage",
+      data.message || "উপস্থিতি সফলভাবে সংরক্ষণ হয়েছে।",
+      "#11976b"
+    );
 
-}catch(error){
-message.textContent="উপস্থিতি সংরক্ষণ করা যায়নি।";
-message.style.color="red";
-}
+  }catch(error){
+    showMessage("attendanceMessage",error.message,"#d04444");
+  }
 }
 
 async function logout(){
-try{
-await fetch("/api/admin/logout",{method:"POST",credentials:"include"});
-}catch(e){}
-location.href="/admin.html";
+  if(!confirm("আপনি কি লগআউট করতে চান?")) return;
+
+  try{
+    await fetch("/api/admin/logout",{
+      method:"POST",
+      credentials:"same-origin"
+    });
+  }catch(e){}
+
+  location.href="/admin.html";
 }
 
-document.getElementById("attDate").value=
-new Date().toLocaleDateString("en-CA");
+const today = new Date();
+$("attendanceDate").value =
+  today.getFullYear()+"-"+
+  String(today.getMonth()+1).padStart(2,"0")+"-"+
+  String(today.getDate()).padStart(2,"0");
 
 loadDashboard();
 </script>
+
 </body>
 </html>
