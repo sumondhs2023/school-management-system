@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Recovery Contact</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,"Noto Sans Bengali",sans-serif;
+ background:#eef3f9;
+ color:#172b4d;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+.card{
+ width:100%;
+ max-width:430px;
+ background:white;
+ padding:28px 22px;
+ border-radius:18px;
+ box-shadow:0 8px 30px #19375b18;
+}
+.logo{
+ width:58px;height:58px;
+ background:#e5f0ff;
+ color:#1769c2;
+ border-radius:16px;
+ display:grid;
+ place-items:center;
+ font-size:28px;
+ margin:0 auto 15px;
+}
+h2{text-align:center;margin:0 0 8px}
+.sub{text-align:center;color:#64748b;font-size:14px;line-height:1.6}
+label{display:block;font-weight:bold;margin:24px 0 8px}
+input{
+ width:100%;padding:14px;
+ border:1px solid #cbd5e1;
+ border-radius:9px;
+ font-size:16px;
+ outline:none;
+}
+input:focus{border-color:#1769c2}
+button{
+ width:100%;padding:14px;
+ background:#1769c2;color:white;
+ border:0;border-radius:9px;
+ font-size:16px;font-weight:bold;
+ margin-top:18px;cursor:pointer;
+}
+button:disabled{opacity:.6}
+.notice{
+ background:#fff7df;
+ color:#805b00;
+ padding:12px;
+ border-radius:9px;
+ font-size:13px;
+ line-height:1.6;
+ margin-top:18px;
+}
+#message{
+ margin-top:15px;
+ text-align:center;
+ font-size:14px;
+ line-height:1.6;
+}
+.back{
+ display:block;text-align:center;
+ margin-top:20px;color:#1769c2;
+ text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+ <div class="logo">🔐</div>
+
+ <h2>Account Recovery</h2>
+ <p class="sub">
+ আপনার অ্যাকাউন্টের জন্য একটি সচল বাংলাদেশি মোবাইল নম্বর সংরক্ষণ করুন।
+ </p>
+
+ <form id="recoveryForm">
+  <label for="mobile">মোবাইল নম্বর</label>
+  <input
+   type="tel"
+   id="mobile"
+   placeholder="01XXXXXXXXX"
+   maxlength="14"
+   required
+  >
+
+  <button type="submit" id="saveBtn">
+   মোবাইল নম্বর সংরক্ষণ করুন
+  </button>
+ </form>
+
+ <div class="notice">
+  <b>গুরুত্বপূর্ণ:</b> নম্বর সংরক্ষণ করলেই OTP Recovery চালু হবে না।
+  SMS Gateway যুক্ত হওয়ার পর OTP যাচাই করতে হবে।
+ </div>
+
+ <div id="message"></div>
+
+ <a class="back" href="javascript:history.back()">← ফিরে যান</a>
+</div>
+
+<script>
+const form = document.getElementById("recoveryForm");
+const message = document.getElementById("message");
+const saveBtn = document.getElementById("saveBtn");
+
+form.addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ const mobile = document.getElementById("mobile").value.trim();
+
+ if(!/^01[3-9]\d{8}$/.test(mobile)){
+  message.style.color="#dc2626";
+  message.textContent="সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।";
+  return;
+ }
+
+ saveBtn.disabled = true;
+ saveBtn.textContent = "সংরক্ষণ হচ্ছে...";
+ message.textContent = "";
+
+ try{
+  const response = await fetch("/api/account/recovery-contact",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   credentials:"same-origin",
+   body:JSON.stringify({mobile})
+  });
+
+  const data = await response.json();
+
+  if(response.ok && data.success){
+   message.style.color="#15803d";
+   message.textContent=data.message;
+   form.reset();
+  }else{
+   message.style.color="#dc2626";
+   message.textContent=data.message || "সংরক্ষণ করা যায়নি। আবার লগইন করুন।";
+  }
+
+ }catch(error){
+  message.style.color="#dc2626";
+  message.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
+ }
+
+ saveBtn.disabled = false;
+ saveBtn.textContent = "মোবাইল নম্বর সংরক্ষণ করুন";
+});
+</script>
+
+</body>
+</html>
