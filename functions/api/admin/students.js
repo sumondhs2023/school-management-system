@@ -18,6 +18,29 @@ function clean(value) {
   return String(value ?? "").trim();
 }
 
+const GROUPS = [
+  "Science",
+  "Humanities",
+  "Commerce",
+  "Vocational"
+];
+
+function validateClassGroup(className, groupName) {
+  if (!["6", "7", "8", "9", "10"].includes(className)) {
+    throw new Error("শ্রেণি ৬ থেকে ১০-এর মধ্যে নির্বাচন করুন।");
+  }
+
+  if (["9", "10"].includes(className)) {
+    if (!GROUPS.includes(groupName)) {
+      throw new Error("৯ ও ১০ শ্রেণির জন্য সঠিক গ্রুপ নির্বাচন করুন।");
+    }
+  } else if (groupName !== "") {
+    throw new Error("৬ থেকে ৮ শ্রেণিতে গ্রুপ নির্বাচন করা যাবে না।");
+  }
+
+  return true;
+}
+
 async function getSchoolAdmin(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
@@ -144,6 +167,7 @@ export async function onRequestGet({ request, env }) {
         s.mother_name,
         s.date_of_birth,
         s.class,
+        s.group_name,
         s.mobile,
         s.address,
         s.roll_no,
@@ -166,7 +190,10 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (e) {
-    return error("অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।", 401);
+    return error(
+      "অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।",
+      401
+    );
   }
 }
 
@@ -186,6 +213,7 @@ export async function onRequestPost({ request, env }) {
     const mother_name = clean(body.mother_name);
     const date_of_birth = clean(body.date_of_birth);
     const className = clean(body.class);
+    const groupName = clean(body.group_name);
     const mobile = clean(body.mobile);
     const address = clean(body.address);
     const roll_no = clean(body.roll_no);
@@ -193,12 +221,22 @@ export async function onRequestPost({ request, env }) {
     const username = clean(body.username);
     const password = String(body.password || "");
 
-    if (!student_name || !className || !roll_no || !username || !password) {
-      return error("নাম, শ্রেণি, রোল, Username ও Password দিতে হবে।");
+    if (
+      !student_name ||
+      !className ||
+      !roll_no ||
+      !username ||
+      !password
+    ) {
+      return error(
+        "নাম, শ্রেণি, রোল, Username ও Password দিতে হবে।"
+      );
     }
 
-    if (!["6", "7", "8", "9", "10"].includes(className)) {
-      return error("শ্রেণি ৬ থেকে ১০-এর মধ্যে নির্বাচন করুন।");
+    try {
+      validateClassGroup(className, groupName);
+    } catch (e) {
+      return error(e.message);
     }
 
     if (username.length < 3 || username.length > 50) {
@@ -210,20 +248,28 @@ export async function onRequestPost({ request, env }) {
     }
 
     const existing = await env.DB.prepare(`
-      SELECT id FROM portal_accounts
+      SELECT id
+      FROM portal_accounts
       WHERE username = ?
       LIMIT 1
     `).bind(username).first();
 
     if (existing) {
-      return error("এই Username আগে থেকেই ব্যবহার করা হয়েছে।", 409);
+      return error(
+        "এই Username আগে থেকেই ব্যবহার করা হয়েছে।",
+        409
+      );
     }
 
     if (await checkRoll(env, schoolId, className, roll_no)) {
-      return error("এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।", 409);
+      return error(
+        "এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।",
+        409
+      );
     }
 
-    const applicationNo = "STD-" + Date.now() + "-" +
+    const applicationNo =
+      "STD-" + Date.now() + "-" +
       crypto.randomUUID().slice(0, 8).toUpperCase();
 
     const inserted = await env.DB.prepare(`
@@ -234,13 +280,14 @@ export async function onRequestPost({ request, env }) {
         mother_name,
         date_of_birth,
         class,
+        group_name,
         mobile,
         address,
         status,
         roll_no,
         registration_no,
         school_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
     `).bind(
       applicationNo,
       student_name,
@@ -248,6 +295,7 @@ export async function onRequestPost({ request, env }) {
       mother_name,
       date_of_birth,
       className,
+      groupName,
       mobile,
       address,
       roll_no,
@@ -257,7 +305,9 @@ export async function onRequestPost({ request, env }) {
 
     studentId = inserted.meta.last_row_id;
 
-    if (!studentId) throw new Error("Student creation failed");
+    if (!studentId) {
+      throw new Error("Student creation failed");
+    }
 
     const password_hash = await makePasswordHash(password);
 
@@ -295,7 +345,9 @@ export async function onRequestPost({ request, env }) {
       } catch (_) {}
     }
 
-    return error("শিক্ষার্থী তৈরি করা যায়নি। তথ্য ও Admin Login যাচাই করুন।");
+    return error(
+      "শিক্ষার্থী তৈরি করা যায়নি। তথ্য ও Admin Login যাচাই করুন।"
+    );
   }
 }
 
@@ -308,6 +360,7 @@ export async function onRequestPut({ request, env }) {
     const id = Number(body.id);
     const student_name = clean(body.student_name);
     const className = clean(body.class);
+    const groupName = clean(body.group_name);
     const roll_no = clean(body.roll_no);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -318,8 +371,10 @@ export async function onRequestPut({ request, env }) {
       return error("নাম, শ্রেণি ও রোল দিতে হবে।");
     }
 
-    if (!["6", "7", "8", "9", "10"].includes(className)) {
-      return error("শ্রেণি ৬ থেকে ১০-এর মধ্যে নির্বাচন করুন।");
+    try {
+      validateClassGroup(className, groupName);
+    } catch (e) {
+      return error(e.message);
     }
 
     const student = await env.DB.prepare(`
@@ -329,10 +384,23 @@ export async function onRequestPut({ request, env }) {
       LIMIT 1
     `).bind(id, admin.school_id).first();
 
-    if (!student) return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    if (!student) {
+      return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
 
-    if (await checkRoll(env, admin.school_id, className, roll_no, id)) {
-      return error("এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।", 409);
+    if (
+      await checkRoll(
+        env,
+        admin.school_id,
+        className,
+        roll_no,
+        id
+      )
+    ) {
+      return error(
+        "এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।",
+        409
+      );
     }
 
     const result = await env.DB.prepare(`
@@ -342,6 +410,7 @@ export async function onRequestPut({ request, env }) {
         mother_name = ?,
         date_of_birth = ?,
         class = ?,
+        group_name = ?,
         mobile = ?,
         address = ?,
         roll_no = ?,
@@ -353,6 +422,7 @@ export async function onRequestPut({ request, env }) {
       clean(body.mother_name),
       clean(body.date_of_birth),
       className,
+      groupName,
       clean(body.mobile),
       clean(body.address),
       roll_no,
@@ -371,7 +441,10 @@ export async function onRequestPut({ request, env }) {
     });
 
   } catch (e) {
-    return error("তথ্য আপডেট করা যায়নি। আবার লগইন করুন।", 401);
+    return error(
+      "তথ্য আপডেট করা যায়নি। আবার লগইন করুন।",
+      401
+    );
   }
 }
 
@@ -395,7 +468,9 @@ export async function onRequestPatch({ request, env }) {
       LIMIT 1
     `).bind(id, admin.school_id).first();
 
-    if (!student) return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    if (!student) {
+      return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
 
     if (action === "status") {
       const status = clean(body.status);
@@ -430,7 +505,9 @@ export async function onRequestPatch({ request, env }) {
       const password = String(body.password || "");
 
       if (password.length < 8 || password.length > 128) {
-        return error("নতুন Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।");
+        return error(
+          "নতুন Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।"
+        );
       }
 
       const account = await env.DB.prepare(`
@@ -443,7 +520,10 @@ export async function onRequestPatch({ request, env }) {
       `).bind(id, admin.school_id).first();
 
       if (!account) {
-        return error("শিক্ষার্থীর Login Account পাওয়া যায়নি।", 404);
+        return error(
+          "শিক্ষার্থীর Login Account পাওয়া যায়নি।",
+          404
+        );
       }
 
       const password_hash = await makePasswordHash(password);
@@ -454,7 +534,11 @@ export async function onRequestPatch({ request, env }) {
         WHERE student_id = ?
           AND school_id = ?
           AND role = 'student'
-      `).bind(password_hash, id, admin.school_id).run();
+      `).bind(
+        password_hash,
+        id,
+        admin.school_id
+      ).run();
 
       return json({
         success: true,
@@ -465,7 +549,10 @@ export async function onRequestPatch({ request, env }) {
     return error("সঠিক Action দেওয়া হয়নি।");
 
   } catch (e) {
-    return error("অনুরোধ সম্পন্ন হয়নি। আবার লগইন করুন।", 401);
+    return error(
+      "অনুরোধ সম্পন্ন হয়নি। আবার লগইন করুন।",
+      401
+    );
   }
 }
 
@@ -487,7 +574,9 @@ export async function onRequestDelete({ request, env }) {
       LIMIT 1
     `).bind(id, admin.school_id).first();
 
-    if (!student) return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    if (!student) {
+      return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
 
     await env.DB.batch([
       env.DB.prepare(`
@@ -509,6 +598,9 @@ export async function onRequestDelete({ request, env }) {
     });
 
   } catch (e) {
-    return error("শিক্ষার্থী Delete করা যায়নি। আবার লগইন করুন।", 401);
+    return error(
+      "শিক্ষার্থী Delete করা যায়নি। আবার লগইন করুন।",
+      401
+    );
   }
 }
