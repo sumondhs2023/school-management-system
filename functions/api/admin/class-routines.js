@@ -62,6 +62,13 @@ async function getSession(request, env) {
   return session;
 }
 
+const GROUPS = [
+  "Science",
+  "Humanities",
+  "Commerce",
+  "Vocational"
+];
+
 async function authorize(request, env) {
   const session = await getSession(request, env);
 
@@ -123,7 +130,7 @@ async function authorize(request, env) {
   if (!school) throw new Error("School not approved");
 
   const student = await env.DB.prepare(`
-    SELECT id, class
+    SELECT id, class, group_name
     FROM students
     WHERE id = ? AND school_id = ?
     LIMIT 1
@@ -134,12 +141,14 @@ async function authorize(request, env) {
   return {
     role: "student",
     school_id: account.school_id,
-    class_name: String(student.class)
+    class_name: String(student.class),
+    group_name: clean(student.group_name)
   };
 }
 
 function validRoutine(body) {
   const className = clean(body.class_name);
+  const groupName = clean(body.group_name);
   const day = clean(body.day_of_week);
   const subject = clean(body.subject_name);
   const teacher = clean(body.teacher_name);
@@ -158,15 +167,19 @@ function validRoutine(body) {
     throw new Error("শ্রেণি ৬ থেকে ১০ নির্বাচন করুন।");
   }
 
+  if (["9", "10"].includes(className)) {
+    if (!GROUPS.includes(groupName)) {
+      throw new Error("সঠিক গ্রুপ নির্বাচন করুন।");
+    }
+  } else if (groupName !== "") {
+    throw new Error("৬ থেকে ৮ শ্রেণিতে গ্রুপ প্রযোজ্য নয়।");
+  }
+
   if (!days.includes(day)) {
     throw new Error("সঠিক বার নির্বাচন করুন।");
   }
 
-  if (
-    !Number.isInteger(period) ||
-    period < 1 ||
-    period > 12
-  ) {
+  if (!Number.isInteger(period) || period < 1 || period > 12) {
     throw new Error("পিরিয়ড নম্বর ১ থেকে ১২-এর মধ্যে হতে হবে।");
   }
 
@@ -188,6 +201,7 @@ function validRoutine(body) {
 
   return {
     className,
+    groupName,
     day,
     period,
     subject,
@@ -197,32 +211,46 @@ function validRoutine(body) {
   };
 }
 
-// রুটিন দেখা
+// GET: রুটিন দেখা
 export async function onRequestGet({ request, env }) {
   try {
     const auth = await authorize(request, env);
     const url = new URL(request.url);
 
     let className = clean(url.searchParams.get("class"));
+    let groupName = clean(url.searchParams.get("group"));
 
     if (auth.role === "student") {
       className = auth.class_name;
+      groupName = auth.group_name;
     }
 
-    if (!className) {
+    if (!["6", "7", "8", "9", "10"].includes(className)) {
       return json({
         success: false,
-        message: "শ্রেণি নির্বাচন করুন।"
+        message: "সঠিক শ্রেণি নির্বাচন করুন।"
       }, 400);
     }
 
+    if (["9", "10"].includes(className)) {
+      if (!GROUPS.includes(groupName)) {
+        return json({
+          success: false,
+          message: "সঠিক গ্রুপ নির্বাচন করুন।"
+        }, 400);
+      }
+    } else {
+      groupName = "";
+    }
+
     const result = await env.DB.prepare(`
-      SELECT id, class_name, day_of_week,
+      SELECT id, class_name, group_name, day_of_week,
              period_number, subject_name,
              teacher_name, start_time, end_time
       FROM class_routines
       WHERE school_id = ?
         AND class_name = ?
+        AND group_name = ?
       ORDER BY
         CASE day_of_week
           WHEN 'শনিবার' THEN 1
@@ -235,12 +263,17 @@ export async function onRequestGet({ request, env }) {
           ELSE 8
         END,
         period_number ASC
-    `).bind(auth.school_id, className).all();
+    `).bind(
+      auth.school_id,
+      className,
+      groupName
+    ).all();
 
     return json({
       success: true,
       role: auth.role,
       class_name: className,
+      group_name: groupName,
       routines: result.results || []
     });
 
@@ -252,7 +285,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// নতুন রুটিন যোগ
+// POST: নতুন রুটিন যোগ
 export async function onRequestPost({ request, env }) {
   try {
     const auth = await authorize(request, env);
@@ -269,14 +302,21 @@ export async function onRequestPost({ request, env }) {
 
     await env.DB.prepare(`
       INSERT INTO class_routines (
-        school_id, class_name, day_of_week,
-        period_number, subject_name, teacher_name,
-        start_time, end_time
+        school_id,
+        class_name,
+        group_name,
+        day_of_week,
+        period_number,
+        subject_name,
+        teacher_name,
+        start_time,
+        end_time
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       auth.school_id,
       r.className,
+      r.groupName,
       r.day,
       r.period,
       r.subject,
@@ -294,19 +334,22 @@ export async function onRequestPost({ request, env }) {
     return json({
       success: false,
       message: error.message.includes("UNIQUE")
-        ? "এই বারের এই পিরিয়ডে আগে থেকেই রুটিন আছে।"
+        ? "এই গ্রুপের এই বারের এই পিরিয়ডে আগে থেকেই রুটিন আছে।"
         : error.message || "রুটিন যোগ করা যায়নি।"
     }, 400);
   }
 }
 
-// রুটিন পরিবর্তন
+// PUT: রুটিন পরিবর্তন
 export async function onRequestPut({ request, env }) {
   try {
     const auth = await authorize(request, env);
 
     if (auth.role !== "school_admin") {
-      return json({ success: false, message: "অনুমতি নেই।" }, 403);
+      return json({
+        success: false,
+        message: "অনুমতি নেই।"
+      }, 403);
     }
 
     const body = await request.json();
@@ -314,12 +357,16 @@ export async function onRequestPut({ request, env }) {
     const r = validRoutine(body);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return json({ success: false, message: "সঠিক রুটিন নির্বাচন করুন।" }, 400);
+      return json({
+        success: false,
+        message: "সঠিক রুটিন নির্বাচন করুন।"
+      }, 400);
     }
 
     const result = await env.DB.prepare(`
       UPDATE class_routines SET
         class_name = ?,
+        group_name = ?,
         day_of_week = ?,
         period_number = ?,
         subject_name = ?,
@@ -329,41 +376,60 @@ export async function onRequestPut({ request, env }) {
         updated_at = CURRENT_TIMESTAMP
       WHERE id = ? AND school_id = ?
     `).bind(
-      r.className, r.day, r.period,
-      r.subject, r.teacher, r.start, r.end,
-      id, auth.school_id
+      r.className,
+      r.groupName,
+      r.day,
+      r.period,
+      r.subject,
+      r.teacher,
+      r.start,
+      r.end,
+      id,
+      auth.school_id
     ).run();
 
     if (!result.meta.changes) {
-      return json({ success: false, message: "রুটিন পাওয়া যায়নি।" }, 404);
+      return json({
+        success: false,
+        message: "রুটিন পাওয়া যায়নি।"
+      }, 404);
     }
 
-    return json({ success: true, message: "রুটিন আপডেট হয়েছে।" });
+    return json({
+      success: true,
+      message: "রুটিন আপডেট হয়েছে।"
+    });
 
   } catch (error) {
     return json({
       success: false,
       message: error.message.includes("UNIQUE")
-        ? "এই পিরিয়ডে অন্য রুটিন রয়েছে।"
+        ? "এই গ্রুপের এই পিরিয়ডে অন্য রুটিন রয়েছে।"
         : error.message || "রুটিন আপডেট করা যায়নি।"
     }, 400);
   }
 }
 
-// রুটিন মুছে ফেলা
+// DELETE: রুটিন মুছে ফেলা
 export async function onRequestDelete({ request, env }) {
   try {
     const auth = await authorize(request, env);
 
     if (auth.role !== "school_admin") {
-      return json({ success: false, message: "অনুমতি নেই।" }, 403);
+      return json({
+        success: false,
+        message: "অনুমতি নেই।"
+      }, 403);
     }
 
     const body = await request.json();
     const id = Number(body.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return json({ success: false, message: "সঠিক রুটিন নির্বাচন করুন।" }, 400);
+      return json({
+        success: false,
+        message: "সঠিক রুটিন নির্বাচন করুন।"
+      }, 400);
     }
 
     const result = await env.DB.prepare(`
@@ -372,10 +438,16 @@ export async function onRequestDelete({ request, env }) {
     `).bind(id, auth.school_id).run();
 
     if (!result.meta.changes) {
-      return json({ success: false, message: "রুটিন পাওয়া যায়নি।" }, 404);
+      return json({
+        success: false,
+        message: "রুটিন পাওয়া যায়নি।"
+      }, 404);
     }
 
-    return json({ success: true, message: "রুটিন মুছে ফেলা হয়েছে।" });
+    return json({
+      success: true,
+      message: "রুটিন মুছে ফেলা হয়েছে।"
+    });
 
   } catch (error) {
     return json({
