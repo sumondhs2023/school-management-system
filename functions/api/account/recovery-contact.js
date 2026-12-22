@@ -1,4 +1,14 @@
 
+const GOOGLE_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbzELEFkM4PeUflJywElhNrcdKqTr-d2jBJmPCa-xuXNy6JAbLLOKTIg7fenHbuQeetKtw/exec";
+
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" }
+  });
+}
+
 function base64urlToBytes(value) {
   let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   base64 += "=".repeat((4 - base64.length % 4) % 4);
@@ -15,6 +25,7 @@ async function readSession(request, env) {
   if (parts.length !== 2) throw new Error("Invalid session");
 
   const [payload, signature] = parts;
+
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(env.SESSION_SECRET),
@@ -43,10 +54,6 @@ async function readSession(request, env) {
   return data;
 }
 
-function json(data, status = 200) {
-  return Response.json(data, { status });
-}
-
 function normalizeMobile(value) {
   let mobile = String(value || "").replace(/[\s-]/g, "");
 
@@ -56,98 +63,201 @@ function normalizeMobile(value) {
   return /^\+8801[3-9]\d{8}$/.test(mobile) ? mobile : null;
 }
 
+function validEmail(value) {
+  const email = String(value || "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ? email
+    : null;
+}
+
+async function getAccount(session, env) {
+  const admin = await env.DB.prepare(
+    "SELECT username, role, school_id FROM admins WHERE username = ? LIMIT 1"
+  ).bind(session.username).first();
+
+  if (admin) {
+    const role = admin.role || "school_admin";
+    const schoolId = admin.school_id ?? null;
+
+    if (session.role !== role) throw new Error("Permission mismatch");
+
+    if (role === "super_admin" && schoolId !== null) {
+      throw new Error("Invalid Super Admin");
+    }
+
+    if (role === "school_admin") {
+      const school = await env.DB.prepare(
+        "SELECT id, status FROM schools WHERE id = ? LIMIT 1"
+      ).bind(schoolId).first();
+
+      if (!school || school.status !== "approved") {
+        throw new Error("School not approved");
+      }
+    }
+
+    return { role, schoolId };
+  }
+
+  const account = await env.DB.prepare(
+    "SELECT username, role, school_id, status FROM portal_accounts WHERE username = ? LIMIT 1"
+  ).bind(session.username).first();
+
+  if (
+    !account ||
+    !["teacher", "student"].includes(account.role) ||
+    account.role !== session.role ||
+    account.status !== "active"
+  ) {
+    throw new Error("Account permission mismatch");
+  }
+
+  const school = await env.DB.prepare(
+    "SELECT id, status FROM schools WHERE id = ? LIMIT 1"
+  ).bind(account.school_id).first();
+
+  if (!school || school.status !== "approved") {
+    throw new Error("School not approved");
+  }
+
+  return { role: account.role, schoolId: account.school_id };
+}
+
+async function saveMobile(env, session, account, mobile) {
+  const existing = await env.DB.prepare(
+    "SELECT id FROM account_recovery_contacts WHERE username = ? AND role = ? AND school_id IS ? LIMIT 1"
+  ).bind(session.username, account.role, account.schoolId).first();
+
+  if (existing) {
+    await env.DB.prepare(
+      `UPDATE account_recovery_contacts
+       SET mobile = ?, verified_at = NULL, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`
+    ).bind(mobile, existing.id).run();
+  } else {
+    await env.DB.prepare(
+      `INSERT INTO account_recovery_contacts
+       (username, role, school_id, mobile, verified_at)
+       VALUES (?, ?, ?, ?, NULL)`
+    ).bind(session.username, account.role, account.schoolId, mobile).run();
+  }
+}
+
+async function callGoogle(action, email, otp) {
+  const payload = { action, email };
+  if (otp) payload.otp = otp;
+
+  const response = await fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    redirect: "follow"
+  });
+
+  if (!response.ok) throw new Error("Email service unavailable");
+
+  return await response.json();
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
-      return json({ success: false, message: "Server configuration missing." }, 500);
+      return json({
+        success: false,
+        message: "Server configuration missing."
+      }, 500);
     }
 
     const session = await readSession(request, env);
+    const account = await getAccount(session, env);
     const body = await request.json();
-    const mobile = normalizeMobile(body.mobile);
+    const action = String(body.action || "");
 
-    if (!mobile) {
-      return json({ success: false, message: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" }, 400);
+    if (action === "save_mobile") {
+      const mobile = normalizeMobile(body.mobile);
+
+      if (!mobile) {
+        return json({
+          success: false,
+          message: "সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।"
+        }, 400);
+      }
+
+      await saveMobile(env, session, account, mobile);
+
+      return json({
+        success: true,
+        message: "মোবাইল নম্বর সংরক্ষিত হয়েছে।"
+      });
     }
 
-    let role = "";
-    let schoolId = null;
+    if (action === "send_email_otp") {
+      const email = validEmail(body.email);
 
-    const admin = await env.DB.prepare(
-      "SELECT username, role, school_id FROM admins WHERE username = ? LIMIT 1"
-    ).bind(session.username).first();
-
-    if (admin) {
-      role = admin.role || "school_admin";
-      schoolId = admin.school_id ?? null;
-
-      if (session.role !== role) {
-        return json({ success: false, message: "Account permission mismatch." }, 403);
+      if (!email) {
+        return json({
+          success: false,
+          message: "সঠিক Gmail/Email Address দিন।"
+        }, 400);
       }
 
-      if (role === "super_admin" && schoolId !== null) {
-        return json({ success: false, message: "Invalid Super Admin account." }, 403);
-      }
+      const result = await callGoogle("send_otp", email);
 
-      if (role === "school_admin") {
-        const school = await env.DB.prepare(
-          "SELECT id, status FROM schools WHERE id = ? LIMIT 1"
-        ).bind(schoolId).first();
-
-        if (!school || school.status !== "approved") {
-          return json({ success: false, message: "স্কুল অনুমোদিত নয় বা স্থগিত।" }, 403);
-        }
-      }
-    } else {
-      const account = await env.DB.prepare(
-        "SELECT username, role, school_id, status FROM portal_accounts WHERE username = ? LIMIT 1"
-      ).bind(session.username).first();
-
-      if (
-        !account ||
-        !["teacher", "student"].includes(account.role) ||
-        account.role !== session.role ||
-        account.status !== "active"
-      ) {
-        return json({ success: false, message: "Account permission mismatch." }, 403);
-      }
-
-      const school = await env.DB.prepare(
-        "SELECT id, status FROM schools WHERE id = ? LIMIT 1"
-      ).bind(account.school_id).first();
-
-      if (!school || school.status !== "approved") {
-        return json({ success: false, message: "স্কুল অনুমোদিত নয় বা স্থগিত।" }, 403);
-      }
-
-      role = account.role;
-      schoolId = account.school_id;
+      return json(result, result.success ? 200 : 400);
     }
 
-    const existing = await env.DB.prepare(
-      "SELECT id FROM account_recovery_contacts WHERE username = ? AND role = ? AND school_id IS ? LIMIT 1"
-    ).bind(session.username, role, schoolId).first();
+    if (action === "verify_email_otp") {
+      const email = validEmail(body.email);
+      const otp = String(body.otp || "").trim();
 
-    if (existing) {
+      if (!email || !/^\d{6}$/.test(otp)) {
+        return json({
+          success: false,
+          message: "সঠিক Email এবং ৬ সংখ্যার OTP দিন।"
+        }, 400);
+      }
+
+      const existing = await env.DB.prepare(
+        `SELECT id FROM account_recovery_contacts
+         WHERE username = ? AND role = ? AND school_id IS ?
+         LIMIT 1`
+      ).bind(session.username, account.role, account.schoolId).first();
+
+      if (!existing) {
+        return json({
+          success: false,
+          message: "আগে মোবাইল নম্বর সংরক্ষণ করুন।"
+        }, 400);
+      }
+
+      const result = await callGoogle("verify_otp", email, otp);
+
+      if (!result.success) {
+        return json(result, 400);
+      }
+
       await env.DB.prepare(
-        "UPDATE account_recovery_contacts SET mobile = ?, verified_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-      ).bind(mobile, existing.id).run();
-    } else {
-      await env.DB.prepare(
-        "INSERT INTO account_recovery_contacts (username, role, school_id, mobile, verified_at) VALUES (?, ?, ?, ?, NULL)"
-      ).bind(session.username, role, schoolId, mobile).run();
+        `UPDATE account_recovery_contacts
+         SET email = ?, email_verified_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`
+      ).bind(email, existing.id).run();
+
+      return json({
+        success: true,
+        verified: true,
+        message: "আপনার Email সফলভাবে যাচাই ও সংরক্ষণ হয়েছে।"
+      });
     }
 
     return json({
-      success: true,
-      verified: false,
-      message: "মোবাইল নম্বর সংরক্ষিত হয়েছে। SMS Gateway যুক্ত করে OTP যাচাই না করা পর্যন্ত Recovery চালু হবে না।"
-    });
+      success: false,
+      message: "অজানা অনুরোধ।"
+    }, 400);
 
   } catch (error) {
     return json({
       success: false,
-      message: "সেশন শেষ হয়েছে অথবা অনুরোধটি সম্পন্ন করা যায়নি। আবার লগইন করুন।"
+      message: "সেশন শেষ হয়েছে অথবা সার্ভারে সমস্যা হয়েছে। আবার লগইন করে চেষ্টা করুন।"
     }, 401);
   }
 }
