@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Admin Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ font-family:'Hind Siliguri',sans-serif;
+ background:linear-gradient(135deg,#071a35,#123b62,#087e8b);
+}
+.login-box{
+ width:100%;
+ max-width:420px;
+ background:white;
+ padding:32px 25px;
+ border-radius:20px;
+ box-shadow:0 15px 45px #00152b70;
+}
+.logo{
+ width:75px;height:75px;
+ margin:0 auto 15px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:20px;
+ background:linear-gradient(135deg,#102b50,#087e8b);
+ color:white;
+ font-size:32px;
+ font-weight:800;
+}
+h2{text-align:center;color:#102b50;margin:0;font-size:25px}
+.subtitle{text-align:center;color:#64748b;margin:5px 0 25px}
+label{display:block;margin:14px 0 6px;font-weight:600;color:#243b53}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #cbd5e1;
+ border-radius:10px;
+ font-size:16px;
+ outline:none;
+ font-family:inherit;
+}
+input:focus{border-color:#087e8b;box-shadow:0 0 0 3px #087e8b20}
+button{
+ width:100%;
+ padding:14px;
+ margin-top:22px;
+ border:0;
+ border-radius:10px;
+ background:linear-gradient(120deg,#102b50,#087e8b);
+ color:white;
+ font-size:17px;
+ font-weight:700;
+ font-family:inherit;
+ cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:wait}
+#error{
+ display:none;
+ margin-top:15px;
+ padding:10px;
+ background:#fee2e2;
+ color:#b91c1c;
+ border-radius:8px;
+ text-align:center;
+}
+.footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:22px}
+.back{text-align:center;margin-top:17px}
+.back a{color:#087e8b;text-decoration:none;font-weight:600}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+ <div class="logo">SA</div>
+
+ <h2>Super Admin Login</h2>
+ <p class="subtitle">Master Control Panel</p>
+
+ <form id="loginForm">
+
+  <label>ইউজারনেম</label>
+  <input
+   type="text"
+   id="username"
+   placeholder="Super Admin Username"
+   autocomplete="username"
+   required
+  >
+
+  <label>পাসওয়ার্ড</label>
+  <input
+   type="password"
+   id="password"
+   placeholder="আপনার পাসওয়ার্ড লিখুন"
+   autocomplete="current-password"
+   required
+  >
+
+  <div id="error"></div>
+
+  <button type="submit" id="loginBtn">
+   লগইন করুন
+  </button>
+
+ </form>
+
+ <div class="back">
+  <a href="/">← হোম পেজে ফিরে যান</a>
+ </div>
+
+ <div class="footer">
+  © School Management System
+ </div>
+
+</div>
+
+<script>
+const form = document.getElementById("loginForm");
+const errorBox = document.getElementById("error");
+const loginBtn = document.getElementById("loginBtn");
+
+form.addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ errorBox.style.display = "none";
+
+ const username = document.getElementById("username").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!username || !password){
+  errorBox.textContent = "ইউজারনেম ও পাসওয়ার্ড দিন।";
+  errorBox.style.display = "block";
+  return;
+ }
+
+ loginBtn.disabled = true;
+ loginBtn.textContent = "লগইন হচ্ছে...";
+
+ try{
+  const response = await fetch("/api/admin/login",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   credentials:"same-origin",
+   body:JSON.stringify({
+    username:username,
+    password:password
+   })
+  });
+
+  const data = await response.json();
+
+  if(response.ok && data.success){
+
+   if(data.role && data.role !== "super_admin"){
+    throw new Error("এই অ্যাকাউন্ট Super Admin নয়।");
+   }
+
+   window.location.href = "/super-admin.html";
+   return;
+
+  }else{
+   throw new Error(data.message || "লগইন ব্যর্থ হয়েছে।");
+  }
+
+ }catch(err){
+  errorBox.textContent = err.message || "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।";
+  errorBox.style.display = "block";
+ }
+
+ loginBtn.disabled = false;
+ loginBtn.textContent = "লগইন করুন";
+});
+</script>
+
+</body>
+</html>
