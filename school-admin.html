@@ -25,6 +25,8 @@ header p{margin:5px 0 0;color:#dbeafe}
 button{border:0;background:#1769aa;color:white;padding:11px 15px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600}
 button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#dc3545;float:right}
+.recovery-link{display:inline-block;float:right;margin-right:8px;background:#0f766e;color:white;padding:11px 13px;border-radius:7px;text-decoration:none;font-size:14px;font-weight:600}
+.recovery-link:hover{background:#115e59}
 .profile-box,.admission-box,.fee-box{display:none}
 input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:7px 0 15px;font-family:inherit;font-size:15px}
 label{font-weight:600;font-size:14px}
@@ -62,6 +64,7 @@ label{font-weight:600;font-size:14px}
 .container{padding:12px}
 .card,.profile-box,.admission-box,.fee-box{padding:15px}
 header h2{font-size:21px}
+.recovery-link{padding:9px;font-size:12px;margin-right:5px}
 }
 </style>
 </head>
@@ -70,7 +73,10 @@ header h2{font-size:21px}
 
 <header>
 <div class="header-inner">
+
+<a href="/api/recovery-contact.html" class="recovery-link">🔐 Recovery Contact</a>
 <button class="logout" onclick="logout()">Logout</button>
+
 <h2>School Admin Dashboard</h2>
 <p>স্কুল পরিচালনা প্যানেল</p>
 </div>
