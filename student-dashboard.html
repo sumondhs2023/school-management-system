@@ -61,10 +61,17 @@ justify-content:center;overflow:hidden;font-size:27px;color:#174b91
 .school-detail.full{grid-column:1/-1}
 .school-detail a{color:#1768b5;text-decoration:none}
 .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.menu-item{background:#f6f8fc;border:1px solid #edf1f7;border-radius:13px;padding:16px 10px;text-align:center;min-height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.menu-item{
+background:#f6f8fc;border:1px solid #edf1f7;border-radius:13px;
+padding:16px 10px;text-align:center;min-height:115px;
+display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:7px;color:inherit
+}
 .menu-icon{font-size:27px}
 .menu-item strong{font-size:14px;color:#173966}
 .menu-item small{font-size:11px;color:#8995a6}
+.menu-item.active{cursor:pointer;transition:.2s}
+.menu-item.active:active{transform:scale(.97);background:#eaf2ff}
 .coming{opacity:.75}
 .notice{background:#eef6ff;border-left:4px solid #2874cf;padding:12px;border-radius:8px;color:#456080;font-size:13px}
 footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
@@ -113,7 +120,6 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 </div>
 </section>
 
-<!-- School Information -->
 <section class="school-card">
 <div class="school-heading">
 <div class="school-logo" id="schoolLogo">🏫</div>
@@ -169,15 +175,57 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 
 <section class="card">
 <h2 class="section-title">শিক্ষার্থী সেবা</h2>
+
 <div class="menu-grid">
-<div class="menu-item coming"><div class="menu-icon">📅</div><strong>ক্লাস রুটিন</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">📝</div><strong>উপস্থিতি</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">📚</div><strong>হোমওয়ার্ক</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">🏆</div><strong>পরীক্ষার ফলাফল</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">💳</div><strong>বেতন ও ফি</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">🧾</div><strong>পেমেন্ট ইতিহাস</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">📢</div><strong>নোটিশ</strong><small>শিগগিরই আসছে</small></div>
-<div class="menu-item coming"><div class="menu-icon">📄</div><strong>ডকুমেন্ট</strong><small>শিগগিরই আসছে</small></div>
+
+<a href="/class-routine.html" class="menu-item active" style="text-decoration:none">
+<div class="menu-icon">📅</div>
+<strong>ক্লাস রুটিন</strong>
+<small>রুটিন দেখতে ক্লিক করো</small>
+</a>
+
+<div class="menu-item coming">
+<div class="menu-icon">📝</div>
+<strong>উপস্থিতি</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
+<div class="menu-item coming">
+<div class="menu-icon">📚</div>
+<strong>হোমওয়ার্ক</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
+<div class="menu-item coming">
+<div class="menu-icon">🏆</div>
+<strong>পরীক্ষার ফলাফল</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
+<div class="menu-item coming">
+<div class="menu-icon">💳</div>
+<strong>বেতন ও ফি</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
+<div class="menu-item coming">
+<div class="menu-icon">🧾</div>
+<strong>পেমেন্ট ইতিহাস</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
+<div class="menu-item coming">
+<div class="menu-icon">📢</div>
+<strong>নোটিশ</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
+<div class="menu-item coming">
+<div class="menu-icon">📄</div>
+<strong>ডকুমেন্ট</strong>
+<small>শিগগিরই আসছে</small>
+</div>
+
 </div>
 </section>
 
@@ -242,7 +290,10 @@ if(data.logo_url){
 const logo = document.createElement("img");
 logo.src=data.logo_url;
 logo.alt="School Logo";
-logo.onerror=()=>{logo.remove();$("schoolLogo").textContent="🏫";};
+logo.onerror=()=>{
+logo.remove();
+$("schoolLogo").textContent="🏫";
+};
 $("schoolLogo").textContent="";
 $("schoolLogo").appendChild(logo);
 }
