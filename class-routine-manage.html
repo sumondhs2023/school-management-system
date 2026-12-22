@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Routine Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;color:#183153;font-family:'Hind Siliguri',sans-serif}
+header{background:linear-gradient(120deg,#102c50,#1769aa);color:white;padding:22px}
+.wrap{max-width:1100px;margin:auto;padding:18px}
+header .wrap{padding:0 18px}
+h1{font-size:24px;margin:0}
+header p{margin:5px 0;color:#dbeafe}
+.card{background:white;border:1px solid #e2eaf3;border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 5px 18px #12345a0b}
+h2{font-size:20px;color:#174477;margin:0 0 15px}
+label{font-weight:600;font-size:14px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:7px 0 14px;font-family:inherit;font-size:15px;background:white}
+button{border:0;border-radius:8px;padding:10px 15px;background:#1769aa;color:white;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(.93)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.back{background:#64748b}
+.save{background:#16834a}
+.delete{background:#dc3545}
+.edit{background:#e6a21a;color:#222}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.message{padding:10px 0;color:#1769aa;font-weight:600}
+.notice{background:#fff8e6;border:1px solid #f5d58b;color:#805600;padding:12px;border-radius:8px;margin-bottom:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:700px;border-collapse:collapse}
+th,td{padding:11px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{background:#12345a;color:white}
+.badge{display:inline-block;padding:4px 8px;background:#eaf3ff;color:#1769aa;border-radius:6px}
+.empty{text-align:center;padding:25px;color:#64748b}
+@media(max-width:600px){.wrap{padding:12px}.card{padding:15px}header{padding:18px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>📅 ক্লাস রুটিন ব্যবস্থাপনা</h1>
+  <p id="schoolTitle">School Admin Panel</p>
+ </div>
+</header>
+
+<main class="wrap">
+
+ <div style="margin-bottom:15px">
+  <button class="back" onclick="location.href='/school-admin.html'">← School Dashboard</button>
+ </div>
+
+ <section class="card">
+  <h2>রুটিন নির্বাচন</h2>
+  <div class="grid">
+   <div>
+    <label>শ্রেণি</label>
+    <select id="filterClass">
+     <option value="6">ষষ্ঠ শ্রেণি</option>
+     <option value="7">সপ্তম শ্রেণি</option>
+     <option value="8">অষ্টম শ্রেণি</option>
+     <option value="9">নবম শ্রেণি</option>
+     <option value="10">দশম শ্রেণি</option>
+    </select>
+   </div>
+   <div id="filterGroupBox" style="display:none">
+    <label>বিভাগ / গ্রুপ</label>
+    <select id="filterGroup">
+     <option value="Science">Science (বিজ্ঞান)</option>
+     <option value="Humanities">Humanities (মানবিক)</option>
+     <option value="Commerce">Commerce (ব্যবসায় শিক্ষা)</option>
+     <option value="Vocational">Vocational (ভোকেশনাল)</option>
+    </select>
+   </div>
+  </div>
+  <button onclick="loadRoutines()">রুটিন দেখুন</button>
+ </section>
+
+ <section class="card">
+  <h2 id="formTitle">➕ নতুন ক্লাস রুটিন যোগ করুন</h2>
+  <div class="notice">
+   নবম ও দশম শ্রেণির জন্য আলাদা গ্রুপ নির্বাচন করতে হবে। ষষ্ঠ থেকে অষ্টম শ্রেণিতে গ্রুপ প্রযোজ্য নয়।
+  </div>
+
+  <form id="routineForm">
+   <input type="hidden" id="routineId">
+
+   <div class="grid">
+    <div>
+     <label>শ্রেণি</label>
+     <select id="className" required>
+      <option value="6">ষষ্ঠ শ্রেণি</option>
+      <option value="7">সপ্তম শ্রেণি</option>
+      <option value="8">অষ্টম শ্রেণি</option>
+      <option value="9">নবম শ্রেণি</option>
+      <option value="10">দশম শ্রেণি</option>
+     </select>
+    </div>
+
+    <div id="groupBox" style="display:none">
+     <label>বিভাগ / গ্রুপ</label>
+     <select id="groupName">
+      <option value="">গ্রুপ নির্বাচন করুন</option>
+      <option value="Science">Science (বিজ্ঞান)</option>
+      <option value="Humanities">Humanities (মানবিক)</option>
+      <option value="Commerce">Commerce (ব্যবসায় শিক্ষা)</option>
+      <option value="Vocational">Vocational (ভোকেশনাল)</option>
+     </select>
+    </div>
+
+    <div>
+     <label>বার</label>
+     <select id="day" required>
+      <option value="শনিবার">শনিবার</option>
+      <option value="রবিবার">রবিবার</option>
+      <option value="সোমবার">সোমবার</option>
+      <option value="মঙ্গলবার">মঙ্গলবার</option>
+      <option value="বুধবার">বুধবার</option>
+      <option value="বৃহস্পতিবার">বৃহস্পতিবার</option>
+      <option value="শুক্রবার">শুক্রবার</option>
+     </select>
+    </div>
+
+    <div>
+     <label>পিরিয়ড নম্বর</label>
+     <select id="period" required>
+      <option value="1">১ম পিরিয়ড</option>
+      <option value="2">২য় পিরিয়ড</option>
+      <option value="3">৩য় পিরিয়ড</option>
+      <option value="4">৪র্থ পিরিয়ড</option>
+      <option value="5">৫ম পিরিয়ড</option>
+      <option value="6">৬ষ্ঠ পিরিয়ড</option>
+      <option value="7">৭ম পিরিয়ড</option>
+      <option value="8">৮ম পিরিয়ড</option>
+      <option value="9">৯ম পিরিয়ড</option>
+      <option value="10">১০ম পিরিয়ড</option>
+      <option value="11">১১তম পিরিয়ড</option>
+      <option value="12">১২তম পিরিয়ড</option>
+     </select>
+    </div>
+
+    <div>
+     <label>বিষয়ের নাম</label>
+     <input id="subject" maxlength="100" placeholder="যেমন: গণিত" required>
+    </div>
+
+    <div>
+     <label>শিক্ষকের নাম</label>
+     <input id="teacher" maxlength="100" placeholder="শিক্ষকের নাম">
+    </div>
+
+    <div>
+     <label>শুরুর সময়</label>
+     <input id="startTime" type="time" required>
+    </div>
+
+    <div>
+     <label>শেষের সময়</label>
+     <input id="endTime" type="time" required>
+    </div>
+   </div>
+
+   <div class="form-actions">
+    <button class="save" id="saveButton">রুটিন সংরক্ষণ করুন</button>
+    <button type="button" class="back" onclick="resetForm()">ফর্ম পরিষ্কার করুন</button>
+   </div>
+  </form>
+
+  <div class="message" id="formMessage"></div>
+ </section>
+
+ <section class="card">
+  <h2>📖 রুটিন তালিকা</h2>
+  <div class="message" id="listMessage">রুটিন লোড করুন।</div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>বার</th>
+      <th>পিরিয়ড</th>
+      <th>বিষয়</th>
+      <th>শিক্ষক</th>
+      <th>সময়</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="routineTable">
+     <tr><td colspan="6" class="empty">রুটিন নির্বাচন করে দেখুন।</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let routines=[];
+
+async function api(url,options={}){
+ const response=await fetch(url,{
+  credentials:'same-origin',
+  cache:'no-store',
+  ...options
+ });
+
+ let data={};
+ try{data=await response.json()}catch(e){}
+
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||'অনুরোধ সম্পন্ন হয়নি।');
+ }
+
+ return data;
+}
+
+function groupNameLabel(group){
+ const names={
+  Science:'Science',
+  Humanities:'Humanities',
+  Commerce:'Commerce',
+  Vocational:'Vocational'
+ };
+ return names[group]||'';
+}
+
+function updateGroupFields(){
+ const cls=$('className').value;
+ const filterCls=$('filterClass').value;
+
+ $('groupBox').style.display=(cls==='9'||cls==='10')?'block':'none';
+ $('filterGroupBox').style.display=(filterCls==='9'||filterCls==='10')?'block':'none';
+
+ $('groupName').required=(cls==='9'||cls==='10');
+}
+
+$('className').addEventListener('change',updateGroupFields);
+
+$('filterClass').addEventListener('change',()=>{
+ updateGroupFields();
+ loadRoutines();
+});
+
+$('filterGroup').addEventListener('change',loadRoutines);
+
+async function checkAdmin(){
+ try{
+  const data=await api('/api/admin/verify');
+
+  if(data.role!=='school_admin'){
+   location.href='/school-admin-login.html';
+   return;
+  }
+
+  $('schoolTitle').textContent=
+   (data.school_name||'School Admin')+
+   (data.eiin?' | EIIN: '+data.eiin:'');
+
+  updateGroupFields();
+  loadRoutines();
+
+ }catch(e){
+  location.href='/school-admin-login.html';
+ }
+}
+
+function selectedClass(){
+ return $('filterClass').value;
+}
+
+function selectedGroup(){
+ const cls=selectedClass();
+ return (cls==='9'||cls==='10')?$ ('filterGroup').value:'';
+}
+
+async function loadRoutines(){
+ const cls=selectedClass();
+ const group=selectedGroup();
+
+ $('listMessage').textContent='রুটিন লোড হচ্ছে...';
+ $('routineTable').innerHTML='';
+
+ try{
+  const query=new URLSearchParams({class:cls,group:group});
+  const data=await api('/api/admin/class-routines?'+query.toString());
+
+  routines=data.routines||[];
+
+  renderRoutines();
+
+  $('listMessage').textContent=
+   'শ্রেণি '+cls+
+   (group?' | '+groupNameLabel(group):'')+
+   ' | মোট '+routines.length+'টি পিরিয়ড';
+
+ }catch(e){
+  $('listMessage').textContent=e.message;
+  $('routineTable').innerHTML=
+   '<tr><td colspan="6" class="empty">রুটিন পাওয়া যায়নি।</td></tr>';
+ }
+}
+
+function renderRoutines(){
+ const body=$('routineTable');
+ body.innerHTML='';
+
+ if(!routines.length){
+  body.innerHTML='<tr><td colspan="6" class="empty">এই শ্রেণি ও গ্রুপের রুটিন এখনো তৈরি করা হয়নি।</td></tr>';
+  return;
+ }
+
+ routines.forEach(r=>{
+  const tr=document.createElement('tr');
+
+  const values=[
+   r.day_of_week,
+   'পিরিয়ড '+r.period_number,
+   r.subject_name,
+   r.teacher_name||'-',
+   r.start_time+' - '+r.end_time
+  ];
+
+  values.forEach(value=>{
+   const td=document.createElement('td');
+   td.textContent=value;
+   tr.append(td);
+  });
+
+  const action=document.createElement('td');
+
+  const edit=document.createElement('button');
+  edit.className='edit';
+  edit.textContent='Edit';
+  edit.onclick=()=>editRoutine(r);
+
+  const del=document.createElement('button');
+  del.className='delete';
+  del.style.marginLeft='5px';
+  del.textContent='Delete';
+  del.onclick=()=>deleteRoutine(r.id);
+
+  action.append(edit,del);
+  tr.append(action);
+  body.append(tr);
+ });
+}
+
+function editRoutine(r){
+ $('routineId').value=r.id;
+ $('className').value=String(r.class_name);
+ updateGroupFields();
+
+ $('groupName').value=r.group_name||'';
+ $('day').value=r.day_of_week;
+ $('period').value=String(r.period_number);
+ $('subject').value=r.subject_name;
+ $('teacher').value=r.teacher_name||'';
+ $('startTime').value=r.start_time;
+ $('endTime').value=r.end_time;
+
+ $('formTitle').textContent='✏️ রুটিন পরিবর্তন করুন';
+ $('saveButton').textContent='পরিবর্তন সংরক্ষণ করুন';
+
+ $('routineForm').scrollIntoView({behavior:'smooth'});
+}
+
+function resetForm(){
+ $('routineForm').reset();
+ $('routineId').value='';
+ $('className').value=selectedClass();
+ updateGroupFields();
+ $('groupName').value=selectedGroup();
+
+ $('formTitle').textContent='➕ নতুন ক্লাস রুটিন যোগ করুন';
+ $('saveButton').textContent='রুটিন সংরক্ষণ করুন';
+ $('formMessage').textContent='';
+}
+
+$('routineForm').onsubmit=async e=>{
+ e.preventDefault();
+
+ const cls=$('className').value;
+ const group=(cls==='9'||cls==='10')?$ ('groupName').value:'';
+
+ if((cls==='9'||cls==='10')&&!group){
+  $('formMessage').textContent='নবম ও দশম শ্রেণির গ্রুপ নির্বাচন করুন।';
+  return;
+ }
+
+ const body={
+  class_name:cls,
+  group_name:group,
+  day_of_week:$('day').value,
+  period_number:Number($('period').value),
+  subject_name:$('subject').value.trim(),
+  teacher_name:$('teacher').value.trim(),
+  start_time:$('startTime').value,
+  end_time:$('endTime').value
+ };
+
+ if(body.end_time<=body.start_time){
+  $('formMessage').textContent='শেষের সময় শুরুর সময়ের পরে হতে হবে।';
+  return;
+ }
+
+ const id=$('routineId').value;
+ if(id)body.id=Number(id);
+
+ const button=$('saveButton');
+ button.disabled=true;
+ $('formMessage').textContent='সংরক্ষণ হচ্ছে...';
+
+ try{
+  const data=await api('/api/admin/class-routines',{
+   method:id?'PUT':'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(body)
+  });
+
+  $('formMessage').textContent=data.message||'রুটিন সংরক্ষণ হয়েছে।';
+
+  $('filterClass').value=cls;
+  if(cls==='9'||cls==='10'){
+   $('filterGroup').value=group;
+  }
+
+  resetForm();
+  await loadRoutines();
+
+ }catch(e){
+  $('formMessage').textContent=e.message;
+ }
+
+ button.disabled=false;
+};
+
+async function deleteRoutine(id){
+ if(!confirm('এই ক্লাস রুটিনটি মুছে ফেলবেন?'))return;
+
+ try{
+  const data=await api('/api/admin/class-routines',{
+   method:'DELETE',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:Number(id)})
+  });
+
+  $('listMessage').textContent=data.message||'রুটিন মুছে ফেলা হয়েছে।';
+  await loadRoutines();
+
+ }catch(e){
+  alert(e.message);
+ }
+}
+
+checkAdmin();
+</script>
+
+</body>
+</html>
