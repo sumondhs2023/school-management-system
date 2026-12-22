@@ -16,6 +16,48 @@ function validUsername(value) {
     : null;
 }
 
+function bytesToHex(bytes) {
+  return Array.from(bytes)
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value)
+  );
+  return bytesToHex(new Uint8Array(digest));
+}
+
+async function createPasswordHash(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+
+  const iterations = 100000;
+
+  const derived = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt,
+      iterations,
+      hash: "SHA-256"
+    },
+    key,
+    256
+  );
+
+  return "pbkdf2$" + iterations + "$" +
+    bytesToHex(salt) + "$" +
+    bytesToHex(new Uint8Array(derived));
+}
+
 async function callGoogle(action, email, otp) {
   const payload = { action, email };
   if (otp) payload.otp = otp;
@@ -31,21 +73,10 @@ async function callGoogle(action, email, otp) {
   return response.json();
 }
 
-function bytesToHex(bytes) {
-  return Array.from(bytes)
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function sha256(value) {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return bytesToHex(new Uint8Array(digest));
-}
-
 async function createResetToken() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return bytesToHex(bytes);
+  return bytesToHex(
+    crypto.getRandomValues(new Uint8Array(32))
+  );
 }
 
 export async function onRequestPost({ request, env }) {
@@ -83,7 +114,7 @@ export async function onRequestPost({ request, env }) {
     ) {
       return json({
         success: false,
-        message: "অ্যাকাউন্ট অথবা OTP অনুরোধ যাচাই করা যায়নি।"
+        message: "অ্যাকাউন্ট অথবা অনুরোধ যাচাই করা যায়নি।"
       }, 400);
     }
 
@@ -97,10 +128,11 @@ export async function onRequestPost({ request, env }) {
     if (!school || school.status !== "approved") {
       return json({
         success: false,
-        message: "অ্যাকাউন্ট অথবা OTP অনুরোধ যাচাই করা যায়নি।"
+        message: "অ্যাকাউন্ট অথবা অনুরোধ যাচাই করা যায়নি।"
       }, 400);
     }
 
+    // STEP 1: Send OTP
     if (action === "send_otp") {
       const contact = await env.DB.prepare(`
         SELECT email
@@ -117,7 +149,7 @@ export async function onRequestPost({ request, env }) {
       if (!contact || !contact.email) {
         return json({
           success: false,
-          message: "এই অ্যাকাউন্টে যাচাইকৃত Recovery Email পাওয়া যায়নি।"
+          message: "যাচাইকৃত Recovery Email পাওয়া যায়নি।"
         }, 400);
       }
 
@@ -135,7 +167,7 @@ export async function onRequestPost({ request, env }) {
       if (recent) {
         return json({
           success: false,
-          message: "নতুন OTP পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।"
+          message: "OTP পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।"
         }, 429);
       }
 
@@ -179,6 +211,7 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    // STEP 2: Verify OTP
     if (action === "verify_otp") {
       const otp = String(body.otp || "").trim();
 
@@ -206,7 +239,7 @@ export async function onRequestPost({ request, env }) {
       if (!pending) {
         return json({
           success: false,
-          message: "OTP-এর মেয়াদ শেষ অথবা অনুরোধ পাওয়া যায়নি। নতুন OTP নিন।"
+          message: "OTP-এর মেয়াদ শেষ অথবা অনুরোধ পাওয়া যায়নি।"
         }, 400);
       }
 
@@ -246,6 +279,92 @@ export async function onRequestPost({ request, env }) {
         success: true,
         message: "OTP যাচাই সফল হয়েছে।",
         reset_token: resetToken
+      });
+    }
+
+    // STEP 3: Reset Password
+    if (action === "reset_password") {
+      const resetToken = String(body.reset_token || "");
+      const newPassword = String(body.new_password || "");
+
+      if (!/^[a-f0-9]{64}$/i.test(resetToken)) {
+        return json({
+          success: false,
+          message: "Reset Token সঠিক নয়।"
+        }, 400);
+      }
+
+      if (newPassword.length < 10 || newPassword.length > 128) {
+        return json({
+          success: false,
+          message: "নতুন পাসওয়ার্ড কমপক্ষে ১০ এবং সর্বোচ্চ ১২৮ অক্ষরের হতে হবে।"
+        }, 400);
+      }
+
+      const tokenHash = await sha256(resetToken);
+
+      const record = await env.DB.prepare(`
+        SELECT id
+        FROM password_reset_tokens
+        WHERE username = ?
+          AND role = 'school_admin'
+          AND school_id = ?
+          AND token_hash = ?
+          AND verified_at IS NOT NULL
+          AND used_at IS NULL
+          AND expires_at > datetime('now')
+        ORDER BY id DESC
+        LIMIT 1
+      `).bind(username, admin.school_id, tokenHash).first();
+
+      if (!record) {
+        return json({
+          success: false,
+          message: "Reset Token-এর মেয়াদ শেষ অথবা Token সঠিক নয়।"
+        }, 400);
+      }
+
+      // Token একবারই ব্যবহার করা যাবে
+      const consumed = await env.DB.prepare(`
+        UPDATE password_reset_tokens
+        SET used_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND token_hash = ?
+          AND used_at IS NULL
+          AND expires_at > datetime('now')
+      `).bind(record.id, tokenHash).run();
+
+      if (!consumed.meta || consumed.meta.changes !== 1) {
+        return json({
+          success: false,
+          message: "এই Reset Token ইতিমধ্যে ব্যবহার করা হয়েছে।"
+        }, 400);
+      }
+
+      const passwordHash = await createPasswordHash(newPassword);
+
+      const updated = await env.DB.prepare(`
+        UPDATE admins
+        SET password_hash = ?
+        WHERE username = ?
+          AND role = 'school_admin'
+          AND school_id = ?
+      `).bind(
+        passwordHash,
+        username,
+        admin.school_id
+      ).run();
+
+      if (!updated.meta || updated.meta.changes !== 1) {
+        return json({
+          success: false,
+          message: "পাসওয়ার্ড পরিবর্তন করা যায়নি। নতুন করে Recovery চেষ্টা করুন।"
+        }, 500);
+      }
+
+      return json({
+        success: true,
+        message: "আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।"
       });
     }
 
