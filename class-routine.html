@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আমার ক্লাস রুটিন</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fc;color:#172b4d;font-family:'Hind Siliguri',sans-serif}
+header{background:linear-gradient(120deg,#102b59,#2166b5);color:white;padding:22px 17px 35px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:23px;margin:20px 0 3px}
+header p{font-size:13px;opacity:.85;margin:0}
+button{font-family:inherit;cursor:pointer}
+.back{background:#ffffff20;border:1px solid #ffffff55;color:white;padding:8px 13px;border-radius:9px}
+.container{max-width:850px;margin:-18px auto 30px;padding:0 14px}
+.card{background:white;border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 5px 20px #17365c0c}
+.class-info{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.class-info strong{font-size:19px;color:#174b91}
+.class-info span{font-size:12px;color:#718096}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px}
+.day-btn{white-space:nowrap;border:1px solid #dce5f1;background:#f7f9fc;color:#52647c;padding:8px 14px;border-radius:20px;font-size:13px}
+.day-btn.active{background:#1759a5;color:white;border-color:#1759a5}
+.routine{border:1px solid #e8eef6;border-radius:13px;padding:14px;margin-bottom:10px;display:flex;gap:13px;align-items:center}
+.period{width:43px;height:43px;flex-shrink:0;background:#eaf2ff;color:#1759a5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.details{flex:1;min-width:0}
+.details strong{display:block;font-size:15px;color:#173966}
+.details small{display:block;color:#77869b;font-size:12px;margin-top:3px}
+.time{font-size:12px;font-weight:700;color:#16845e;white-space:nowrap}
+.empty{text-align:center;padding:35px 15px;color:#7b899c}
+.empty div{font-size:38px;margin-bottom:8px}
+.status{text-align:center;color:#718096;font-size:13px;padding:20px}
+.refresh{width:100%;border:0;border-radius:10px;background:#eaf2ff;color:#1759a5;padding:11px;font-size:14px;font-weight:700}
+@media(max-width:480px){
+header h1{font-size:21px}
+.routine{gap:9px;padding:11px}
+.period{width:38px;height:38px}
+.time{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="top">
+  <strong>🏫 শিক্ষার্থী পোর্টাল</strong>
+  <button class="back" onclick="location.href='/student-dashboard.html'">← ড্যাশবোর্ড</button>
+ </div>
+ <h1>📅 আমার ক্লাস রুটিন</h1>
+ <p>তোমার শ্রেণির সাপ্তাহিক ক্লাসের সময়সূচি</p>
+</header>
+
+<main class="container">
+ <section class="card class-info">
+  <div>
+   <span>তোমার শ্রেণি</span><br>
+   <strong id="className">লোড হচ্ছে...</strong>
+  </div>
+  <div style="text-align:right">
+   <span>প্রতিষ্ঠান</span><br>
+   <strong id="schoolName" style="font-size:14px">—</strong>
+  </div>
+ </section>
+
+ <section class="card">
+  <div class="days" id="dayButtons"></div>
+  <div id="routineList" class="status">রুটিন লোড হচ্ছে...</div>
+ </section>
+
+ <section class="card">
+  <button class="refresh" onclick="loadRoutine()">↻ রুটিন রিফ্রেশ করো</button>
+ </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const days = [
+ "শনিবার","রবিবার","সোমবার","মঙ্গলবার",
+ "বুধবার","বৃহস্পতিবার","শুক্রবার"
+];
+
+let selectedDay = days[0];
+let routines = [];
+let studentClass = "";
+
+function showDays(){
+ $("dayButtons").innerHTML = "";
+
+ days.forEach(day=>{
+  const button = document.createElement("button");
+  button.className = "day-btn" + (day===selectedDay ? " active" : "");
+  button.textContent = day;
+
+  button.onclick = ()=>{
+   selectedDay = day;
+   showDays();
+   showRoutine();
+  };
+
+  $("dayButtons").appendChild(button);
+ });
+}
+
+function showRoutine(){
+ const list = $("routineList");
+ list.innerHTML = "";
+
+ const today = routines.filter(item =>
+  item.day_of_week === selectedDay
+ );
+
+ if(!today.length){
+  list.innerHTML =
+   '<div class="empty"><div>📚</div><strong>এই দিনের রুটিন পাওয়া যায়নি</strong><p>স্কুল কর্তৃপক্ষ এখনো রুটিন যোগ করেনি।</p></div>';
+  return;
+ }
+
+ today.sort((a,b)=>Number(a.period_number)-Number(b.period_number));
+
+ today.forEach(item=>{
+  const row = document.createElement("div");
+  row.className = "routine";
+
+  const period = document.createElement("div");
+  period.className = "period";
+  period.textContent = item.period_number;
+
+  const details = document.createElement("div");
+  details.className = "details";
+
+  const subject = document.createElement("strong");
+  subject.textContent = item.subject_name;
+
+  const teacher = document.createElement("small");
+  teacher.textContent = "শিক্ষক: " + (item.teacher_name || "নির্ধারিত নয়");
+
+  details.append(subject,teacher);
+
+  const time = document.createElement("div");
+  time.className = "time";
+  time.textContent = item.start_time + " - " + item.end_time;
+
+  row.append(period,details,time);
+  list.appendChild(row);
+ });
+}
+
+async function loadRoutine(){
+ $("routineList").textContent = "রুটিন লোড হচ্ছে...";
+
+ try{
+  const verifyResponse = await fetch("/api/admin/verify",{
+   credentials:"same-origin",
+   cache:"no-store"
+  });
+
+  const user = await verifyResponse.json();
+
+  if(!verifyResponse.ok || !user.success || user.role!=="student"){
+   throw new Error("Student Login পাওয়া যায়নি।");
+  }
+
+  studentClass = String(user.profile?.class || "");
+  $("className").textContent = "শ্রেণি " + studentClass;
+  $("schoolName").textContent = user.school_name || "—";
+
+  const response = await fetch(
+   "/api/admin/class-routines?class=" + encodeURIComponent(studentClass),
+   {credentials:"same-origin",cache:"no-store"}
+  );
+
+  const data = await response.json();
+
+  if(!response.ok || !data.success){
+   throw new Error(data.message || "রুটিন লোড করা যায়নি।");
+  }
+
+  routines = data.routines || [];
+
+  if(routines.length){
+   const availableDay = days.find(day =>
+    routines.some(item=>item.day_of_week===day)
+   );
+   selectedDay = availableDay || days[0];
+  }
+
+  showDays();
+  showRoutine();
+
+ }catch(error){
+  $("routineList").textContent = error.message;
+  if(error.message.includes("Login")){
+   setTimeout(()=>location.href="/student-login.html",1500);
+  }
+ }
+}
+
+showDays();
+loadRoutine();
+</script>
+</body>
+</html>
