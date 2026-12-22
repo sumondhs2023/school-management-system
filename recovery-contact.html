@@ -4,212 +4,457 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account Recovery Contact</title>
+<title>Account Recovery Contact | School Management System</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;padding:18px;min-height:100vh;
- display:flex;align-items:center;justify-content:center;
+ margin:0;
+ padding:18px;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
  font-family:Arial,"Noto Sans Bengali",sans-serif;
- background:#eef3f9;color:#172b4d
+ background:linear-gradient(135deg,#eaf2ff,#f1f5f9);
+ color:#172b4d;
 }
+
 .card{
- width:100%;max-width:460px;background:white;
- padding:26px 22px;border-radius:18px;
- box-shadow:0 8px 30px #19375b18
+ width:100%;
+ max-width:460px;
+ background:white;
+ padding:26px 22px;
+ border-radius:18px;
+ box-shadow:0 8px 30px #19375b18;
 }
+
 .logo{
- width:58px;height:58px;background:#e5f0ff;
- color:#1769c2;border-radius:16px;
- display:grid;place-items:center;
- font-size:28px;margin:0 auto 15px
+ width:58px;
+ height:58px;
+ background:#e5f0ff;
+ color:#1769c2;
+ border-radius:16px;
+ display:grid;
+ place-items:center;
+ font-size:28px;
+ margin:0 auto 15px;
 }
-h2{text-align:center;margin:0 0 8px}
-.sub{text-align:center;color:#64748b;font-size:14px;line-height:1.6}
-label{display:block;font-weight:bold;margin:22px 0 8px}
+
+h2{
+ text-align:center;
+ margin:0 0 8px;
+}
+
+.sub{
+ text-align:center;
+ color:#64748b;
+ font-size:14px;
+ line-height:1.7;
+}
+
+label{
+ display:block;
+ font-weight:bold;
+ margin:22px 0 8px;
+}
+
 input{
- width:100%;padding:14px;border:1px solid #cbd5e1;
- border-radius:9px;font-size:16px;outline:none
+ width:100%;
+ padding:14px;
+ border:1px solid #cbd5e1;
+ border-radius:9px;
+ font-size:16px;
+ outline:none;
 }
-input:focus{border-color:#1769c2}
+
+input:focus{
+ border-color:#1769c2;
+ box-shadow:0 0 0 3px #1769c220;
+}
+
 button{
- width:100%;padding:14px;background:#1769c2;
- color:white;border:0;border-radius:9px;
- font-size:15px;font-weight:bold;margin-top:12px;
- cursor:pointer
+ width:100%;
+ padding:14px;
+ background:#1769c2;
+ color:white;
+ border:0;
+ border-radius:9px;
+ font-size:15px;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
 }
-button:disabled{opacity:.6}
-.secondary{background:#087f5b}
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.secondary{
+ background:#087f5b;
+}
+
 .notice{
- background:#fff7df;color:#805b00;padding:12px;
- border-radius:9px;font-size:13px;
- line-height:1.6;margin-top:18px
+ background:#fff7df;
+ color:#805b00;
+ padding:12px;
+ border-radius:9px;
+ font-size:13px;
+ line-height:1.7;
+ margin-top:18px;
 }
+
 #message{
- margin-top:16px;text-align:center;
- font-size:14px;line-height:1.6
+ margin-top:16px;
+ text-align:center;
+ font-size:14px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
 }
+
 .back{
- display:block;text-align:center;margin-top:20px;
- color:#1769c2;text-decoration:none
+ display:block;
+ text-align:center;
+ margin-top:20px;
+ color:#1769c2;
+ text-decoration:none;
+ font-weight:bold;
 }
-hr{border:0;border-top:1px solid #e2e8f0;margin:24px 0}
+
+hr{
+ border:0;
+ border-top:1px solid #e2e8f0;
+ margin:24px 0;
+}
+
+.small{
+ color:#64748b;
+ font-size:12px;
+ margin-top:7px;
+}
 </style>
 </head>
+
 <body>
 
 <div class="card">
+
  <div class="logo">🔐</div>
+
  <h2>Account Recovery</h2>
+
  <p class="sub">
- অ্যাকাউন্ট পুনরুদ্ধারের জন্য মোবাইল নম্বর ও Email সংরক্ষণ করুন।
+ অ্যাকাউন্ট পুনরুদ্ধারের জন্য আপনার মোবাইল নম্বর ও Email Address সংরক্ষণ করুন।
  </p>
 
+ <!-- Mobile Section -->
+
  <label for="mobile">মোবাইল নম্বর</label>
- <input id="mobile" type="tel"
- placeholder="01XXXXXXXXX" maxlength="14">
+
+ <input
+  id="mobile"
+  type="tel"
+  inputmode="numeric"
+  placeholder="01XXXXXXXXX"
+  maxlength="14"
+  autocomplete="tel"
+ >
+
+ <div class="small">
+  ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।
+ </div>
 
  <button id="saveMobile" type="button">
- মোবাইল নম্বর সংরক্ষণ করুন
+  মোবাইল নম্বর সংরক্ষণ করুন
  </button>
 
  <hr>
 
+ <!-- Email Section -->
+
  <label for="email">Gmail / Email Address</label>
- <input id="email" type="email"
- placeholder="example@gmail.com">
+
+ <input
+  id="email"
+  type="email"
+  placeholder="example@gmail.com"
+  autocomplete="email"
+ >
 
  <button id="sendOtp" type="button">
- Email OTP পাঠান
+  Email OTP পাঠান
  </button>
 
+ <!-- OTP Section -->
+
  <label for="otp">৬ সংখ্যার OTP</label>
- <input id="otp" type="text" inputmode="numeric"
- maxlength="6" placeholder="৬ সংখ্যার OTP">
+
+ <input
+  id="otp"
+  type="text"
+  inputmode="numeric"
+  maxlength="6"
+  placeholder="৬ সংখ্যার OTP"
+  autocomplete="one-time-code"
+ >
 
  <button id="verifyOtp" class="secondary" type="button">
- Email যাচাই করুন
+  Email যাচাই করুন
  </button>
 
  <div class="notice">
- <b>নির্দেশনা:</b> প্রথমে মোবাইল নম্বর সংরক্ষণ করুন।
- এরপর Email-এ OTP পাঠিয়ে যাচাই করুন।
+  <b>নির্দেশনা:</b><br>
+  ১. প্রথমে মোবাইল নম্বর সংরক্ষণ করুন।<br>
+  ২. এরপর Email Address লিখুন।<br>
+  ৩. Email OTP পাঠান বাটনে চাপ দিন।<br>
+  ৪. Email-এ পাওয়া ৬ সংখ্যার OTP দিয়ে যাচাই করুন।
  </div>
 
- <div id="message"></div>
- <a class="back" href="javascript:history.back()">← ফিরে যান</a>
+ <div id="message" role="status" aria-live="polite"></div>
+
+ <a class="back" href="/school-admin.html">
+  ← School Admin Dashboard-এ ফিরে যান
+ </a>
+
 </div>
 
 <script>
+"use strict";
+
 const message = document.getElementById("message");
 const mobileInput = document.getElementById("mobile");
 const emailInput = document.getElementById("email");
 const otpInput = document.getElementById("otp");
+
+const saveMobileBtn = document.getElementById("saveMobile");
+const sendOtpBtn = document.getElementById("sendOtp");
+const verifyOtpBtn = document.getElementById("verifyOtp");
+
+const API_URL = "/api/account/recovery-contact";
 
 function showMessage(text, success=false){
  message.style.color = success ? "#15803d" : "#dc2626";
  message.textContent = text;
 }
 
+function normalizeMobile(value){
+ return value.replace(/\D/g,"");
+}
+
+function validMobile(value){
+ return /^01[3-9]\d{8}$/.test(value);
+}
+
+function validEmail(value){
+ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
 async function sendRequest(data){
- const response = await fetch("/api/account/recovery-contact",{
+
+ const response = await fetch(API_URL,{
   method:"POST",
-  headers:{"Content-Type":"application/json"},
+  headers:{
+   "Content-Type":"application/json",
+   "Accept":"application/json"
+  },
   credentials:"same-origin",
   body:JSON.stringify(data)
  });
 
- const result = await response.json();
- if(!response.ok || !result.success){
-  throw new Error(result.message || "অনুরোধ সম্পন্ন হয়নি।");
+ let result;
+
+ try{
+  result = await response.json();
+ }catch(error){
+  throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।");
  }
+
+ if(!response.ok || !result || result.success !== true){
+  throw new Error(
+   result && result.message
+   ? result.message
+   : "অনুরোধ সম্পন্ন হয়নি। আবার চেষ্টা করুন।"
+  );
+ }
+
  return result;
 }
 
-document.getElementById("saveMobile").addEventListener("click",async()=>{
- const mobile = mobileInput.value.trim();
- const btn = document.getElementById("saveMobile");
+function setLoading(button,loading,normalText,loadingText){
+ button.disabled = loading;
+ button.textContent = loading ? loadingText : normalText;
+}
 
- if(!/^01[3-9]\d{8}$/.test(mobile)){
+/* Mobile Save */
+
+saveMobileBtn.addEventListener("click",async()=>{
+
+ const mobile = normalizeMobile(mobileInput.value);
+
+ if(!validMobile(mobile)){
   showMessage("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।");
+  mobileInput.focus();
   return;
  }
 
- btn.disabled=true;
- btn.textContent="সংরক্ষণ হচ্ছে...";
+ setLoading(
+  saveMobileBtn,
+  true,
+  "মোবাইল নম্বর সংরক্ষণ করুন",
+  "সংরক্ষণ হচ্ছে..."
+ );
 
  try{
-  const result=await sendRequest({
+
+  const result = await sendRequest({
    action:"save_mobile",
-   mobile
+   mobile:mobile
   });
-  showMessage(result.message,true);
+
+  showMessage(
+   result.message || "মোবাইল নম্বর সফলভাবে সংরক্ষণ হয়েছে।",
+   true
+  );
+
  }catch(error){
+
   showMessage(error.message);
+
  }finally{
-  btn.disabled=false;
-  btn.textContent="মোবাইল নম্বর সংরক্ষণ করুন";
+
+  setLoading(
+   saveMobileBtn,
+   false,
+   "মোবাইল নম্বর সংরক্ষণ করুন",
+   ""
+  );
+
  }
+
 });
 
-document.getElementById("sendOtp").addEventListener("click",async()=>{
- const email=emailInput.value.trim();
- const btn=document.getElementById("sendOtp");
+/* Send Email OTP */
 
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+sendOtpBtn.addEventListener("click",async()=>{
+
+ const email = emailInput.value.trim().toLowerCase();
+
+ if(!validEmail(email)){
   showMessage("সঠিক Email Address দিন।");
+  emailInput.focus();
   return;
  }
 
- btn.disabled=true;
- btn.textContent="OTP পাঠানো হচ্ছে...";
+ setLoading(
+  sendOtpBtn,
+  true,
+  "Email OTP পাঠান",
+  "OTP পাঠানো হচ্ছে..."
+ );
 
  try{
-  const result=await sendRequest({
+
+  const result = await sendRequest({
    action:"send_email_otp",
-   email
+   email:email
   });
-  showMessage(result.message || "আপনার Email-এ OTP পাঠানো হয়েছে।",true);
+
+  showMessage(
+   result.message || "আপনার Email-এ OTP পাঠানো হয়েছে।",
+   true
+  );
+
+  otpInput.focus();
+
  }catch(error){
+
   showMessage(error.message);
+
  }finally{
-  btn.disabled=false;
-  btn.textContent="Email OTP পাঠান";
+
+  setLoading(
+   sendOtpBtn,
+   false,
+   "Email OTP পাঠান",
+   ""
+  );
+
  }
+
 });
 
-document.getElementById("verifyOtp").addEventListener("click",async()=>{
- const email=emailInput.value.trim();
- const otp=otpInput.value.trim();
- const btn=document.getElementById("verifyOtp");
+/* Verify Email OTP */
 
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+verifyOtpBtn.addEventListener("click",async()=>{
+
+ const email = emailInput.value.trim().toLowerCase();
+ const otp = otpInput.value.trim();
+
+ if(!validEmail(email)){
   showMessage("সঠিক Email Address দিন।");
+  emailInput.focus();
   return;
  }
 
  if(!/^\d{6}$/.test(otp)){
   showMessage("৬ সংখ্যার সঠিক OTP দিন।");
+  otpInput.focus();
   return;
  }
 
- btn.disabled=true;
- btn.textContent="যাচাই হচ্ছে...";
+ setLoading(
+  verifyOtpBtn,
+  true,
+  "Email যাচাই করুন",
+  "যাচাই হচ্ছে..."
+ );
 
  try{
-  const result=await sendRequest({
+
+  const result = await sendRequest({
    action:"verify_email_otp",
-   email,
-   otp
+   email:email,
+   otp:otp
   });
-  showMessage(result.message,true);
+
+  showMessage(
+   result.message || "Email সফলভাবে যাচাই হয়েছে।",
+   true
+  );
+
+  otpInput.value = "";
+
  }catch(error){
+
   showMessage(error.message);
+
  }finally{
-  btn.disabled=false;
-  btn.textContent="Email যাচাই করুন";
+
+  setLoading(
+   verifyOtpBtn,
+   false,
+   "Email যাচাই করুন",
+   ""
+  );
+
  }
+
 });
+
+/* OTP input: digits only */
+
+otpInput.addEventListener("input",()=>{
+ otpInput.value = otpInput.value.replace(/\D/g,"").slice(0,6);
+});
+
+/* Mobile input: digits only */
+
+mobileInput.addEventListener("input",()=>{
+ mobileInput.value = mobileInput.value.replace(/\D/g,"").slice(0,11);
+});
+
 </script>
 
 </body>
