@@ -5,15 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Admin Login</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;display:flex;
- align-items:center;justify-content:center;
- padding:20px;font-family:'Hind Siliguri',sans-serif;
+ align-items:center;justify-content:center;padding:20px;
+ font-family:'Hind Siliguri',sans-serif;
  background:linear-gradient(135deg,#082d68,#075de0,#089b9b);
 }
 .login-box{
@@ -48,12 +47,12 @@ button:disabled{opacity:.6;cursor:wait}
  background:#eaf2ff;color:#075de0;
  border:1px solid #c8dcff;
 }
-#error,#success{
+#error,#success,#recoveryError,#recoverySuccess{
  display:none;margin-top:14px;padding:11px;
  border-radius:8px;text-align:center;
 }
-#error{background:#fee2e2;color:#b91c1c}
-#success{background:#dcfce7;color:#166534}
+#error,#recoveryError{background:#fee2e2;color:#b91c1c}
+#success,#recoverySuccess{background:#dcfce7;color:#166534}
 .back{text-align:center;margin-top:18px}
 .back a{color:#075de0;text-decoration:none;font-weight:600}
 .footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:22px}
@@ -65,9 +64,14 @@ button:disabled{opacity:.6;cursor:wait}
 .info{font-size:14px;color:#64748b;text-align:center}
 .forgot{
  display:block;text-align:right;margin-top:12px;
- color:#075de0;text-decoration:none;font-weight:600;
- font-size:14px;
+ color:#075de0;text-decoration:none;font-weight:600;font-size:14px;
 }
+.step{
+ margin-top:18px;padding:15px;
+ border:1px solid #dbeafe;border-radius:12px;
+ background:#f8fbff;
+}
+.step-title{font-weight:700;color:#082d68}
 </style>
 </head>
 
@@ -75,13 +79,11 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="login-box">
 
  <div class="logo">🏫</div>
-
  <h2>School Admin Login</h2>
  <p class="subtitle">School Management Dashboard</p>
 
  <div id="loginSection">
   <form id="loginForm">
-
    <label>ইউজারনেম</label>
    <input type="text" id="username"
     placeholder="আপনার ইউজারনেম"
@@ -98,41 +100,35 @@ button:disabled{opacity:.6;cursor:wait}
 
    <div id="error"></div>
 
-   <button type="submit" id="loginBtn">
-    লগইন করুন
-   </button>
+   <button type="submit" id="loginBtn">লগইন করুন</button>
   </form>
  </div>
 
  <div id="recovery">
 
   <h3 class="section-title">পাসওয়ার্ড Recovery</h3>
-  <p class="info">
-   আপনার School Admin Username দিয়ে Recovery শুরু করুন।
-  </p>
+  <p class="info">আপনার School Admin Username দিয়ে Recovery শুরু করুন।</p>
 
   <label>ইউজারনেম</label>
   <input type="text" id="recoveryUsername"
    placeholder="আপনার School Admin Username"
    autocomplete="username">
 
-  <button type="button" id="sendBtn">
-   OTP পাঠান
-  </button>
+  <button type="button" id="sendBtn">OTP পাঠান</button>
 
-  <div id="otpSection" style="display:none">
+  <div id="otpSection" class="step" style="display:none">
+   <div class="step-title">ধাপ ২: Email OTP যাচাই</div>
 
    <label>৬ সংখ্যার OTP</label>
    <input type="text" id="otp"
     inputmode="numeric" maxlength="6"
     placeholder="Email-এ পাওয়া OTP">
 
-   <button type="button" id="verifyBtn">
-    OTP যাচাই করুন
-   </button>
+   <button type="button" id="verifyBtn">OTP যাচাই করুন</button>
   </div>
 
-  <div id="passwordSection" style="display:none">
+  <div id="passwordSection" class="step" style="display:none">
+   <div class="step-title">ধাপ ৩: নতুন পাসওয়ার্ড সেট করুন</div>
 
    <label>নতুন পাসওয়ার্ড</label>
    <input type="password" id="newPassword"
@@ -144,9 +140,7 @@ button:disabled{opacity:.6;cursor:wait}
     autocomplete="new-password"
     placeholder="আবার নতুন পাসওয়ার্ড দিন">
 
-   <button type="button" id="resetBtn">
-    পাসওয়ার্ড পরিবর্তন করুন
-   </button>
+   <button type="button" id="resetBtn">পাসওয়ার্ড পরিবর্তন করুন</button>
   </div>
 
   <div id="recoveryError"></div>
@@ -155,244 +149,242 @@ button:disabled{opacity:.6;cursor:wait}
   <div class="back">
    <a href="#" id="backLogin">← Login-এ ফিরে যান</a>
   </div>
-
  </div>
 
  <div class="back">
   <a href="/">← হোম পেজে ফিরে যান</a>
  </div>
 
- <div class="footer">
-  © 2026 School Management System
- </div>
-
+ <div class="footer">© 2026 School Management System</div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-
 let resetToken = "";
 
-function showMessage(id, message) {
- $("error").style.display = "none";
- $("success").style.display = "none";
- $("recoveryError").style.display = "none";
- $("recoverySuccess").style.display = "none";
-
- const box = $(id);
- box.textContent = message;
- box.style.display = "block";
+function showMessage(id,message){
+ ["error","success","recoveryError","recoverySuccess"].forEach(x=>{
+  $(x).style.display="none";
+ });
+ $(id).textContent=message;
+ $(id).style.display="block";
 }
 
-async function apiRequest(payload) {
- const response = await fetch("/api/admin/password-reset", {
-  method: "POST",
-  headers: {"Content-Type":"application/json"},
-  credentials: "same-origin",
-  body: JSON.stringify(payload)
+async function apiRequest(payload){
+ const response=await fetch("/api/admin/password-reset",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  credentials:"same-origin",
+  body:JSON.stringify(payload)
  });
 
- const data = await response.json();
+ const data=await response.json();
 
- if (!response.ok || !data.success) {
+ if(!response.ok || !data.success){
   throw new Error(data.message || "অনুরোধ সফল হয়নি।");
  }
-
  return data;
 }
 
-// Login
-$("loginForm").addEventListener("submit", async function(e) {
+// LOGIN
+$("loginForm").addEventListener("submit",async function(e){
  e.preventDefault();
+ $("error").style.display="none";
 
- $("error").style.display = "none";
+ const username=$("username").value.trim();
+ const password=$("password").value;
 
- const username = $("username").value.trim();
- const password = $("password").value;
-
- if (!username || !password) {
-  showMessage("error", "ইউজারনেম ও পাসওয়ার্ড দিন।");
+ if(!username || !password){
+  showMessage("error","ইউজারনেম ও পাসওয়ার্ড দিন।");
   return;
  }
 
- $("loginBtn").disabled = true;
- $("loginBtn").textContent = "লগইন হচ্ছে...";
+ $("loginBtn").disabled=true;
+ $("loginBtn").textContent="লগইন হচ্ছে...";
 
- try {
-  const response = await fetch("/api/admin/login", {
-   method: "POST",
-   headers: {"Content-Type":"application/json"},
-   credentials: "same-origin",
-   body: JSON.stringify({username,password})
+ try{
+  const response=await fetch("/api/admin/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   credentials:"same-origin",
+   body:JSON.stringify({username,password})
   });
 
-  const data = await response.json();
+  const data=await response.json();
 
-  if (response.ok && data.success) {
-   if (data.role && data.role !== "school_admin") {
+  if(response.ok && data.success){
+   if(data.role && data.role!=="school_admin"){
     throw new Error("এই অ্যাকাউন্ট School Admin নয়।");
    }
-
-   window.location.href = "/school-admin.html";
+   window.location.href="/school-admin.html";
    return;
   }
 
   throw new Error(data.message || "লগইন ব্যর্থ হয়েছে।");
 
- } catch(err) {
-  showMessage("error", err.message || "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।");
+ }catch(err){
+  showMessage("error",err.message);
  }
 
- $("loginBtn").disabled = false;
- $("loginBtn").textContent = "লগইন করুন";
+ $("loginBtn").disabled=false;
+ $("loginBtn").textContent="লগইন করুন";
 });
 
-// Open recovery
-$("forgotLink").addEventListener("click", function(e) {
+// OPEN RECOVERY
+$("forgotLink").addEventListener("click",function(e){
  e.preventDefault();
 
- $("loginSection").style.display = "none";
- $("recovery").style.display = "block";
+ $("loginSection").style.display="none";
+ $("recovery").style.display="block";
+ $("recoveryUsername").value=$("username").value.trim();
 
- $("recoveryUsername").value = $("username").value.trim();
 });
 
-// Back to login
-$("backLogin").addEventListener("click", function(e) {
+// BACK TO LOGIN
+$("backLogin").addEventListener("click",function(e){
  e.preventDefault();
 
- $("recovery").style.display = "none";
- $("loginSection").style.display = "block";
+ $("recovery").style.display="none";
+ $("loginSection").style.display="block";
 
- resetToken = "";
- $("otpSection").style.display = "none";
- $("passwordSection").style.display = "none";
- $("recoveryUsername").value = "";
- $("otp").value = "";
- $("newPassword").value = "";
- $("confirmPassword").value = "";
+ resetToken="";
+ $("otpSection").style.display="none";
+ $("passwordSection").style.display="none";
+ $("recoveryUsername").value="";
+ $("otp").value="";
+ $("newPassword").value="";
+ $("confirmPassword").value="";
 });
 
-// Send OTP
-$("sendBtn").addEventListener("click", async function() {
- const username = $("recoveryUsername").value.trim();
+// SEND OTP
+$("sendBtn").addEventListener("click",async function(){
+ const username=$("recoveryUsername").value.trim();
 
- if (!username) {
-  showMessage("recoveryError", "আপনার Username দিন।");
+ if(!username){
+  showMessage("recoveryError","আপনার Username দিন।");
   return;
  }
 
- $("sendBtn").disabled = true;
- $("sendBtn").textContent = "OTP পাঠানো হচ্ছে...";
+ $("sendBtn").disabled=true;
+ $("sendBtn").textContent="OTP পাঠানো হচ্ছে...";
 
- try {
-  const data = await apiRequest({
-   action: "send_otp",
+ // OTP input section immediately visible
+ $("otpSection").style.display="block";
+ $("passwordSection").style.display="none";
+ $("otp").value="";
+
+ try{
+  const data=await apiRequest({
+   action:"send_otp",
    username
   });
 
-  showMessage("recoverySuccess", data.message);
-  $("otpSection").style.display = "block";
+  showMessage("recoverySuccess",data.message);
+  $("otp").focus();
 
- } catch(err) {
-  showMessage("recoveryError", err.message);
+ }catch(err){
+  showMessage("recoveryError",err.message);
  }
 
- $("sendBtn").disabled = false;
- $("sendBtn").textContent = "OTP পাঠান";
+ $("sendBtn").disabled=false;
+ $("sendBtn").textContent="আবার OTP পাঠান";
 });
 
-// Verify OTP
-$("verifyBtn").addEventListener("click", async function() {
- const username = $("recoveryUsername").value.trim();
- const otp = $("otp").value.trim();
+// OTP INPUT: ONLY DIGITS
+$("otp").addEventListener("input",function(){
+ this.value=this.value.replace(/\D/g,"").slice(0,6);
+});
 
- if (!/^\d{6}$/.test(otp)) {
-  showMessage("recoveryError", "৬ সংখ্যার সঠিক OTP দিন।");
+// VERIFY OTP
+$("verifyBtn").addEventListener("click",async function(){
+ const username=$("recoveryUsername").value.trim();
+ const otp=$("otp").value.trim();
+
+ if(!/^\d{6}$/.test(otp)){
+  showMessage("recoveryError","৬ সংখ্যার সঠিক OTP দিন।");
   return;
  }
 
- $("verifyBtn").disabled = true;
- $("verifyBtn").textContent = "যাচাই হচ্ছে...";
+ $("verifyBtn").disabled=true;
+ $("verifyBtn").textContent="যাচাই হচ্ছে...";
 
- try {
-  const data = await apiRequest({
-   action: "verify_otp",
+ try{
+  const data=await apiRequest({
+   action:"verify_otp",
    username,
    otp
   });
 
-  resetToken = data.reset_token;
-
-  if (!resetToken) {
+  if(!data.reset_token){
    throw new Error("Reset Token পাওয়া যায়নি।");
   }
 
-  $("otpSection").style.display = "none";
-  $("passwordSection").style.display = "block";
+  resetToken=data.reset_token;
+  $("otpSection").style.display="none";
+  $("passwordSection").style.display="block";
 
-  showMessage("recoverySuccess", "OTP যাচাই সফল হয়েছে। নতুন পাসওয়ার্ড দিন।");
+  showMessage("recoverySuccess","OTP যাচাই সফল হয়েছে। এখন নতুন পাসওয়ার্ড দিন।");
+  $("newPassword").focus();
 
- } catch(err) {
-  showMessage("recoveryError", err.message);
+ }catch(err){
+  showMessage("recoveryError",err.message);
  }
 
- $("verifyBtn").disabled = false;
- $("verifyBtn").textContent = "OTP যাচাই করুন";
+ $("verifyBtn").disabled=false;
+ $("verifyBtn").textContent="OTP যাচাই করুন";
 });
 
-// Reset password
-$("resetBtn").addEventListener("click", async function() {
- const username = $("recoveryUsername").value.trim();
- const password = $("newPassword").value;
- const confirm = $("confirmPassword").value;
+// RESET PASSWORD
+$("resetBtn").addEventListener("click",async function(){
+ const username=$("recoveryUsername").value.trim();
+ const password=$("newPassword").value;
+ const confirm=$("confirmPassword").value;
 
- if (password.length < 10 || password.length > 128) {
-  showMessage("recoveryError", "পাসওয়ার্ড ১০ থেকে ১২৮ অক্ষরের হতে হবে।");
+ if(password.length<10 || password.length>128){
+  showMessage("recoveryError","পাসওয়ার্ড ১০ থেকে ১২৮ অক্ষরের হতে হবে।");
   return;
  }
 
- if (password !== confirm) {
-  showMessage("recoveryError", "দুটি পাসওয়ার্ড মিলছে না।");
+ if(password!==confirm){
+  showMessage("recoveryError","দুটি পাসওয়ার্ড মিলছে না।");
   return;
  }
 
- if (!resetToken) {
-  showMessage("recoveryError", "Reset Token পাওয়া যায়নি। আবার OTP যাচাই করুন।");
+ if(!resetToken){
+  showMessage("recoveryError","Reset Token পাওয়া যায়নি। আবার OTP যাচাই করুন।");
   return;
  }
 
- $("resetBtn").disabled = true;
- $("resetBtn").textContent = "পরিবর্তন হচ্ছে...";
+ $("resetBtn").disabled=true;
+ $("resetBtn").textContent="পরিবর্তন হচ্ছে...";
 
- try {
-  const data = await apiRequest({
-   action: "reset_password",
+ try{
+  const data=await apiRequest({
+   action:"reset_password",
    username,
-   reset_token: resetToken,
-   new_password: password
+   reset_token:resetToken,
+   new_password:password
   });
 
-  resetToken = "";
+  resetToken="";
+  $("passwordSection").style.display="none";
+  $("otpSection").style.display="none";
 
-  $("passwordSection").style.display = "none";
-  $("otpSection").style.display = "none";
+  showMessage("recoverySuccess",data.message);
 
-  showMessage("recoverySuccess", data.message);
+  setTimeout(function(){
+   $("recovery").style.display="none";
+   $("loginSection").style.display="block";
+   $("username").value=username;
+   $("password").value="";
+  },2500);
 
-  setTimeout(function() {
-   $("recovery").style.display = "none";
-   $("loginSection").style.display = "block";
-   $("username").value = username;
-   $("password").value = "";
-  }, 2500);
-
- } catch(err) {
-  showMessage("recoveryError", err.message);
+ }catch(err){
+  showMessage("recoveryError",err.message);
  }
 
- $("resetBtn").disabled = false;
- $("resetBtn").textContent = "পাসওয়ার্ড পরিবর্তন করুন";
+ $("resetBtn").disabled=false;
+ $("resetBtn").textContent="পাসওয়ার্ড পরিবর্তন করুন";
 });
 </script>
 
