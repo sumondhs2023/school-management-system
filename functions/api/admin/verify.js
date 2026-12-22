@@ -2,29 +2,18 @@
 function base64urlToBytes(value) {
   let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   base64 += "=".repeat((4 - base64.length % 4) % 4);
-
   const binary = atob(base64);
-
-  return Uint8Array.from(
-    binary,
-    c => c.charCodeAt(0)
-  );
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
 async function getSession(request, env) {
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(
-    /(?:^|;\s*)admin_session=([^;]+)/
-  );
+  const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match) {
-    throw new Error("Session missing");
-  }
+  if (!match) throw new Error("Session missing");
 
   const parts = match[1].split(".");
-  if (parts.length !== 2) {
-    throw new Error("Invalid session");
-  }
+  if (parts.length !== 2) throw new Error("Invalid session");
 
   const [payload, signature] = parts;
 
@@ -43,19 +32,13 @@ async function getSession(request, env) {
     new TextEncoder().encode(payload)
   );
 
-  if (!valid) {
-    throw new Error("Invalid signature");
-  }
+  if (!valid) throw new Error("Invalid signature");
 
   const data = JSON.parse(
     new TextDecoder().decode(base64urlToBytes(payload))
   );
 
-  if (
-    !data.username ||
-    !Number.isFinite(data.exp) ||
-    data.exp < Date.now()
-  ) {
+  if (!data.username || !Number.isFinite(data.exp) || data.exp < Date.now()) {
     throw new Error("Expired session");
   }
 
@@ -63,10 +46,7 @@ async function getSession(request, env) {
 }
 
 function fail(message, status = 401) {
-  return Response.json({
-    success: false,
-    message
-  }, { status });
+  return Response.json({ success: false, message }, { status });
 }
 
 export async function onRequestGet({ request, env }) {
@@ -77,7 +57,6 @@ export async function onRequestGet({ request, env }) {
 
     const data = await getSession(request, env);
 
-    // পুরোনো Admin এবং নতুন Admin Session
     const admin = await env.DB.prepare(`
       SELECT id, username, role, school_id
       FROM admins
@@ -110,15 +89,13 @@ export async function onRequestGet({ request, env }) {
         });
       }
 
-      if (
-        admin.school_id === null ||
-        admin.school_id === undefined
-      ) {
+      if (admin.school_id === null || admin.school_id === undefined) {
         return fail("এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।", 403);
       }
 
       const school = await env.DB.prepare(`
-        SELECT id, eiin, school_name, status, logo_url
+        SELECT id, eiin, school_name, address, contact_mobile,
+               email, status, logo_url
         FROM schools
         WHERE id = ?
         LIMIT 1
@@ -156,13 +133,15 @@ export async function onRequestGet({ request, env }) {
         school_id: admin.school_id,
         eiin: school.eiin,
         school_name: school.school_name,
+        address: school.address,
+        contact_mobile: school.contact_mobile,
+        email: school.email,
         logo_url: school.logo_url,
         username: admin.username,
         applications
       });
     }
 
-    // Teacher / Student Session যাচাই
     const account = await env.DB.prepare(`
       SELECT id, username, role, school_id,
              teacher_id, student_id, status
@@ -187,7 +166,8 @@ export async function onRequestGet({ request, env }) {
     }
 
     const school = await env.DB.prepare(`
-      SELECT id, eiin, school_name, status, logo_url
+      SELECT id, eiin, school_name, address, contact_mobile,
+             email, status, logo_url
       FROM schools
       WHERE id = ?
       LIMIT 1
@@ -235,6 +215,9 @@ export async function onRequestGet({ request, env }) {
       school_id: account.school_id,
       eiin: school.eiin,
       school_name: school.school_name,
+      address: school.address,
+      contact_mobile: school.contact_mobile,
+      email: school.email,
       logo_url: school.logo_url,
       profile
     });
