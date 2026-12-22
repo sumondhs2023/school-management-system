@@ -38,7 +38,11 @@ async function getSession(request, env) {
     new TextDecoder().decode(base64urlToBytes(payload))
   );
 
-  if (!data.username || !Number.isFinite(data.exp) || data.exp < Date.now()) {
+  if (
+    !data.username ||
+    !Number.isFinite(data.exp) ||
+    data.exp < Date.now()
+  ) {
     throw new Error("Expired session");
   }
 
@@ -46,7 +50,10 @@ async function getSession(request, env) {
 }
 
 function fail(message, status = 401) {
-  return Response.json({ success: false, message }, { status });
+  return Response.json(
+    { success: false, message },
+    { status }
+  );
 }
 
 export async function onRequestGet({ request, env }) {
@@ -68,7 +75,9 @@ export async function onRequestGet({ request, env }) {
       const role = admin.role || "school_admin";
 
       if (data.role && data.role !== role) {
-        return fail("অ্যাকাউন্টের Role পরিবর্তিত হয়েছে। আবার লগইন করুন।");
+        return fail(
+          "অ্যাকাউন্টের Role পরিবর্তিত হয়েছে। আবার লগইন করুন।"
+        );
       }
 
       if (!["super_admin", "school_admin"].includes(role)) {
@@ -89,8 +98,14 @@ export async function onRequestGet({ request, env }) {
         });
       }
 
-      if (admin.school_id === null || admin.school_id === undefined) {
-        return fail("এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।", 403);
+      if (
+        admin.school_id === null ||
+        admin.school_id === undefined
+      ) {
+        return fail(
+          "এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।",
+          403
+        );
       }
 
       const school = await env.DB.prepare(`
@@ -102,7 +117,10 @@ export async function onRequestGet({ request, env }) {
       `).bind(admin.school_id).first();
 
       if (!school || school.status !== "approved") {
-        return fail("আপনার স্কুল বর্তমানে অনুমোদিত নয়।", 403);
+        return fail(
+          "আপনার স্কুল বর্তমানে অনুমোদিত নয়।",
+          403
+        );
       }
 
       const columns = await env.DB.prepare(
@@ -162,7 +180,10 @@ export async function onRequestGet({ request, env }) {
     }
 
     if (account.status !== "active") {
-      return fail("আপনার অ্যাকাউন্ট বর্তমানে সক্রিয় নয়।", 403);
+      return fail(
+        "আপনার অ্যাকাউন্ট বর্তমানে সক্রিয় নয়।",
+        403
+      );
     }
 
     const school = await env.DB.prepare(`
@@ -174,7 +195,10 @@ export async function onRequestGet({ request, env }) {
     `).bind(account.school_id).first();
 
     if (!school || school.status !== "approved") {
-      return fail("আপনার স্কুল বর্তমানে অনুমোদিত নয়।", 403);
+      return fail(
+        "আপনার স্কুল বর্তমানে অনুমোদিত নয়।",
+        403
+      );
     }
 
     let profile = null;
@@ -187,25 +211,40 @@ export async function onRequestGet({ request, env }) {
         FROM teachers
         WHERE id = ? AND school_id = ?
         LIMIT 1
-      `).bind(account.teacher_id, account.school_id).first();
+      `).bind(
+        account.teacher_id,
+        account.school_id
+      ).first();
 
       if (!profile || profile.status !== "active") {
-        return fail("শিক্ষকের প্রোফাইল পাওয়া যায়নি অথবা নিষ্ক্রিয়।", 403);
+        return fail(
+          "শিক্ষকের প্রোফাইল পাওয়া যায়নি অথবা নিষ্ক্রিয়।",
+          403
+        );
       }
     }
 
     if (account.role === "student") {
       profile = await env.DB.prepare(`
         SELECT id, student_name, father_name, mother_name,
-               class, mobile, roll_no, registration_no, status
+               class, group_name, mobile, roll_no,
+               registration_no, status
         FROM students
         WHERE id = ? AND school_id = ?
         LIMIT 1
-      `).bind(account.student_id, account.school_id).first();
+      `).bind(
+        account.student_id,
+        account.school_id
+      ).first();
 
       if (!profile) {
-        return fail("শিক্ষার্থীর তথ্য পাওয়া যায়নি।", 403);
+        return fail(
+          "শিক্ষার্থীর তথ্য পাওয়া যায়নি।",
+          403
+        );
       }
+
+      profile.group_name = profile.group_name || "";
     }
 
     return Response.json({
