@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Admin Password Reset</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;min-height:100vh;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#e0f2fe,#eef2ff);
+ display:flex;align-items:center;justify-content:center;
+ color:#172554
+}
+.container{
+ width:100%;max-width:480px;background:white;
+ padding:25px;border-radius:18px;
+ box-shadow:0 12px 35px #0002
+}
+.header{text-align:center;margin-bottom:24px}
+.logo{
+ width:60px;height:60px;border-radius:16px;
+ background:#0f766e;color:white;
+ display:grid;place-items:center;
+ font-size:28px;margin:0 auto 12px
+}
+h2{margin:0 0 8px;font-size:23px}
+p{color:#64748b;font-size:14px;line-height:1.6}
+label{display:block;font-weight:bold;margin:17px 0 8px}
+input,select{
+ width:100%;padding:13px;border:1px solid #cbd5e1;
+ border-radius:9px;font-size:15px;background:white
+}
+button{
+ width:100%;padding:14px;border:0;border-radius:9px;
+ background:#0f766e;color:white;font-size:16px;
+ font-weight:bold;margin-top:22px;cursor:pointer
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.back{
+ display:block;text-align:center;margin-top:18px;
+ color:#0f766e;text-decoration:none;font-weight:bold
+}
+#message{
+ display:none;padding:12px;border-radius:9px;
+ margin-top:16px;font-size:14px;line-height:1.6
+}
+.success{background:#dcfce7;color:#166534}
+.error{background:#fee2e2;color:#991b1b}
+.small{font-size:12px;color:#64748b;margin-top:7px}
+</style>
+</head>
+<body>
+
+<div class="container">
+ <div class="header">
+  <div class="logo">🔐</div>
+  <h2>School Admin Password Reset</h2>
+  <p>Super Admin এখান থেকে স্কুল অ্যাডমিনের নতুন পাসওয়ার্ড সেট করতে পারবেন।</p>
+ </div>
+
+ <form id="resetForm">
+  <label for="school">স্কুল নির্বাচন করুন</label>
+  <select id="school" required>
+   <option value="">স্কুল লোড হচ্ছে...</option>
+  </select>
+
+  <label for="password">নতুন পাসওয়ার্ড</label>
+  <input id="password" type="password" minlength="8" maxlength="128"
+   placeholder="কমপক্ষে ৮ অক্ষর" required autocomplete="new-password">
+
+  <label for="confirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
+  <input id="confirmPassword" type="password" minlength="8" maxlength="128"
+   placeholder="আবার পাসওয়ার্ড লিখুন" required autocomplete="new-password">
+
+  <div class="small">নিরাপত্তার জন্য কমপক্ষে ৮ অক্ষরের শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।</div>
+
+  <button id="submitBtn" type="submit">পাসওয়ার্ড রিসেট করুন</button>
+ </form>
+
+ <div id="message"></div>
+
+ <a class="back" href="/super-admin.html">← Super Admin Dashboard</a>
+</div>
+
+<script>
+const schoolSelect=document.getElementById("school");
+const form=document.getElementById("resetForm");
+const message=document.getElementById("message");
+const submitBtn=document.getElementById("submitBtn");
+
+function showMessage(text,type){
+ message.textContent=text;
+ message.className=type;
+ message.style.display="block";
+}
+
+async function checkSession(){
+ try{
+  const response=await fetch("/api/admin/verify",{
+   method:"GET",
+   credentials:"same-origin",
+   cache:"no-store"
+  });
+
+  if(!response.ok) throw new Error("Login required");
+
+  const data=await response.json();
+
+  if(data.role!=="super_admin"){
+   location.href="/super-admin-login.html";
+   return false;
+  }
+
+  return true;
+ }catch(error){
+  location.href="/super-admin-login.html";
+  return false;
+ }
+}
+
+async function loadSchools(){
+ schoolSelect.innerHTML='<option value="">স্কুল লোড হচ্ছে...</option>';
+
+ try{
+  const response=await fetch("/api/super-admin/school-admin",{
+   credentials:"same-origin",
+   cache:"no-store"
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||data.message||"স্কুল লোড করা যায়নি");
+  }
+
+  const schools=Array.isArray(data)?data:
+   (data.schools||data.data||[]);
+
+  const available=schools.filter(s=>s.admin_username);
+
+  schoolSelect.innerHTML='<option value="">স্কুল নির্বাচন করুন</option>';
+
+  available.forEach(s=>{
+   const option=document.createElement("option");
+   option.value=s.school_id;
+   option.textContent=
+    (s.school_name||"School")+
+    " | EIIN: "+(s.eiin||"N/A")+
+    " | Admin: "+s.admin_username;
+   schoolSelect.appendChild(option);
+  });
+
+  if(available.length===0){
+   schoolSelect.innerHTML='<option value="">কোনো School Admin পাওয়া যায়নি</option>';
+  }
+
+ }catch(error){
+  schoolSelect.innerHTML='<option value="">স্কুল লোড হয়নি</option>';
+  showMessage(error.message,"error");
+ }
+}
+
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
+ message.style.display="none";
+
+ const schoolId=schoolSelect.value;
+ const password=document.getElementById("password").value;
+ const confirmPassword=document.getElementById("confirmPassword").value;
+
+ if(!schoolId){
+  showMessage("প্রথমে একটি স্কুল নির্বাচন করুন।","error");
+  return;
+ }
+
+ if(password.length<8||password.length>128){
+  showMessage("পাসওয়ার্ড ৮ থেকে ১২৮ অক্ষরের মধ্যে হতে হবে।","error");
+  return;
+ }
+
+ if(password!==confirmPassword){
+  showMessage("দুটি পাসওয়ার্ড মিলছে না।","error");
+  return;
+ }
+
+ submitBtn.disabled=true;
+ submitBtn.textContent="অপেক্ষা করুন...";
+
+ try{
+  const response=await fetch("/api/super-admin/reset-school-admin-password",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    school_id:Number(schoolId),
+    password:password
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||data.message||"পাসওয়ার্ড রিসেট করা যায়নি");
+  }
+
+  form.reset();
+  showMessage(
+   "সফলভাবে পাসওয়ার্ড পরিবর্তন হয়েছে।"+
+   (data.username?" School Admin Username: "+data.username:""),
+   "success"
+  );
+
+ }catch(error){
+  showMessage(error.message,"error");
+ }finally{
+  submitBtn.disabled=false;
+  submitBtn.textContent="পাসওয়ার্ড রিসেট করুন";
+ }
+});
+
+(async()=>{
+ const allowed=await checkSession();
+ if(allowed) await loadSchools();
+})();
+</script>
+
+</body>
+</html>
