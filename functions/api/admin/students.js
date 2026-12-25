@@ -18,12 +18,7 @@ function clean(value) {
   return String(value ?? "").trim();
 }
 
-const GROUPS = [
-  "Science",
-  "Humanities",
-  "Commerce",
-  "Vocational"
-];
+const GROUPS = ["Science", "Humanities", "Commerce", "Vocational"];
 
 function validateClassGroup(className, groupName) {
   if (!["6", "7", "8", "9", "10"].includes(className)) {
@@ -39,13 +34,10 @@ function validateClassGroup(className, groupName) {
   }
 }
 
-// ক্লাস অনুযায়ী Roll ও Registration যাচাই
 function validateStudentNumbers(className, rollNo, registrationNo) {
   if (["8", "9", "10"].includes(className)) {
     if (!rollNo || !registrationNo) {
-      throw new Error(
-        "৮ থেকে ১০ শ্রেণির জন্য রোল ও রেজিস্ট্রেশন নম্বর বাধ্যতামূলক।"
-      );
+      throw new Error("৮ থেকে ১০ শ্রেণির জন্য রোল ও রেজিস্ট্রেশন নম্বর বাধ্যতামূলক।");
     }
   }
 }
@@ -194,12 +186,7 @@ async function checkRoll(env, schoolId, className, rollNo, exceptId = 0) {
   return !!found;
 }
 
-async function checkRegistration(
-  env,
-  schoolId,
-  registrationNo,
-  exceptId = 0
-) {
+async function checkRegistration(env, schoolId, registrationNo, exceptId = 0) {
   if (!registrationNo) return false;
 
   const found = await env.DB.prepare(`
@@ -212,6 +199,25 @@ async function checkRegistration(
   `).bind(schoolId, registrationNo, exceptId).first();
 
   return !!found;
+}
+
+async function archiveStudent(env, id, schoolId) {
+  await env.DB.batch([
+    env.DB.prepare(`
+      UPDATE students
+      SET archived_at = CURRENT_TIMESTAMP,
+          status = 'inactive'
+      WHERE id = ? AND school_id = ?
+    `).bind(id, schoolId),
+
+    env.DB.prepare(`
+      UPDATE portal_accounts
+      SET status = 'inactive'
+      WHERE student_id = ?
+        AND school_id = ?
+        AND role = 'student'
+    `).bind(id, schoolId)
+  ]);
 }
 
 // শিক্ষার্থীদের তালিকা
@@ -253,21 +259,16 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (e) {
-    return error(
-      "অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।",
-      401
-    );
+    console.error("STUDENT_LIST_ERROR:", e);
+    return error("অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।", 401);
   }
 }
 
 // নতুন শিক্ষার্থী তৈরি
 export async function onRequestPost({ request, env }) {
-  let schoolId = null;
-
   try {
     const admin = await getSchoolAdmin(request, env);
-    schoolId = admin.school_id;
-
+    const schoolId = admin.school_id;
     const body = await request.json();
 
     const student_name = clean(body.student_name);
@@ -306,7 +307,7 @@ export async function onRequestPost({ request, env }) {
 
     if (!columns.has("student_uid") || !columns.has("archived_at")) {
       return error(
-        "Database-এ প্রয়োজনীয় student_uid অথবা archived_at কলাম নেই।",
+        "Database-এ student_uid অথবা archived_at কলাম নেই।",
         500
       );
     }
@@ -421,6 +422,7 @@ export async function onRequestPost({ request, env }) {
     }, 201);
 
   } catch (e) {
+    console.error("STUDENT_CREATE_ERROR:", e);
     return error(
       "শিক্ষার্থী তৈরি করা যায়নি। তথ্য, Database ও Admin Login যাচাই করুন।",
       400
@@ -467,26 +469,11 @@ export async function onRequestPut({ request, env }) {
       return error("Archive করা শিক্ষার্থীর তথ্য Edit করা যাবে না।");
     }
 
-    if (
-      await checkRoll(
-        env,
-        admin.school_id,
-        className,
-        roll_no,
-        id
-      )
-    ) {
+    if (await checkRoll(env, admin.school_id, className, roll_no, id)) {
       return error("এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।", 409);
     }
 
-    if (
-      await checkRegistration(
-        env,
-        admin.school_id,
-        registration_no,
-        id
-      )
-    ) {
+    if (await checkRegistration(env, admin.school_id, registration_no, id)) {
       return error("এই রেজিস্ট্রেশন নম্বরটি আগে থেকেই রয়েছে।", 409);
     }
 
@@ -528,6 +515,7 @@ export async function onRequestPut({ request, env }) {
     });
 
   } catch (e) {
+    console.error("STUDENT_UPDATE_ERROR:", e);
     return error(
       "তথ্য আপডেট করা যায়নি। আবার লগইন করুন অথবা তথ্য যাচাই করুন।",
       400
@@ -564,22 +552,7 @@ export async function onRequestPatch({ request, env }) {
         return error("শিক্ষার্থী ইতিমধ্যে Archive করা আছে।");
       }
 
-      await env.DB.batch([
-        env.DB.prepare(`
-          UPDATE students
-          SET archived_at = CURRENT_TIMESTAMP,
-              status = 'inactive'
-          WHERE id = ? AND school_id = ?
-        `).bind(id, admin.school_id),
-
-        env.DB.prepare(`
-          UPDATE portal_accounts
-          SET status = 'inactive'
-          WHERE student_id = ?
-            AND school_id = ?
-            AND role = 'student'
-        `).bind(id, admin.school_id)
-      ]);
+      await archiveStudent(env, id, admin.school_id);
 
       return json({
         success: true,
@@ -691,6 +664,7 @@ export async function onRequestPatch({ request, env }) {
     return error("সঠিক Action দেওয়া হয়নি।");
 
   } catch (e) {
+    console.error("STUDENT_ACTION_ERROR:", e);
     return error(
       "অনুরোধ সম্পন্ন হয়নি। আবার লগইন করুন অথবা তথ্য যাচাই করুন।",
       400
@@ -698,7 +672,7 @@ export async function onRequestPatch({ request, env }) {
   }
 }
 
-// পুরোনো Delete Request-ও স্থায়ীভাবে Delete না করে Archive করবে
+// Delete Request স্থায়ীভাবে Delete না করে Archive করবে
 export async function onRequestDelete({ request, env }) {
   try {
     const admin = await getSchoolAdmin(request, env);
@@ -724,33 +698,18 @@ export async function onRequestDelete({ request, env }) {
       return error("শিক্ষার্থী ইতিমধ্যে Archive করা আছে।");
     }
 
-    await env.DB.batch([
-      env.DB.prepare(`
-        UPDATE students
-        SET archived_at = CURRENT_TIMESTAMP,
-            status = 'inactive'
-        WHERE id = ? AND school_id = ?
-      `).bind(id, admin.school_id),
-
-      env.DB.prepare(`
-        UPDATE portal_accounts
-        SET status = 'inactive'
-        WHERE student_id = ?
-          AND school_id = ?
-          AND role = 'student'
-      `).bind(id, admin.school_id)
-    ]);
+    await archiveStudent(env, id, admin.school_id);
 
     return json({
       success: true,
       message: "শিক্ষার্থী Archive হয়েছে। স্থায়ীভাবে Delete করা হয়নি।"
     });
 
-    } catch (e) {
-    console.error("STUDENT_CREATE_ERROR:", e);
-
+  } catch (e) {
+    console.error("STUDENT_ARCHIVE_ERROR:", e);
     return error(
-      "শিক্ষার্থী তৈরি করা যায়নি। Error Log পরীক্ষা করুন।",
+      "শিক্ষার্থী Archive করা যায়নি। আবার লগইন করুন অথবা তথ্য যাচাই করুন।",
       400
     );
   }
+}
