@@ -746,10 +746,11 @@ export async function onRequestDelete({ request, env }) {
       message: "শিক্ষার্থী Archive হয়েছে। স্থায়ীভাবে Delete করা হয়নি।"
     });
 
-  } catch (e) {
+    } catch (e) {
+    console.error("STUDENT_CREATE_ERROR:", e);
+
     return error(
-      "শিক্ষার্থী Archive করা যায়নি। আবার লগইন করুন।",
+      "শিক্ষার্থী তৈরি করা যায়নি। Error Log পরীক্ষা করুন।",
       400
     );
   }
-}
