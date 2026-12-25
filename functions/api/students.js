@@ -58,20 +58,15 @@ async function getSchoolAdmin(request, env) {
   if (!admin.school_id) throw new Error("School missing");
 
   const school = await env.DB.prepare(`
-    SELECT id, status
-    FROM schools
-    WHERE id = ?
-    LIMIT 1
+    SELECT id, status FROM schools
+    WHERE id = ? LIMIT 1
   `).bind(admin.school_id).first();
 
   if (!school || school.status !== "approved") {
     throw new Error("School not approved");
   }
 
-  return {
-    school_id: admin.school_id,
-    username: admin.username
-  };
+  return { school_id: admin.school_id };
 }
 
 async function makePasswordHash(password) {
@@ -100,6 +95,31 @@ async function makePasswordHash(password) {
   return `pbkdf2$${iterations}$${hex(salt)}$${hex(new Uint8Array(bits))}`;
 }
 
+function generateStudentUID() {
+  const bytes = crypto.getRandomValues(new Uint32Array(1));
+  return String(10000000 + (bytes[0] % 90000000));
+}
+
+function generatePassword() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#";
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+
+  return Array.from(bytes, b => chars[b % chars.length]).join("");
+}
+
+async function studentUIDExists(env, uid) {
+  const existing = await env.DB.prepare(`
+    SELECT id FROM students
+    WHERE student_uid = ?
+    UNION ALL
+    SELECT id FROM portal_accounts
+    WHERE username = ?
+    LIMIT 1
+  `).bind(uid, uid).first();
+
+  return !!existing;
+}
+
 function fail(message, status = 400) {
   return Response.json(
     { success: false, message },
@@ -126,6 +146,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(`
       SELECT
         s.id,
+        s.student_uid,
         s.student_name,
         s.father_name,
         s.mother_name,
@@ -134,7 +155,7 @@ export async function onRequestGet({ request, env }) {
         s.roll_no,
         s.registration_no,
         s.status,
-        p.username
+        COALESCE(s.student_uid, p.username) AS username
       FROM students s
       LEFT JOIN portal_accounts p
         ON p.student_id = s.id
@@ -151,7 +172,10 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (error) {
-    return fail("অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।", 401);
+    return fail(
+      "অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।",
+      401
+    );
   }
 }
 
@@ -176,109 +200,139 @@ export async function onRequestPost({ request, env }) {
     const roll_no = String(body.roll_no || "").trim();
     const registration_no = String(body.registration_no || "").trim();
     const mobile = String(body.mobile || "").trim();
-    const username = String(body.username || "").trim();
-    const password = String(body.password || "");
 
-    if (!student_name || !studentClass || !roll_no ||
-        !username || !password) {
-      return fail("নাম, শ্রেণি, রোল, Username ও Password দিতে হবে।");
+    if (!student_name || !studentClass) {
+      return fail("শিক্ষার্থীর নাম ও শ্রেণি দিতে হবে।");
     }
 
     if (!["6", "7", "8", "9", "10"].includes(studentClass)) {
       return fail("সঠিক শ্রেণি নির্বাচন করুন।");
     }
 
-    if (username.length < 3 || username.length > 50) {
-      return fail("Username কমপক্ষে ৩ অক্ষরের হতে হবে।");
-    }
-
-    if (password.length < 8 || password.length > 128) {
-      return fail("Password ৮ থেকে ১২৮ অক্ষরের মধ্যে হতে হবে।");
-    }
-
-    const existing = await env.DB.prepare(`
-      SELECT id
-      FROM portal_accounts
-      WHERE username = ?
-      LIMIT 1
-    `).bind(username).first();
-
-    if (existing) {
-      return fail("এই Username আগে থেকেই ব্যবহার করা হয়েছে।", 409);
-    }
-
     const columns = await getStudentColumns(env);
 
     const required = [
-      "id", "school_id", "student_name", "father_name",
-      "mother_name", "class", "mobile", "roll_no",
-      "registration_no", "status"
+      "id",
+      "school_id",
+      "student_uid",
+      "student_name",
+      "father_name",
+      "mother_name",
+      "class",
+      "mobile",
+      "roll_no",
+      "registration_no",
+      "status"
     ];
 
     const missing = required.filter(name => !columns.has(name));
 
     if (missing.length) {
       return fail(
-        "Students টেবিলের প্রয়োজনীয় কলাম পাওয়া যায়নি: " +
-        missing.join(", ") +
-        "। Database schema যাচাই প্রয়োজন।",
+        "Students টেবিলে প্রয়োজনীয় কলাম নেই: " +
+        missing.join(", "),
         500
       );
     }
 
-    const password_hash = await makePasswordHash(password);
+    let uid = null;
+    let password = null;
+    let password_hash = null;
+    let inserted = false;
 
-    const inserted = await env.DB.prepare(`
-      INSERT INTO students (
-        school_id,
-        student_name,
-        father_name,
-        mother_name,
-        class,
-        mobile,
-        roll_no,
-        registration_no,
-        status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')
-    `).bind(
-      schoolId,
-      student_name,
-      father_name,
-      mother_name,
-      studentClass,
-      mobile,
-      roll_no,
-      registration_no
-    ).run();
+    for (let attempt = 0; attempt < 20; attempt++) {
+      uid = generateStudentUID();
 
-    studentId = inserted.meta.last_row_id;
+      if (await studentUIDExists(env, uid)) {
+        continue;
+      }
 
-    if (!studentId) {
-      throw new Error("Student creation failed");
+      password = generatePassword();
+      password_hash = await makePasswordHash(password);
+
+      try {
+        const result = await env.DB.prepare(`
+          INSERT INTO students (
+            school_id,
+            student_uid,
+            student_name,
+            father_name,
+            mother_name,
+            class,
+            mobile,
+            roll_no,
+            registration_no,
+            status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
+        `).bind(
+          schoolId,
+          uid,
+          student_name,
+          father_name,
+          mother_name,
+          studentClass,
+          mobile,
+          roll_no,
+          registration_no
+        ).run();
+
+        studentId = result.meta.last_row_id;
+
+        if (!studentId) {
+          throw new Error("Student insert failed");
+        }
+
+        await env.DB.prepare(`
+          INSERT INTO portal_accounts (
+            username,
+            password_hash,
+            role,
+            school_id,
+            teacher_id,
+            student_id,
+            status
+          ) VALUES (?, ?, 'student', ?, NULL, ?, 'active')
+        `).bind(
+          uid,
+          password_hash,
+          schoolId,
+          studentId
+        ).run();
+
+        inserted = true;
+        break;
+
+      } catch (error) {
+        if (studentId) {
+          try {
+            await env.DB.prepare(`
+              DELETE FROM students
+              WHERE id = ? AND school_id = ?
+            `).bind(studentId, schoolId).run();
+          } catch (_) {}
+
+          studentId = null;
+        }
+
+        if (await studentUIDExists(env, uid)) {
+          continue;
+        }
+
+        throw error;
+      }
     }
 
-    await env.DB.prepare(`
-      INSERT INTO portal_accounts (
-        username,
-        password_hash,
-        role,
-        school_id,
-        teacher_id,
-        student_id,
-        status
-      ) VALUES (?, ?, 'student', ?, NULL, ?, 'active')
-    `).bind(
-      username,
-      password_hash,
-      schoolId,
-      studentId
-    ).run();
+    if (!inserted) {
+      throw new Error("Unique ID generation failed");
+    }
 
     return Response.json({
       success: true,
-      message: "শিক্ষার্থী ও Login Account তৈরি হয়েছে।",
+      message: "শিক্ষার্থী তৈরি হয়েছে।",
       student_id: studentId,
-      username
+      student_uid: uid,
+      username: uid,
+      initial_password: password
     });
 
   } catch (error) {
@@ -292,7 +346,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     return fail(
-      "শিক্ষার্থী তৈরি করা যায়নি। তথ্য, Database ও Admin Login যাচাই করুন।",
+      "শিক্ষার্থী তৈরি করা যায়নি। Database ও Admin Login যাচাই করুন।",
       400
     );
   }
