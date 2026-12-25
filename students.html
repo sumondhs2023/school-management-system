@@ -33,7 +33,7 @@ input:focus,select:focus{outline:2px solid #b9d8ff;border-color:#1766b1}
 input[readonly]{background:#f1f5f9;color:#174477;font-weight:700}
 .full{grid-column:1/-1}
 .note{font-size:13px;color:#64748b;margin-top:5px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
 .stat{background:white;border-radius:12px;padding:16px;box-shadow:0 3px 12px #18365b0d}
 .stat span{font-size:13px;color:#64748b}
 .stat strong{display:block;font-size:25px;color:#174477;margin-top:4px}
@@ -44,6 +44,7 @@ th{background:#f5f8fc;color:#34516f}
 .status{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
 .active{background:#dcfce7;color:#16723a}
 .inactive{background:#fee2e2;color:#b42318}
+.archived{background:#e2e8f0;color:#475569}
 .uid{font-weight:800;color:#1766b1;letter-spacing:1px;white-space:nowrap}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .actions button{padding:6px 9px;font-size:12px}
@@ -51,9 +52,11 @@ th{background:#f5f8fc;color:#34516f}
 #formTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .hidden{display:none!important}
 .search{max-width:360px;margin-bottom:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button.selected{background:#174477;color:white}
 @media(max-width:600px){
  .grid{grid-template-columns:1fr}
- .stats{gap:7px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:7px}
  .stat{padding:11px}
  .stat strong{font-size:21px}
  .card{padding:15px}
@@ -76,7 +79,7 @@ th{background:#f5f8fc;color:#34516f}
  <div class="top">
   <div>
    <h2 style="margin:0">শিক্ষার্থী প্যানেল</h2>
-   <div class="note">Unique Student ID দিয়ে শিক্ষার্থী পরিচালনা করুন</div>
+   <div class="note">৮ ডিজিটের Unique Student ID দিয়ে শিক্ষার্থী পরিচালনা করুন</div>
   </div>
   <button class="back" onclick="location.href='/school-admin.html'">← ড্যাশবোর্ড</button>
  </div>
@@ -93,6 +96,10 @@ th{background:#f5f8fc;color:#34516f}
   <div class="stat">
    <span>নিষ্ক্রিয়</span>
    <strong id="inactiveCount">০</strong>
+  </div>
+  <div class="stat">
+   <span>Archived</span>
+   <strong id="archivedCount">০</strong>
   </div>
  </div>
 
@@ -157,13 +164,15 @@ th{background:#f5f8fc;color:#34516f}
     </div>
 
     <div>
-     <label>রোল নম্বর *</label>
-     <input name="roll_no" id="roll_no" required placeholder="যেমন: ১০১">
+     <label>রোল নম্বর <span id="rollRequired">*</span></label>
+     <input name="roll_no" id="roll_no" placeholder="যেমন: ১০১">
+     <div class="note">ক্লাস ৬–৭-এর জন্য ঐচ্ছিক। ক্লাস ৮–১০-এর জন্য বাধ্যতামূলক।</div>
     </div>
 
     <div>
-     <label>রেজিস্ট্রেশন নম্বর</label>
+     <label>রেজিস্ট্রেশন নম্বর <span id="registrationRequired">*</span></label>
      <input name="registration_no" id="registration_no" placeholder="রেজিস্ট্রেশন নম্বর">
+     <div class="note">ক্লাস ৬–৭-এর জন্য ঐচ্ছিক। ক্লাস ৮–১০-এর জন্য বাধ্যতামূলক।</div>
     </div>
 
     <div>
@@ -205,6 +214,12 @@ th{background:#f5f8fc;color:#34516f}
  <div class="card">
   <h3>শিক্ষার্থীদের তালিকা</h3>
 
+  <div class="filters">
+   <button type="button" class="secondary selected" id="allFilter" onclick="setFilter('all')">সব শিক্ষার্থী</button>
+   <button type="button" class="secondary" id="activeFilter" onclick="setFilter('active')">সক্রিয় / নিষ্ক্রিয়</button>
+   <button type="button" class="secondary" id="archivedFilter" onclick="setFilter('archived')">Archived শিক্ষার্থী</button>
+  </div>
+
   <input class="search" id="searchBox"
    placeholder="UID, নাম, রোল বা মোবাইল দিয়ে খুঁজুন..."
    oninput="renderStudents()">
@@ -240,6 +255,7 @@ const message=document.getElementById('message');
 const list=document.getElementById('studentList');
 
 let students=[];
+let currentFilter='all';
 
 function escapeHTML(value){
  return String(value??'').replace(/[&<>"']/g,c=>({
@@ -290,42 +306,78 @@ function updateGroupField(){
  }
 }
 
-document.getElementById('class').addEventListener('change',updateGroupField);
+function updateNumberFields(){
+ const className=document.getElementById('class').value;
+ const required=['8','9','10'].includes(className);
+
+ const roll=document.getElementById('roll_no');
+ const registration=document.getElementById('registration_no');
+
+ roll.required=required;
+ registration.required=required;
+
+ document.getElementById('rollRequired').textContent=required?'*':'';
+ document.getElementById('registrationRequired').textContent=required?'*':'';
+}
+
+document.getElementById('class').addEventListener('change',()=>{
+ updateGroupField();
+ updateNumberFields();
+});
 
 async function loadStudents(){
  try{
   const data=await apiRequest(API);
   students=data.students||[];
 
-  document.getElementById('total').textContent=students.length;
+  const archived=students.filter(s=>!!s.archived_at);
+  const normal=students.filter(s=>!s.archived_at);
 
+  document.getElementById('total').textContent=normal.length;
   document.getElementById('activeCount').textContent=
-   students.filter(s=>s.status==='active').length;
-
+   normal.filter(s=>s.status==='active').length;
   document.getElementById('inactiveCount').textContent=
-   students.filter(s=>s.status!=='active').length;
+   normal.filter(s=>s.status!=='active').length;
+  document.getElementById('archivedCount').textContent=archived.length;
 
   renderStudents();
 
  }catch(e){
   list.innerHTML='<tr><td colspan="9">শিক্ষার্থীর তালিকা পাওয়া যায়নি। আবার লগইন করে চেষ্টা করুন।</td></tr>';
+  showMessage(e.message);
  }
+}
+
+function setFilter(filter){
+ currentFilter=filter;
+
+ document.getElementById('allFilter').classList.toggle('selected',filter==='all');
+ document.getElementById('activeFilter').classList.toggle('selected',filter==='active');
+ document.getElementById('archivedFilter').classList.toggle('selected',filter==='archived');
+
+ renderStudents();
 }
 
 function renderStudents(){
  const term=document.getElementById('searchBox').value.toLowerCase().trim();
 
- const filtered=students.filter(s=>
-  [
+ let filtered=students.filter(s=>{
+  const isArchived=!!s.archived_at;
+
+  if(currentFilter==='archived'&&!isArchived)return false;
+  if(currentFilter==='active'&&isArchived)return false;
+
+  return [
    s.student_uid,
    s.student_name,
    s.roll_no,
+   s.registration_no,
    s.username,
    s.mobile,
    s.class,
    s.group_name
-  ].some(v=>String(v||'').toLowerCase().includes(term))
- );
+  ].some(v=>String(v||'').toLowerCase().includes(term));
+ });
 
  if(!filtered.length){
   list.innerHTML='<tr><td colspan="9">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
@@ -333,7 +385,37 @@ function renderStudents(){
  }
 
  list.innerHTML=filtered.map(s=>{
-  const active=s.status==='active';
+  const isArchived=!!s.archived_at;
+  const active=s.status==='active'&&!isArchived;
+
+  let statusText='নিষ্ক্রিয়';
+  let statusClass='inactive';
+
+  if(isArchived){
+   statusText='Archived';
+   statusClass='archived';
+  }else if(active){
+   statusText='সক্রিয়';
+   statusClass='active';
+  }
+
+  let actionButtons='';
+
+  if(isArchived){
+   actionButtons=`
+    <button class="success" onclick="restoreStudent(${Number(s.id)})">Restore</button>
+   `;
+  }else{
+   actionButtons=`
+    <button class="primary" onclick="editStudent(${Number(s.id)})">Edit</button>
+    <button class="${active?'warning':'success'}"
+     onclick="changeStatus(${Number(s.id)},'${active?'inactive':'active'}')">
+     ${active?'বন্ধ করুন':'চালু করুন'}
+    </button>
+    <button class="secondary" onclick="resetPassword(${Number(s.id)})">Password</button>
+    <button class="danger" onclick="archiveStudent(${Number(s.id)})">Archive</button>
+   `;
+  }
 
   return `
    <tr>
@@ -344,21 +426,8 @@ function renderStudents(){
     <td>${escapeHTML(s.roll_no||'—')}</td>
     <td>${escapeHTML(s.username||s.student_uid||'—')}</td>
     <td>${escapeHTML(s.mobile||'—')}</td>
-    <td>
-     <span class="status ${active?'active':'inactive'}">
-      ${active?'সক্রিয়':'নিষ্ক্রিয়'}
-     </span>
-    </td>
-    <td>
-     <div class="actions">
-      <button class="primary" onclick="editStudent(${Number(s.id)})">Edit</button>
-      <button class="${active?'warning':'success'}"
-       onclick="changeStatus(${Number(s.id)},'${active?'inactive':'active'}')">
-       ${active?'বন্ধ করুন':'চালু করুন'}
-      </button>
-      <button class="secondary" onclick="resetPassword(${Number(s.id)})">Password</button>
-     </div>
-    </td>
+    <td><span class="status ${statusClass}">${statusText}</span></td>
+    <td><div class="actions">${actionButtons}</div></td>
    </tr>
   `;
  }).join('');
@@ -379,21 +448,21 @@ function resetForm(){
  document.getElementById('passwordFields').classList.remove('hidden');
  document.getElementById('accountNote').classList.remove('hidden');
 
- document.getElementById('groupField').classList.add('hidden');
- document.getElementById('group_name').required=false;
-
  document.getElementById('student_name').disabled=false;
  document.getElementById('class').disabled=false;
+
+ updateGroupField();
+ updateNumberFields();
 
  showMessage('');
 }
 
 function editStudent(id){
  const s=students.find(x=>Number(x.id)===id);
- if(!s)return;
+
+ if(!s||s.archived_at)return;
 
  document.getElementById('studentId').value=s.id;
-
  document.getElementById('student_uid').value=s.student_uid||s.username||'—';
  document.getElementById('uidField').classList.remove('hidden');
 
@@ -404,6 +473,7 @@ function editStudent(id){
 
  document.getElementById('class').value=String(s.class||'');
  updateGroupField();
+ updateNumberFields();
 
  document.getElementById('group_name').value=s.group_name||'';
  document.getElementById('roll_no').value=s.roll_no||'';
@@ -420,7 +490,6 @@ function editStudent(id){
  document.getElementById('cancelEdit').classList.remove('hidden');
 
  showMessage('UID অপরিবর্তিত থাকবে। প্রয়োজনীয় তথ্য পরিবর্তন করে আপডেট করুন।',true);
-
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -444,17 +513,6 @@ form.addEventListener('submit',async e=>{
   });
 
   if(!isEdit){
-   let resultMessage=data.message||'শিক্ষার্থী তৈরি হয়েছে।';
-
-   if(data.student_uid){
-    resultMessage+=' Unique Student ID: '+data.student_uid;
-   }
-
-   if(data.initial_password){
-    resultMessage+=' | প্রাথমিক Password: '+data.initial_password;
-   }
-
-   showMessage(resultMessage,true);
    alert(
     'শিক্ষার্থী তৈরি হয়েছে।\n\n'+
     'Unique Student ID: '+(data.student_uid||'—')+
@@ -463,6 +521,7 @@ form.addEventListener('submit',async e=>{
     '\n\nএই তথ্য নিরাপদে সংরক্ষণ করুন।'
    );
 
+   showMessage('শিক্ষার্থী তৈরি হয়েছে। UID: '+(data.student_uid||''),true);
   }else{
    showMessage(data.message||'তথ্য আপডেট হয়েছে।',true);
   }
@@ -475,7 +534,9 @@ form.addEventListener('submit',async e=>{
 
  }finally{
   btn.disabled=false;
-  btn.textContent='শিক্ষার্থী তৈরি করুন';
+  btn.textContent=document.getElementById('studentId').value
+   ?'তথ্য আপডেট করুন'
+   :'শিক্ষার্থী তৈরি করুন';
  }
 });
 
@@ -488,6 +549,53 @@ async function changeStatus(id,status){
   const data=await apiRequest(API,{
    method:'PATCH',
    body:JSON.stringify({id,action:'status',status})
+  });
+
+  showMessage(data.message,true);
+  await loadStudents();
+
+ }catch(e){
+  showMessage(e.message);
+ }
+}
+
+async function archiveStudent(id){
+ const student=students.find(s=>Number(s.id)===id);
+ if(!student)return;
+
+ const confirmed=confirm(
+  'আপনি কি '+student.student_name+'-কে Archive করতে চান?\n\n'+
+  'তার UID ও পুরোনো তথ্য সংরক্ষিত থাকবে। Login বন্ধ হবে। স্থায়ীভাবে Delete হবে না।'
+ );
+
+ if(!confirmed)return;
+
+ try{
+  const data=await apiRequest(API,{
+   method:'PATCH',
+   body:JSON.stringify({id,action:'archive'})
+  });
+
+  showMessage(data.message,true);
+  await loadStudents();
+
+ }catch(e){
+  showMessage(e.message);
+ }
+}
+
+async function restoreStudent(id){
+ const student=students.find(s=>Number(s.id)===id);
+ if(!student)return;
+
+ if(!confirm(
+  student.student_name+'-কে Restore করবেন?\n\nআগের UID অপরিবর্তিত থাকবে এবং Login Account চালু হবে।'
+ ))return;
+
+ try{
+  const data=await apiRequest(API,{
+   method:'PATCH',
+   body:JSON.stringify({id,action:'restore'})
   });
 
   showMessage(data.message,true);
@@ -523,6 +631,8 @@ async function resetPassword(id){
  }
 }
 
+updateGroupField();
+updateNumberFields();
 loadStudents();
 </script>
 
