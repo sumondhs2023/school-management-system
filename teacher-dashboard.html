@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -50,14 +51,27 @@ th{background:#f5f8fd;color:#456080}
 .primary{background:#1763b5;color:white}
 .success{background:#11976b;color:white}
 .secondary{background:#edf3fb;color:#174b91}
+.danger{background:#ffe8e8;color:#c62828}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.message{font-size:13px;margin-top:12px}
+.message{font-size:13px;margin-top:12px;line-height:1.7}
 .student-list{margin-top:17px}
-.student-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #edf1f6}
-.student-name{font-size:14px;font-weight:600}
+.student-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf1f6}
+.student-name{font-size:14px;font-weight:700}
 .student-roll{font-size:12px;color:#8190a3}
-.student-row select{padding:7px;border:1px solid #dce4ef;border-radius:8px;background:white}
-.notice{background:#eef6ff;border-left:4px solid #2874cf;padding:12px;border-radius:8px;color:#456080;font-size:13px}
+.student-row select{padding:8px;border:1px solid #dce4ef;border-radius:8px;background:white;min-width:112px}
+.notice{background:#eef6ff;border-left:4px solid #2874cf;padding:12px;border-radius:8px;color:#456080;font-size:13px;line-height:1.7}
+.attendance-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}
+.count-box{background:#f5f8fd;border-radius:10px;padding:12px;text-align:center}
+.count-box strong{display:block;font-size:21px;color:#173966}
+.count-box span{font-size:11px;color:#718096}
+.count-box.present{border-bottom:3px solid #11976b}
+.count-box.absent{border-bottom:3px solid #dc3545}
+.count-box.leave{border-bottom:3px solid #e6a23c}
+.count-box.total{border-bottom:3px solid #2874cf}
+.search-box{margin-top:15px}
+.search-box input{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px;font-size:14px}
+.student-uid{font-size:12px;color:#1763b5;font-weight:700;margin-top:3px}
+.student-row.hidden{display:none}
 
 /* Notice Board */
 .notice-ticker{background:#fff5e9;border:1px solid #ffe0b2;border-radius:9px;padding:12px 0;overflow:hidden;white-space:nowrap;margin-bottom:15px}
@@ -88,7 +102,6 @@ th{background:#f5f8fd;color:#456080}
 .media-grid .media-card{margin:0}
 .media-grid .media-card img{height:170px}
 .media-status{font-size:13px;color:#68788e;margin-bottom:12px}
-
 footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 
 @media(max-width:600px){
@@ -99,6 +112,9 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 .form-grid,.info-grid{grid-template-columns:1fr}
 .welcome h1{font-size:22px}
 .media-grid{grid-template-columns:1fr}
+.attendance-summary{grid-template-columns:repeat(2,1fr)}
+.student-row{align-items:flex-start}
+.student-row select{min-width:105px}
 }
 @media(prefers-reduced-motion:reduce){
 .notice-ticker-track{animation:none;white-space:normal}
@@ -107,13 +123,9 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 </head>
 
 <body>
-
 <header class="topbar">
   <div class="topline">
-    <div class="brand">
-      HIGH SCHOOL
-      <small>MANAGEMENT SYSTEM</small>
-    </div>
+    <div class="brand">HIGH SCHOOL<small>MANAGEMENT SYSTEM</small></div>
     <button class="logout" onclick="logout()">Logout</button>
   </div>
   <div class="welcome">
@@ -123,7 +135,6 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 </header>
 
 <main class="container">
-
   <section class="card">
     <div class="profile">
       <div class="avatar" id="avatar">শি</div>
@@ -141,18 +152,9 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
   </section>
 
   <section class="stats">
-    <div class="stat">
-      <strong id="classCount">০</strong>
-      <span>নির্ধারিত ক্লাস</span>
-    </div>
-    <div class="stat">
-      <strong id="subjectCount">০</strong>
-      <span>বিষয়</span>
-    </div>
-    <div class="stat">
-      <strong id="assignmentCount">০</strong>
-      <span>অ্যাসাইনমেন্ট</span>
-    </div>
+    <div class="stat"><strong id="classCount">০</strong><span>নির্ধারিত ক্লাস</span></div>
+    <div class="stat"><strong id="subjectCount">০</strong><span>বিষয়</span></div>
+    <div class="stat"><strong id="assignmentCount">০</strong><span>অ্যাসাইনমেন্ট</span></div>
   </section>
 
   <section class="card">
@@ -171,9 +173,7 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
     <h2 class="section-title">আমার নির্ধারিত ক্লাস ও বিষয়</h2>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th>শ্রেণি</th><th>শাখা</th><th>বিষয়</th></tr>
-        </thead>
+        <thead><tr><th>শ্রেণি</th><th>শাখা</th><th>বিষয়</th></tr></thead>
         <tbody id="assignmentTable">
           <tr><td colspan="3" class="empty">তথ্য লোড হচ্ছে...</td></tr>
         </tbody>
@@ -181,9 +181,12 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
     </div>
   </section>
 
+  <!-- নতুন ডিজিটাল উপস্থিতি -->
   <section class="card">
-    <h2 class="section-title">শিক্ষার্থীদের উপস্থিতি</h2>
-    <div class="notice">আপনার নির্ধারিত ক্লাস নির্বাচন করে শিক্ষার্থীদের উপস্থিতি সংগ্রহ করুন।</div>
+    <h2 class="section-title">শিক্ষার্থীদের ডিজিটাল উপস্থিতি</h2>
+    <div class="notice">
+      প্রথম ও দ্বিতীয় সেশনের উপস্থিতি আলাদাভাবে সংগ্রহ করুন। প্রতিটি শিক্ষার্থীর ৮ ডিজিটের Student UID দিয়ে পরিচয় নিশ্চিত করা হবে।
+    </div>
 
     <div class="form-grid" style="margin-top:15px">
       <div class="field">
@@ -196,6 +199,23 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
         <label>তারিখ</label>
         <input type="date" id="attendanceDate">
       </div>
+      <div class="field" id="groupField" style="display:none">
+        <label>বিভাগ / গ্রুপ</label>
+        <select id="attendanceGroup">
+          <option value="">গ্রুপ নির্বাচন করুন</option>
+          <option value="Science">Science</option>
+          <option value="Humanities">Humanities</option>
+          <option value="Commerce">Commerce</option>
+          <option value="Vocational">Vocational</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>উপস্থিতির সেশন</label>
+        <select id="attendanceSession">
+          <option value="first">প্রথম সেশন (Half Time-এর আগে)</option>
+          <option value="second">দ্বিতীয় সেশন (Half Time-এর পরে)</option>
+        </select>
+      </div>
     </div>
 
     <div class="actions">
@@ -203,11 +223,23 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
     </div>
 
     <div id="attendanceMessage" class="message"></div>
+
+    <div id="attendanceSummary" class="attendance-summary" style="display:none">
+      <div class="count-box total"><strong id="totalCount">০</strong><span>মোট শিক্ষার্থী</span></div>
+      <div class="count-box present"><strong id="presentCount">০</strong><span>উপস্থিত</span></div>
+      <div class="count-box absent"><strong id="absentCount">০</strong><span>অনুপস্থিত</span></div>
+      <div class="count-box leave"><strong id="leaveCount">০</strong><span>ছুটি</span></div>
+    </div>
+
+    <div class="search-box" id="studentSearchBox" style="display:none">
+      <input id="studentSearch" type="search" placeholder="Student UID অথবা শিক্ষার্থীর নাম দিয়ে খুঁজুন..." oninput="filterStudents()">
+    </div>
+
     <div id="studentList" class="student-list"></div>
 
     <div class="actions" id="attendanceActions" style="display:none">
       <button class="btn secondary" onclick="markAllPresent()">সবাই উপস্থিত</button>
-      <button class="btn success" onclick="saveAttendance()">উপস্থিতি সংরক্ষণ</button>
+      <button class="btn success" id="saveAttendanceBtn" onclick="saveAttendance()">উপস্থিতি সংরক্ষণ</button>
     </div>
   </section>
 
@@ -215,29 +247,17 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
   <section class="card">
     <h2 class="section-title">📢 নোটিশ বোর্ড</h2>
     <div class="notice-ticker">
-      <div id="noticeTicker" class="notice-ticker-track">
-        প্রতিষ্ঠানের নোটিশ লোড হচ্ছে...
-      </div>
+      <div id="noticeTicker" class="notice-ticker-track">প্রতিষ্ঠানের নোটিশ লোড হচ্ছে...</div>
     </div>
-    <div id="noticeList">
-      <div class="empty">নোটিশ লোড হচ্ছে...</div>
-    </div>
+    <div id="noticeList"><div class="empty">নোটিশ লোড হচ্ছে...</div></div>
   </section>
 
-  <!-- School Gallery and Activities -->
+  <!-- School Gallery -->
   <section class="card">
     <h2 class="section-title">🏫 আমাদের বিদ্যালয়</h2>
-    <div class="notice">
-      বিদ্যালয়ের প্রকাশিত ছবি, খেলাধুলা, সহশিক্ষা কার্যক্রম, অর্জন, অনুষ্ঠান ও সুযোগ-সুবিধার তথ্য এখানে দেখতে পারবেন।
-    </div>
-
-    <div id="mediaMessage" class="media-status">
-      বিদ্যালয়ের তথ্য লোড হচ্ছে...
-    </div>
-
-    <div id="mediaList">
-      <div class="empty">তথ্য লোড হচ্ছে...</div>
-    </div>
+    <div class="notice">বিদ্যালয়ের প্রকাশিত ছবি, খেলাধুলা, সহশিক্ষা কার্যক্রম, অর্জন, অনুষ্ঠান ও সুযোগ-সুবিধার তথ্য এখানে দেখতে পারবেন।</div>
+    <div id="mediaMessage" class="media-status">বিদ্যালয়ের তথ্য লোড হচ্ছে...</div>
+    <div id="mediaList"><div class="empty">তথ্য লোড হচ্ছে...</div></div>
   </section>
 
   <footer>High School Management System</footer>
@@ -249,22 +269,18 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
     <h2 id="detailTitle"></h2>
     <div class="notice-meta" id="detailDate"></div>
     <div class="notice-detail-message" id="detailMessage"></div>
-    <a id="detailAttachment" class="notice-attachment" target="_blank" rel="noopener noreferrer" style="display:none">
-      📎 সংযুক্ত ফাইল দেখুন
-    </a>
-    <div class="actions">
-      <button class="btn secondary" onclick="closeNotice()">বন্ধ করুন</button>
-    </div>
+    <a id="detailAttachment" class="notice-attachment" target="_blank" rel="noopener noreferrer" style="display:none">📎 সংযুক্ত ফাইল দেখুন</a>
+    <div class="actions"><button class="btn secondary" onclick="closeNotice()">বন্ধ করুন</button></div>
   </div>
 </div>
 
 <script>
-let assignments = [];
-let students = [];
-let schoolNotices = [];
-let schoolMedia = [];
+let assignments=[];
+let students=[];
+let schoolNotices=[];
+let schoolMedia=[];
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 function showMessage(id,message,color="#53657c"){
   $(id).textContent=message;
@@ -280,8 +296,8 @@ async function api(url,options={}){
     credentials:"same-origin",
     ...options,
     headers:{
-      ...(options.headers || {}),
-      ...(options.body ? {"Content-Type":"application/json"} : {})
+      ...(options.headers||{}),
+      ...(options.body?{"Content-Type":"application/json"}:{})
     }
   });
 
@@ -292,12 +308,13 @@ async function api(url,options={}){
     throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি");
   }
 
-  if(!response.ok || data.success===false){
-    throw new Error(data.message || "অনুরোধটি সফল হয়নি");
+  if(!response.ok||data.success===false){
+    throw new Error(data.message||"অনুরোধটি সফল হয়নি");
   }
   return data;
 }
 
+/* Dashboard */
 async function loadDashboard(){
   try{
     const data=await api("/api/admin/verify");
@@ -307,11 +324,11 @@ async function loadDashboard(){
       return;
     }
 
-    const profile=data.profile || {};
+    const profile=data.profile||{};
 
     setText("teacherName",profile.teacher_name);
-    setText("teacherDesignation",profile.designation || "শিক্ষক");
-    setText("teacherUsername",data.username ? "ইউজারনেম: "+data.username : "");
+    setText("teacherDesignation",profile.designation||"শিক্ষক");
+    setText("teacherUsername",data.username?"ইউজারনেম: "+data.username:"");
     setText("schoolName",data.school_name);
     setText("schoolEiin",data.eiin);
 
@@ -328,7 +345,7 @@ async function loadDashboard(){
       img.alt="Teacher";
       $("avatar").replaceChildren(img);
     }else{
-      $("avatar").textContent=(profile.teacher_name || "শি").trim().charAt(0);
+      $("avatar").textContent=(profile.teacher_name||"শি").trim().charAt(0);
     }
 
     await loadAssignments();
@@ -336,25 +353,24 @@ async function loadDashboard(){
     await loadSchoolMedia();
 
   }catch(error){
-    alert(error.message || "লগইন যাচাই করা যায়নি");
+    alert(error.message||"লগইন যাচাই করা যায়নি");
     location.href="/admin.html";
   }
 }
 
+/* Assignments */
 async function loadAssignments(){
   try{
     const data=await api("/api/admin/teacher-assignments");
-    assignments=Array.isArray(data.assignments) ? data.assignments : [];
+    assignments=Array.isArray(data.assignments)?data.assignments:[];
 
     $("assignmentCount").textContent=assignments.length;
 
     const classes=[...new Set(assignments.map(a=>
-      String(a.class_name || "")+"|"+String(a.section || "")
+      String(a.class_name||"")+"|"+String(a.section||"")
     ))];
 
-    const subjects=[...new Set(assignments.map(a=>
-      a.subject_name
-    ).filter(Boolean))];
+    const subjects=[...new Set(assignments.map(a=>a.subject_name).filter(Boolean))];
 
     $("classCount").textContent=classes.length;
     $("subjectCount").textContent=subjects.length;
@@ -369,7 +385,7 @@ async function loadAssignments(){
         const tr=document.createElement("tr");
         [item.class_name,item.section,item.subject_name].forEach(value=>{
           const td=document.createElement("td");
-          td.textContent=value || "—";
+          td.textContent=value||"—";
           tr.appendChild(td);
         });
         tbody.appendChild(tr);
@@ -383,7 +399,7 @@ async function loadAssignments(){
       const [className,section]=value.split("|");
       const option=document.createElement("option");
       option.value=value;
-      option.textContent="শ্রেণি "+className+(section ? " - "+section : "");
+      option.textContent="শ্রেণি "+className+(section?" - "+section:"");
       select.appendChild(option);
     });
 
@@ -399,9 +415,37 @@ async function loadAssignments(){
   }
 }
 
+/* Group selection */
+$("attendanceClass").addEventListener("change",()=>{
+  const selected=$("attendanceClass").value;
+  const className=selected.split("|")[0];
+
+  $("attendanceGroup").value="";
+  $("groupField").style.display=
+    ["9","10"].includes(className)?"block":"none";
+
+  resetAttendanceView();
+});
+
+$("attendanceDate").addEventListener("change",resetAttendanceView);
+$("attendanceSession").addEventListener("change",resetAttendanceView);
+$("attendanceGroup").addEventListener("change",resetAttendanceView);
+
+function resetAttendanceView(){
+  students=[];
+  $("studentList").innerHTML="";
+  $("attendanceActions").style.display="none";
+  $("attendanceSummary").style.display="none";
+  $("studentSearchBox").style.display="none";
+  $("studentSearch").value="";
+  showMessage("attendanceMessage","");
+}
+
+/* Load students from NEW API */
 async function loadStudents(){
   const selected=$("attendanceClass").value;
   const date=$("attendanceDate").value;
+  const session=$("attendanceSession").value;
 
   if(!selected){
     showMessage("attendanceMessage","প্রথমে ক্লাস নির্বাচন করুন।","#d04444");
@@ -414,33 +458,58 @@ async function loadStudents(){
   }
 
   const [className,section]=selected.split("|");
+  const needsGroup=["9","10"].includes(className);
+  const group=needsGroup?$("attendanceGroup").value:"";
+
+  if(needsGroup&&!group){
+    showMessage("attendanceMessage","নবম ও দশম শ্রেণির জন্য গ্রুপ নির্বাচন করুন।","#d04444");
+    return;
+  }
 
   showMessage("attendanceMessage","শিক্ষার্থীদের তথ্য লোড হচ্ছে...");
   $("studentList").innerHTML="";
   $("attendanceActions").style.display="none";
+  $("attendanceSummary").style.display="none";
+  $("studentSearchBox").style.display="none";
 
   try{
-    const data=await api(
-      "/api/admin/teacher-attendance?class="+encodeURIComponent(className)+
-      "&date="+encodeURIComponent(date)
-    );
+    const params=new URLSearchParams({
+      class:className,
+      section:section||"",
+      group:group,
+      date:date,
+      session:session
+    });
 
-    students=Array.isArray(data.students) ? data.students : [];
+    const data=await api("/api/teacher/student-attendance?"+params.toString());
+
+    students=Array.isArray(data.students)?data.students:[];
 
     if(!students.length){
-      showMessage("attendanceMessage","এই ক্লাসে কোনো শিক্ষার্থী পাওয়া যায়নি।","#d04444");
+      showMessage("attendanceMessage","এই শ্রেণি, শাখা ও গ্রুপে কোনো শিক্ষার্থী পাওয়া যায়নি।","#d04444");
       return;
     }
 
+    const missingUid=students.filter(s=>!s.student_uid).length;
+
     renderStudents();
     $("attendanceActions").style.display="flex";
-    showMessage("attendanceMessage",students.length+" জন শিক্ষার্থী পাওয়া গেছে।","#11976b");
+    $("attendanceSummary").style.display="grid";
+    $("studentSearchBox").style.display="block";
+    updateAttendanceCounts();
+
+    let message=students.length+" জন শিক্ষার্থী পাওয়া গেছে।";
+    if(missingUid){
+      message+=" সতর্কতা: "+missingUid+" জনের Student UID নেই। তাদের UID ঠিক না করা পর্যন্ত সংরক্ষণ করা যাবে না।";
+    }
+    showMessage("attendanceMessage",message,missingUid?"#d04444":"#11976b");
 
   }catch(error){
     showMessage("attendanceMessage",error.message,"#d04444");
   }
 }
 
+/* Render student list */
 function renderStudents(){
   const list=$("studentList");
   list.innerHTML="";
@@ -448,25 +517,31 @@ function renderStudents(){
   students.forEach((student,index)=>{
     const row=document.createElement("div");
     row.className="student-row";
+    row.dataset.search=(String(student.student_uid||"")+" "+String(student.student_name||"")).toLowerCase();
 
     const info=document.createElement("div");
+
     const name=document.createElement("div");
     name.className="student-name";
-    name.textContent=student.student_name || "নাম পাওয়া যায়নি";
+    name.textContent=student.student_name||"নাম পাওয়া যায়নি";
+
+    const uid=document.createElement("div");
+    uid.className="student-uid";
+    uid.textContent="Student UID: "+(student.student_uid||"UID নেই");
 
     const roll=document.createElement("div");
     roll.className="student-roll";
-    roll.textContent="রোল: "+(student.roll_no || "—");
+    roll.textContent="রোল: "+(student.roll_no||"—");
 
-    info.append(name,roll);
+    info.append(name,uid,roll);
 
     const select=document.createElement("select");
     select.dataset.index=index;
+    select.setAttribute("aria-label",(student.student_name||"শিক্ষার্থী")+" উপস্থিতি");
 
     [
       ["present","উপস্থিত"],
       ["absent","অনুপস্থিত"],
-      ["late","বিলম্বে"],
       ["leave","ছুটি"]
     ].forEach(([value,label])=>{
       const option=document.createElement("option");
@@ -475,69 +550,125 @@ function renderStudents(){
       select.appendChild(option);
     });
 
-    select.value=student.attendance_status || "present";
+    select.value=student.attendance_status||"present";
+    select.addEventListener("change",updateAttendanceCounts);
+
     row.append(info,select);
     list.appendChild(row);
   });
+}
+
+/* Search by UID or name */
+function filterStudents(){
+  const query=$("studentSearch").value.trim().toLowerCase();
+
+  document.querySelectorAll("#studentList .student-row").forEach(row=>{
+    row.classList.toggle("hidden",!row.dataset.search.includes(query));
+  });
+}
+
+/* Live counts */
+function updateAttendanceCounts(){
+  const selects=[...document.querySelectorAll("#studentList select")];
+
+  const counts={
+    total:selects.length,
+    present:selects.filter(s=>s.value==="present").length,
+    absent:selects.filter(s=>s.value==="absent").length,
+    leave:selects.filter(s=>s.value==="leave").length
+  };
+
+  $("totalCount").textContent=counts.total;
+  $("presentCount").textContent=counts.present;
+  $("absentCount").textContent=counts.absent;
+  $("leaveCount").textContent=counts.leave;
 }
 
 function markAllPresent(){
   document.querySelectorAll("#studentList select").forEach(select=>{
     select.value="present";
   });
+  updateAttendanceCounts();
 }
 
+/* Save to NEW API */
 async function saveAttendance(){
   const selected=$("attendanceClass").value;
   const date=$("attendanceDate").value;
+  const session=$("attendanceSession").value;
 
-  if(!selected || !date || !students.length){
+  if(!selected||!date||!students.length){
     showMessage("attendanceMessage","প্রথমে শিক্ষার্থীদের তালিকা লোড করুন।","#d04444");
     return;
   }
 
   const [className,section]=selected.split("|");
+  const needsGroup=["9","10"].includes(className);
+  const group=needsGroup?$("attendanceGroup").value:"";
+
+  if(needsGroup&&!group){
+    showMessage("attendanceMessage","গ্রুপ নির্বাচন করুন।","#d04444");
+    return;
+  }
+
+  if(students.some(s=>!s.student_uid)){
+    showMessage("attendanceMessage","কিছু শিক্ষার্থীর Student UID নেই। আগে তাদের UID যুক্ত করতে হবে।","#d04444");
+    return;
+  }
 
   const records=[...document.querySelectorAll("#studentList select")].map(select=>({
     student_id:students[Number(select.dataset.index)].id,
     status:select.value
   }));
 
+  const button=$("saveAttendanceBtn");
+  button.disabled=true;
+  button.textContent="সংরক্ষণ হচ্ছে...";
+
   try{
-    const data=await api("/api/admin/teacher-attendance",{
+    const data=await api("/api/teacher/student-attendance",{
       method:"POST",
       body:JSON.stringify({
         class_name:className,
-        section:section,
-        subject_name:"",
+        section:section||"",
+        group_name:group,
         attendance_date:date,
+        session:session,
         records:records
       })
     });
 
-    showMessage("attendanceMessage",data.message || "উপস্থিতি সফলভাবে সংরক্ষণ হয়েছে।","#11976b");
+    const c=data.counts||{};
+    showMessage(
+      "attendanceMessage",
+      (data.message||"উপস্থিতি সংরক্ষণ হয়েছে।")+
+      " মোট: "+(c.total??records.length)+
+      ", উপস্থিত: "+(c.present??0)+
+      ", অনুপস্থিত: "+(c.absent??0)+
+      ", ছুটি: "+(c.leave??0),
+      "#11976b"
+    );
 
   }catch(error){
     showMessage("attendanceMessage",error.message,"#d04444");
+  }finally{
+    button.disabled=false;
+    button.textContent="উপস্থিতি সংরক্ষণ";
   }
 }
 
 /* Notice Board */
-
 async function loadNotices(){
   const list=$("noticeList");
   const ticker=$("noticeTicker");
 
   try{
     const data=await api("/api/portal/notices");
-
-    schoolNotices=Array.isArray(data.notices) ? data.notices : [];
+    schoolNotices=Array.isArray(data.notices)?data.notices:[];
 
     ticker.textContent=schoolNotices.length
-      ? schoolNotices.map(n=>
-          (Number(n.is_urgent)===1 ? "🚨 জরুরি: " : "📢 ")+(n.title || "")
-        ).join("  ◆  ")
-      : "বর্তমানে কোনো প্রকাশিত নোটিশ নেই।";
+      ?schoolNotices.map(n=>(Number(n.is_urgent)===1?"🚨 জরুরি: ":"📢 ")+(n.title||"")).join("  ◆  ")
+      :"বর্তমানে কোনো প্রকাশিত নোটিশ নেই।";
 
     list.innerHTML="";
 
@@ -548,22 +679,22 @@ async function loadNotices(){
 
     schoolNotices.forEach((notice,index)=>{
       const item=document.createElement("div");
-      item.className="notice-item"+(Number(notice.is_urgent)===1 ? " urgent" : "");
+      item.className="notice-item"+(Number(notice.is_urgent)===1?" urgent":"");
 
       const tag=document.createElement("span");
       tag.className="notice-tag";
-      tag.textContent=Number(notice.is_urgent)===1 ? "🚨 জরুরি নোটিশ" : "প্রাতিষ্ঠানিক নোটিশ";
+      tag.textContent=Number(notice.is_urgent)===1?"🚨 জরুরি নোটিশ":"প্রাতিষ্ঠানিক নোটিশ";
 
       const title=document.createElement("h3");
-      title.textContent=notice.title || "নোটিশ";
+      title.textContent=notice.title||"নোটিশ";
 
       const message=document.createElement("p");
-      const fullMessage=notice.message || "";
-      message.textContent=fullMessage.slice(0,130)+(fullMessage.length>130 ? "..." : "");
+      const fullMessage=notice.message||"";
+      message.textContent=fullMessage.slice(0,130)+(fullMessage.length>130?"...":"");
 
       const date=document.createElement("div");
       date.className="notice-meta";
-      date.textContent=notice.created_at || "";
+      date.textContent=notice.created_at||"";
 
       item.append(tag,title,message,date);
       item.addEventListener("click",()=>openNotice(index));
@@ -584,11 +715,9 @@ function openNotice(index){
   const notice=schoolNotices[index];
   if(!notice)return;
 
-  $("detailTitle").textContent=
-    (Number(notice.is_urgent)===1 ? "🚨 " : "")+(notice.title || "নোটিশ");
-
-  $("detailDate").textContent=notice.created_at || "";
-  $("detailMessage").textContent=notice.message || "";
+  $("detailTitle").textContent=(Number(notice.is_urgent)===1?"🚨 ":"")+(notice.title||"নোটিশ");
+  $("detailDate").textContent=notice.created_at||"";
+  $("detailMessage").textContent=notice.message||"";
 
   const attachment=$("detailAttachment");
   attachment.style.display="none";
@@ -608,12 +737,11 @@ function openNotice(index){
 }
 
 function closeNotice(event){
-  if(event && event.target!==$("noticeDetail"))return;
+  if(event&&event.target!==$("noticeDetail"))return;
   $("noticeDetail").style.display="none";
 }
 
 /* School Media Gallery */
-
 const mediaTypeNames={
   gallery:"Photo Gallery",
   sports:"খেলাধুলা",
@@ -632,11 +760,8 @@ async function loadSchoolMedia(){
 
   try{
     const data=await api("/api/portal/school-media");
-
     schoolMedia=Array.isArray(data.media)?data.media:[];
-
     renderSchoolMedia();
-
   }catch(error){
     message.textContent="তথ্য লোড করা যায়নি: "+error.message;
     list.innerHTML='<div class="empty">এই মুহূর্তে বিদ্যালয়ের তথ্য দেখা যাচ্ছে না।</div>';
@@ -646,7 +771,6 @@ async function loadSchoolMedia(){
 function renderSchoolMedia(){
   const list=$("mediaList");
   const message=$("mediaMessage");
-
   list.innerHTML="";
 
   if(!schoolMedia.length){
@@ -656,7 +780,6 @@ function renderSchoolMedia(){
   }
 
   message.textContent=schoolMedia.length+"টি প্রকাশিত তথ্য পাওয়া গেছে।";
-
   const grouped={};
 
   schoolMedia.forEach(item=>{
@@ -692,9 +815,7 @@ function renderSchoolMedia(){
       category.className="media-category";
       category.textContent=mediaTypeNames[type]||type;
 
-      card.appendChild(category);
-      card.appendChild(image);
-      card.appendChild(title);
+      card.append(category,image,title);
 
       if(item.description){
         const description=document.createElement("p");
@@ -716,6 +837,7 @@ function renderSchoolMedia(){
   });
 }
 
+/* Logout */
 async function logout(){
   if(!confirm("আপনি কি লগআউট করতে চান?"))return;
 
@@ -729,6 +851,7 @@ async function logout(){
   location.href="/admin.html";
 }
 
+/* Default date */
 const today=new Date();
 $("attendanceDate").value=
   today.getFullYear()+"-"+
@@ -737,6 +860,5 @@ $("attendanceDate").value=
 
 loadDashboard();
 </script>
-
 </body>
 </html>
