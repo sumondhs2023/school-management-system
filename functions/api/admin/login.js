@@ -3,50 +3,26 @@ function hexToBytes(hex) {
   if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) {
     throw new Error("Invalid hex");
   }
-
-  return Uint8Array.from(
-    hex.match(/.{2}/g),
-    x => parseInt(x, 16)
-  );
+  return Uint8Array.from(hex.match(/.{2}/g), x => parseInt(x, 16));
 }
 
 function bytesToHex(bytes) {
-  return Array.from(bytes)
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("");
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 function base64url(bytes) {
   let binary = "";
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 async function verifyPassword(password, storedHash) {
   try {
     const parts = storedHash.split("$");
-
-    if (parts.length !== 4 || parts[0] !== "pbkdf2") {
-      return false;
-    }
+    if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
 
     const iterations = Number(parts[1]);
-    const saltHex = parts[2];
-    const expectedHash = parts[3];
-
-    if (
-      !Number.isInteger(iterations) ||
-      iterations < 1 ||
-      iterations > 2000000
-    ) {
-      return false;
-    }
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 2000000) return false;
 
     const key = await crypto.subtle.importKey(
       "raw",
@@ -56,18 +32,14 @@ async function verifyPassword(password, storedHash) {
       ["deriveBits"]
     );
 
-    const derivedBits = await crypto.subtle.deriveBits(
-      {
-        name: "PBKDF2",
-        salt: hexToBytes(saltHex),
-        iterations,
-        hash: "SHA-256"
-      },
-      key,
-      256
-    );
+    const derivedBits = await crypto.subtle.deriveBits({
+      name: "PBKDF2",
+      salt: hexToBytes(parts[2]),
+      iterations,
+      hash: "SHA-256"
+    }, key, 256);
 
-    return bytesToHex(new Uint8Array(derivedBits)) === expectedHash;
+    return bytesToHex(new Uint8Array(derivedBits)) === parts[3];
   } catch {
     return false;
   }
@@ -80,9 +52,7 @@ async function createSession(username, role, env) {
     exp: Date.now() + 8 * 60 * 60 * 1000
   };
 
-  const encodedPayload = base64url(
-    new TextEncoder().encode(JSON.stringify(payload))
-  );
+  const encodedPayload = base64url(new TextEncoder().encode(JSON.stringify(payload)));
 
   const secretKey = await crypto.subtle.importKey(
     "raw",
@@ -131,19 +101,23 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    // প্রথমে পুরোনো Admin অ্যাকাউন্ট যাচাই
+    // Admin Login
     const admin = await env.DB.prepare(`
-      SELECT id, username, password_hash, role, school_id
+      SELECT id, username, password_hash, role, school_id, status
       FROM admins
       WHERE username = ?
       LIMIT 1
     `).bind(username).first();
 
     if (admin) {
-      const passwordOK = await verifyPassword(
-        password,
-        admin.password_hash
-      );
+      if (admin.status !== "active") {
+        return jsonResponse({
+          success: false,
+          message: "আপনার Admin অ্যাকাউন্ট স্থগিত রয়েছে। Super Admin-এর সঙ্গে যোগাযোগ করুন।"
+        }, 403);
+      }
+
+      const passwordOK = await verifyPassword(password, admin.password_hash);
 
       if (!passwordOK) {
         return jsonResponse({
@@ -170,10 +144,8 @@ export async function onRequestPost({ request, env }) {
         }
 
         const school = await env.DB.prepare(`
-          SELECT id, status
-          FROM schools
-          WHERE id = ?
-          LIMIT 1
+          SELECT id, status FROM schools
+          WHERE id = ? LIMIT 1
         `).bind(admin.school_id).first();
 
         if (!school || school.status !== "approved") {
@@ -189,11 +161,7 @@ export async function onRequestPost({ request, env }) {
         }, 403);
       }
 
-      const session = await createSession(
-        admin.username,
-        role,
-        env
-      );
+      const session = await createSession(admin.username, role, env);
 
       return jsonResponse({
         success: true,
@@ -201,12 +169,11 @@ export async function onRequestPost({ request, env }) {
         role,
         school_id: admin.school_id
       }, 200, {
-        "Set-Cookie":
-          `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
+        "Set-Cookie": `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
       });
     }
 
-    // Admin না হলে Teacher / Student অ্যাকাউন্ট যাচাই
+    // Teacher / Student Login
     const account = await env.DB.prepare(`
       SELECT id, username, password_hash, role,
              school_id, teacher_id, student_id, status
@@ -236,10 +203,7 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
-    const passwordOK = await verifyPassword(
-      password,
-      account.password_hash
-    );
+    const passwordOK = await verifyPassword(password, account.password_hash);
 
     if (!passwordOK) {
       return jsonResponse({
@@ -299,11 +263,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    const session = await createSession(
-      account.username,
-      account.role,
-      env
-    );
+    const session = await createSession(account.username, account.role, env);
 
     return jsonResponse({
       success: true,
@@ -313,8 +273,7 @@ export async function onRequestPost({ request, env }) {
       school_name: school.school_name,
       profile
     }, 200, {
-      "Set-Cookie":
-        `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
+      "Set-Cookie": `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800`
     });
 
   } catch (error) {
