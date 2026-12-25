@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>হাজিরা ব্যবস্থাপনা | School Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;color:#172b4d;font-family:'Hind Siliguri',sans-serif}
+header{background:linear-gradient(120deg,#102c50,#1769aa);color:white;padding:20px}
+header h2{margin:0}
+header p{margin:5px 0 0;color:#dbeafe}
+.container{max-width:1150px;margin:auto;padding:18px}
+.card{background:white;border:1px solid #e5edf6;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 16px #12345a0b}
+button{border:0;background:#1769aa;color:white;padding:10px 15px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.back{background:#64748b}
+.refresh,.save{background:#16834a}
+.danger{background:#dc3545}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px;font-family:inherit;font-size:15px;background:white}
+label{font-weight:600;font-size:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:15px 0}
+.stat{background:#f1f6fc;border:1px solid #e2e8f0;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:23px;margin-top:5px}
+.stat small{color:#64748b}
+.message{margin:12px 0;color:#1769aa;font-weight:600;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:650px;border-collapse:collapse;margin-top:12px}
+th,td{padding:10px;border:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{background:#12345a;color:white}
+.badge{display:inline-block;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700}
+.present{background:#dcfce7;color:#166534}
+.absent{background:#fee2e2;color:#b91c1c}
+.leave{background:#fef3c7;color:#92400e}
+.pending{background:#e2e8f0;color:#475569}
+.batch{border:1px solid #dbe3ed;border-radius:10px;padding:13px;margin:10px 0;background:#fff}
+.batch h3{margin:0 0 7px;color:#174477}
+.batch p{margin:4px 0;color:#64748b;font-size:14px}
+.batch button{margin-top:8px}
+.hidden{display:none}
+@media(max-width:600px){.container{padding:10px}.card{padding:13px}header h2{font-size:21px}}
+</style>
+</head>
+<body>
+
+<header>
+ <h2>📋 হাজিরা ব্যবস্থাপনা</h2>
+ <p>শিক্ষার্থী ও শিক্ষকদের উপস্থিতি পর্যবেক্ষণ ও সংশোধন</p>
+</header>
+
+<div class="container">
+
+ <div class="card">
+  <button class="back" onclick="location.href='/school-admin.html'">← Dashboard</button>
+  <button class="refresh" onclick="loadReport()">রিফ্রেশ</button>
+  <h3>হাজিরা রিপোর্ট খুঁজুন</h3>
+
+  <div class="filters">
+   <div>
+    <label>তারিখ</label>
+    <input type="date" id="attendanceDate">
+   </div>
+   <div>
+    <label>শ্রেণি</label>
+    <select id="classFilter">
+     <option value="">সকল শ্রেণি</option>
+     <option value="6">ষষ্ঠ</option>
+     <option value="7">সপ্তম</option>
+     <option value="8">অষ্টম</option>
+     <option value="9">নবম</option>
+     <option value="10">দশম</option>
+    </select>
+   </div>
+   <div>
+    <label>সেশন</label>
+    <select id="sessionFilter">
+     <option value="">সকল সেশন</option>
+     <option value="first">প্রথম সেশন</option>
+     <option value="second">দ্বিতীয় সেশন</option>
+    </select>
+   </div>
+  </div>
+  <button onclick="loadReport()">রিপোর্ট দেখুন</button>
+  <div class="message" id="reportMessage"></div>
+ </div>
+
+ <div class="card">
+  <h3>📊 হাজিরার সারসংক্ষেপ</h3>
+  <div class="stats">
+   <div class="stat"><small>মোট জমা</small><strong id="totalBatches">0</strong></div>
+   <div class="stat"><small>মোট শিক্ষার্থী</small><strong id="totalStudents">0</strong></div>
+   <div class="stat"><small>উপস্থিত</small><strong id="totalPresent">0</strong></div>
+   <div class="stat"><small>অনুপস্থিত</small><strong id="totalAbsent">0</strong></div>
+   <div class="stat"><small>ছুটি</small><strong id="totalLeave">0</strong></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>📚 শ্রেণিভিত্তিক হাজিরা</h3>
+  <p>যে শ্রেণির হাজিরা জমা হয়েছে সেটি খুলে শিক্ষার্থীদের তথ্য দেখুন।</p>
+  <div id="batchList"></div>
+ </div>
+
+ <div class="card hidden" id="studentCard">
+  <button class="back" onclick="closeStudentList()">← তালিকায় ফিরুন</button>
+  <h3 id="studentHeading">শিক্ষার্থীদের হাজিরা</h3>
+  <div class="message" id="studentMessage"></div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Student ID</th>
+      <th>শিক্ষার্থীর নাম</th>
+      <th>অবস্থা</th>
+      <th>মন্তব্য</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>🏫 হাজিরার নিয়ম</h3>
+  <div class="message" id="settingsMessage">স্কুলের হাজিরার সেটিংস রিপোর্টের সঙ্গে পাওয়া গেলে এখানে দেখানো হবে।</div>
+  <div id="settingsInfo"></div>
+ </div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let currentBatches=[];
+let currentBatch=null;
+let currentStudents=[];
+
+function localDate(){
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,'0');
+ const day=String(d.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+day;
+}
+
+async function api(url,options={}){
+ const response=await fetch(url,{
+  credentials:'same-origin',
+  cache:'no-store',
+  ...options
+ });
+ let data={};
+ try{data=await response.json();}catch(e){}
+ if(response.status===401||response.status===403){
+  location.href='/school-admin-login.html';
+  throw new Error('লগইন সেশন শেষ হয়েছে। আবার লগইন করুন।');
+ }
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||'অনুরোধ সম্পন্ন হয়নি।');
+ }
+ return data;
+}
+
+function sessionName(value){
+ return value==='first'?'প্রথম সেশন':value==='second'?'দ্বিতীয় সেশন':value||'-';
+}
+
+function statusName(value){
+ return value==='present'?'উপস্থিত':value==='absent'?'অনুপস্থিত':value==='leave'?'ছুটি':value||'-';
+}
+
+function statusBadge(value){
+ const span=document.createElement('span');
+ span.className='badge '+(value==='present'?'present':value==='absent'?'absent':value==='leave'?'leave':'pending');
+ span.textContent=statusName(value);
+ return span;
+}
+
+async function loadReport(){
+ const date=$('attendanceDate').value;
+ if(!date){$('reportMessage').textContent='তারিখ নির্বাচন করুন।';return;}
+
+ $('reportMessage').textContent='রিপোর্ট লোড হচ্ছে...';
+ $('batchList').innerHTML='';
+ $('studentCard').classList.add('hidden');
+
+ const params=new URLSearchParams({date});
+ if($('classFilter').value)params.set('class',$('classFilter').value);
+ if($('sessionFilter').value)params.set('session',$('sessionFilter').value);
+
+ try{
+  const data=await api('/api/admin/student-attendance-report?'+params.toString());
+
+  currentBatches=data.batches||[];
+
+  const summary=data.summary||{};
+  $('totalBatches').textContent=summary.total_batches??currentBatches.length;
+  $('totalStudents').textContent=summary.total_students??0;
+  $('totalPresent').textContent=summary.present??0;
+  $('totalAbsent').textContent=summary.absent??0;
+  $('totalLeave').textContent=summary.leave??0;
+
+  const school=data.school||{};
+  $('reportMessage').textContent=(school.school_name||'স্কুল')+
+   (school.eiin?' | EIIN: '+school.eiin:'')+' | '+date;
+
+  renderBatches(data);
+  renderSettings(data.attendance_settings||{});
+ }catch(e){
+  $('reportMessage').textContent='রিপোর্ট লোড হয়নি: '+e.message;
+ }
+}
+
+function renderSettings(settings){
+ const box=$('settingsInfo');
+ box.innerHTML='';
+ const values=[
+  ['স্কুল শুরুর সময়',settings.school_start_time||'-'],
+  ['অর্ধদিবসের সময়',settings.half_time||'-'],
+  ['দেরির সময়সীমা',settings.late_after_minutes!=null?settings.late_after_minutes+' মিনিট':'-']
+ ];
+ values.forEach(([label,value])=>{
+  const p=document.createElement('p');
+  p.textContent=label+': '+value;
+  box.append(p);
+ });
+}
+
+function renderBatches(data){
+ const list=$('batchList');
+ list.innerHTML='';
+
+ const batches=data.batches||[];
+ const classStatus=data.class_status||[];
+
+ if(!batches.length&&!classStatus.length){
+  list.textContent='এই তারিখে কোনো হাজিরার তথ্য পাওয়া যায়নি।';
+  return;
+ }
+
+ batches.forEach(batch=>{
+  const card=document.createElement('div');
+  card.className='batch';
+
+  const heading=document.createElement('h3');
+  heading.textContent='শ্রেণি '+batch.class_name+
+   (batch.section?' | শাখা '+batch.section:'')+
+   (batch.group_name?' | '+batch.group_name:'');
+  card.append(heading);
+
+  const details=document.createElement('p');
+  details.textContent=sessionName(batch.session)+
+   ' | জমার সময়: '+(batch.submitted_at||'-')+
+   ' | শিক্ষক: '+(batch.teacher_name||batch.submitted_by_teacher_id||'-');
+  card.append(details);
+
+  const counts=document.createElement('p');
+  counts.textContent='মোট: '+(batch.total_students??0)+
+   ' | উপস্থিত: '+(batch.present??0)+
+   ' | অনুপস্থিত: '+(batch.absent??0)+
+   ' | ছুটি: '+(batch.leave??0);
+  card.append(counts);
+
+  const btn=document.createElement('button');
+  btn.textContent='শিক্ষার্থীদের হাজিরা দেখুন';
+  btn.onclick=()=>loadBatch(batch);
+  card.append(btn);
+
+  list.append(card);
+ });
+
+ classStatus.forEach(item=>{
+  if(item.submitted) return;
+
+  const card=document.createElement('div');
+  card.className='batch';
+
+  const heading=document.createElement('h3');
+  heading.textContent='শ্রেণি '+item.class_name+
+   (item.section?' | শাখা '+item.section:'')+
+   (item.group_name?' | '+item.group_name:'');
+  card.append(heading);
+
+  const info=document.createElement('p');
+  info.textContent=sessionName(item.session)+' — হাজিরা এখনো জমা হয়নি।';
+  card.append(info);
+
+  const badge=document.createElement('span');
+  badge.className='badge pending';
+  badge.textContent='জমা হয়নি';
+  card.append(badge);
+
+  list.append(card);
+ });
+}
+
+async function loadBatch(batch){
+ currentBatch=batch;
+ $('studentCard').classList.remove('hidden');
+ $('studentHeading').textContent='শ্রেণি '+batch.class_name+
+  ' | '+sessionName(batch.session);
+ $('studentMessage').textContent='শিক্ষার্থীদের তথ্য লোড হচ্ছে...';
+ $('studentTable').innerHTML='';
+ $('studentCard').scrollIntoView({behavior:'smooth'});
+
+ try{
+  const date=$('attendanceDate').value;
+  const data=await api('/api/admin/student-attendance-report?date='+
+   encodeURIComponent(date)+'&batch_id='+encodeURIComponent(batch.id));
+
+  currentStudents=data.students||[];
+  renderStudents();
+
+  $('studentMessage').textContent=currentStudents.length+
+   ' জন শিক্ষার্থীর তথ্য পাওয়া গেছে।';
+ }catch(e){
+  $('studentMessage').textContent='তালিকা লোড হয়নি: '+e.message;
+ }
+}
+
+function renderStudents(){
+ const body=$('studentTable');
+ body.innerHTML='';
+
+ if(!currentStudents.length){
+  const tr=document.createElement('tr');
+  const td=document.createElement('td');
+  td.colSpan=5;
+  td.textContent='এই হাজিরার তালিকায় কোনো শিক্ষার্থী পাওয়া যায়নি।';
+  tr.append(td);
+  body.append(tr);
+  return;
+ }
+
+ currentStudents.forEach(student=>{
+  const tr=document.createElement('tr');
+
+  const uid=document.createElement('td');
+  uid.textContent=student.student_uid||'-';
+  tr.append(uid);
+
+  const name=document.createElement('td');
+  name.textContent=student.student_name||'-';
+  tr.append(name);
+
+  const status=document.createElement('td');
+  status.append(statusBadge(student.status));
+  tr.append(status);
+
+  const remarks=document.createElement('td');
+  remarks.textContent=student.remarks||'-';
+  tr.append(remarks);
+
+  const action=document.createElement('td');
+  const edit=document.createElement('button');
+  edit.className='small-btn';
+  edit.textContent='সংশোধন';
+  edit.onclick=()=>editAttendance(student);
+  action.append(edit);
+  tr.append(action);
+
+  body.append(tr);
+ });
+}
+
+async function editAttendance(student){
+ const recordId=student.record_id??student.id;
+ if(!recordId){
+  alert('এই রেকর্ডের ID পাওয়া যায়নি। API-এর তথ্য যাচাই করতে হবে।');
+  return;
+ }
+
+ const newStatus=prompt(
+  'নতুন অবস্থা লিখুন:\n\npresent = উপস্থিত\nabsent = অনুপস্থিত\nleave = ছুটি',
+  student.status||'present'
+ );
+ if(newStatus===null)return;
+
+ const status=newStatus.trim().toLowerCase();
+ if(!['present','absent','leave'].includes(status)){
+  alert('সঠিক অবস্থা লিখুন: present, absent অথবা leave');
+  return;
+ }
+
+ const remarks=prompt('মন্তব্য (না থাকলে ফাঁকা রাখুন):',student.remarks||'');
+ if(remarks===null)return;
+
+ if(!confirm('এই শিক্ষার্থীর হাজিরা সংশোধন করবেন?'))return;
+
+ try{
+  await api('/api/admin/student-attendance-report',{
+   method:'PUT',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    record_id:Number(recordId),
+    status,
+    remarks
+   })
+  });
+
+  student.status=status;
+  student.remarks=remarks;
+  renderStudents();
+  $('studentMessage').textContent='হাজিরা সংশোধন হয়েছে।';
+  await loadReport();
+ }catch(e){
+  alert('সংশোধন হয়নি: '+e.message);
+ }
+}
+
+function closeStudentList(){
+ $('studentCard').classList.add('hidden');
+ currentBatch=null;
+}
+
+$('attendanceDate').value=localDate();
+loadReport();
+</script>
+</body>
+</html>
