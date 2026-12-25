@@ -67,10 +67,17 @@ th{background:#12345a;color:white}
 .promotion-table{min-width:850px}
 .hold-row{background:#fff8f8}
 .promote-row{background:#f5fff8}
+.credential-box{display:none;background:#effaf3;border:1px solid #86d6a1;border-radius:12px;padding:16px;margin:15px 0;max-width:600px}
+.credential-box h3{margin-top:0;color:#166534}
+.credential-value{background:white;border:1px solid #bbdfc6;padding:12px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
+.credential-value strong{display:block;color:#64748b;font-size:13px}
+.credential-value span{font-size:21px;font-weight:800;color:#12345a;letter-spacing:1px}
+.credential-note{font-size:13px;color:#166534}
 @media(max-width:600px){
  .container{padding:11px}
  .welcome,.card,.section{padding:15px}
  header h2{font-size:21px}
+ .credential-value span{font-size:19px}
 }
 </style>
 </head>
@@ -95,84 +102,72 @@ th{background:#12345a;color:white}
 </div>
 
 <div class="grid" id="dashboard">
-
 <div class="card">
  <div class="card-icon">📝</div>
  <h3>ভর্তি ব্যবস্থাপনা</h3>
  <p>ভর্তি আবেদন দেখুন ও পরিচালনা করুন।</p>
  <button onclick="openPage('admission')">আবেদন দেখুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">💳</div>
  <h3>ভর্তি ফি নির্ধারণ</h3>
  <p>শ্রেণিভিত্তিক ভর্তি ফি নির্ধারণ করুন।</p>
  <button onclick="openPage('admissionFees')">ফি নির্ধারণ</button>
 </div>
-
 <div class="card">
  <div class="card-icon">🎓</div>
  <h3>শিক্ষার্থী ব্যবস্থাপনা</h3>
  <p>শিক্ষার্থী ও Login Account পরিচালনা করুন।</p>
  <button onclick="openPage('students')">খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">📈</div>
  <h3>শ্রেণি উন্নীতকরণ</h3>
  <p>শিক্ষার্থীদের পরবর্তী শ্রেণিতে উন্নীত করুন এবং আগের শ্রেণির ইতিহাস সংরক্ষণ করুন।</p>
  <button onclick="openPage('promotion')">উন্নীতকরণ খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">👨‍🏫</div>
  <h3>শিক্ষক ব্যবস্থাপনা</h3>
  <p>শিক্ষক ও কর্মচারীদের তথ্য পরিচালনা করুন।</p>
  <button onclick="openPage('teachers')">খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">📅</div>
  <h3>ক্লাস রুটিন ব্যবস্থাপনা</h3>
  <p>শ্রেণি, গ্রুপ ও পিরিয়ড অনুযায়ী রুটিন তৈরি, পরিবর্তন ও মুছে ফেলুন।</p>
  <button onclick="location.href='/class-routine-manage.html'">রুটিন ব্যবস্থাপনা খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">📋</div>
  <h3>হাজিরা</h3>
  <p>শিক্ষক ও শিক্ষার্থীদের উপস্থিতি।</p>
  <button onclick="openPage('attendance')">খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">📚</div>
  <h3>পরীক্ষা ও ফলাফল</h3>
  <p>পরীক্ষা এবং ফলাফল ব্যবস্থাপনা।</p>
  <button onclick="openPage('exams')">খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">💰</div>
  <h3>ফি ও পেমেন্ট</h3>
  <p>শিক্ষার্থীদের ফি ব্যবস্থাপনা।</p>
  <button onclick="openPage('fees')">খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">📢</div>
  <h3>নোটিশ</h3>
  <p>স্কুলের নোটিশ প্রকাশ ও পরিচালনা।</p>
  <button onclick="openPage('notices')">খুলুন</button>
 </div>
-
 <div class="card">
  <div class="card-icon">🏫</div>
  <h3>স্কুল প্রোফাইল</h3>
  <p>স্কুলের নাম, ঠিকানা, লোগো ও ব্যানার।</p>
  <button onclick="openPage('profile')">খুলুন</button>
 </div>
-
 </div>
 
 <div class="section" id="admissionBox">
@@ -193,10 +188,7 @@ th{background:#12345a;color:white}
  <button class="filter-btn" id="filterUnpaid" onclick="setAdmissionFilter('unpaid')">Unpaid</button>
 </div>
 <div class="action-bar">
- <label>
-  <input type="checkbox" id="selectAllUnpaid" style="width:18px;margin:0" onchange="toggleSelectAll(this.checked)">
-  Unpaid সব নির্বাচন
- </label>
+ <label><input type="checkbox" id="selectAllUnpaid" style="width:18px;margin:0" onchange="toggleSelectAll(this.checked)"> Unpaid সব নির্বাচন</label>
  <span id="selectedCount">০টি নির্বাচিত</span>
  <button class="danger" id="bulkDeleteButton" onclick="deleteSelectedApplications()" disabled>নির্বাচিত Delete</button>
 </div>
@@ -218,9 +210,7 @@ th{background:#12345a;color:white}
  <label>শিক্ষাবর্ষ</label>
  <select id="feeYear"><option value="2027">২০২৭</option><option value="2028">২০২৮</option></select>
  <label>শ্রেণি</label>
- <select id="feeClass">
-  <option value="6">ষষ্ঠ</option><option value="7">সপ্তম</option><option value="8">অষ্টম</option><option value="9">নবম</option><option value="10">দশম</option>
- </select>
+ <select id="feeClass"><option value="6">ষষ্ঠ</option><option value="7">সপ্তম</option><option value="8">অষ্টম</option><option value="9">নবম</option><option value="10">দশম</option></select>
  <div id="feeGroupBox" style="display:none">
   <label>বিভাগ</label>
   <select id="feeGroup"><option value="Science">Science</option><option value="Humanities">Humanities</option><option value="Commerce">Commerce</option><option value="Vocational">Vocational</option></select>
@@ -241,6 +231,7 @@ th{background:#12345a;color:white}
 <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
 <div class="message" id="studentMessage"></div>
 <button class="save" onclick="newStudentForm()">+ নতুন শিক্ষার্থী যোগ করুন</button>
+
 <form id="studentForm" class="form-box" style="display:none">
  <h3 id="studentFormTitle">নতুন শিক্ষার্থী</h3>
  <input type="hidden" id="studentId">
@@ -258,15 +249,36 @@ th{background:#12345a;color:white}
  <label>মোবাইল</label><input id="stMobile">
  <label>ঠিকানা</label><textarea id="stAddress"></textarea>
  <label>রেজিস্ট্রেশন নম্বর</label><input id="stReg">
- <div id="accountFields">
-  <label>Login Username</label><input id="stUsername" required>
-  <label>Login Password (কমপক্ষে ৮ অক্ষর)</label><input id="stPassword" type="password" minlength="8" required>
+
+ <div id="accountFields" class="notice">
+  <strong>Login Account স্বয়ংক্রিয়ভাবে তৈরি হবে।</strong>
+  <p>শিক্ষার্থীর জন্য সিস্টেম নিজে ৮ সংখ্যার Unique Student ID এবং একটি নিরাপদ প্রাথমিক Password তৈরি করবে।</p>
+  <p>Student ID-ই হবে Login Username।</p>
  </div>
- <button class="save" id="studentSaveButton">সংরক্ষণ করুন</button>
+
+ <button class="save" id="studentSaveButton">সংরক্ষণ ও Account তৈরি করুন</button>
  <button type="button" class="back" onclick="cancelStudentForm()">বাতিল</button>
 </form>
+
+<div class="credential-box" id="credentialBox">
+ <h3>✅ শিক্ষার্থী ও Login Account তৈরি হয়েছে</h3>
+ <p>নিচের তথ্য শিক্ষার্থীকে দিন। Password নিরাপদে সংরক্ষণ করুন।</p>
+ <div class="credential-value">
+  <strong>Unique Student ID / Login Username</strong>
+  <span id="createdStudentUID"></span>
+  <button type="button" class="small-btn" onclick="copyCredential('createdStudentUID')">ID Copy</button>
+ </div>
+ <div class="credential-value">
+  <strong>Initial Login Password</strong>
+  <span id="createdStudentPassword"></span>
+  <button type="button" class="small-btn" onclick="copyCredential('createdStudentPassword')">Password Copy</button>
+ </div>
+ <p class="credential-note">গুরুত্বপূর্ণ: এই Password শিক্ষার্থীকে দেওয়ার পর নিরাপদে সংরক্ষণ করুন। পরে Password Reset করা যাবে।</p>
+ <button type="button" onclick="hideCredentials()">বন্ধ করুন</button>
+</div>
+
 <div class="table-wrap">
-<table><thead><tr><th>নাম</th><th>শ্রেণি</th><th>গ্রুপ</th><th>রোল</th><th>Username</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentTable"></tbody></table>
+<table><thead><tr><th>নাম</th><th>শ্রেণি</th><th>গ্রুপ</th><th>রোল</th><th>Student ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentTable"></tbody></table>
 </div>
 </div>
 
@@ -278,26 +290,9 @@ th{background:#12345a;color:white}
 <strong>সতর্কতা:</strong> উন্নীতকরণ সম্পন্ন হলে শিক্ষার্থীর বর্তমান শ্রেণি ও রোল পরিবর্তন হবে। আগের শ্রেণি, গ্রুপ ও রোলের তথ্য ইতিহাসে সংরক্ষিত থাকবে। একই শিক্ষার্থীকে একই শিক্ষাবর্ষে দ্বিতীয়বার উন্নীত করা যাবে না।
 </div>
 <div class="promotion-controls">
- <div>
-  <label>যে শিক্ষাবর্ষের ফল অনুযায়ী উন্নীত করবেন</label>
-  <select id="promotionYear">
-   <option value="2026">২০২৬</option>
-   <option value="2027">২০২৭</option>
-   <option value="2028">২০২৮</option>
-  </select>
- </div>
- <div>
-  <label>বর্তমান শ্রেণি</label>
-  <select id="promotionClass">
-   <option value="6">ষষ্ঠ শ্রেণি</option>
-   <option value="7">সপ্তম শ্রেণি</option>
-   <option value="8">অষ্টম শ্রেণি</option>
-   <option value="9">নবম শ্রেণি</option>
-  </select>
- </div>
- <div style="display:flex;align-items:end">
-  <button class="refresh" style="width:100%" onclick="loadPromotionStudents()">শিক্ষার্থী লোড করুন</button>
- </div>
+ <div><label>যে শিক্ষাবর্ষের ফল অনুযায়ী উন্নীত করবেন</label><select id="promotionYear"><option value="2026">২০২৬</option><option value="2027">২০২৭</option><option value="2028">২০২৮</option></select></div>
+ <div><label>বর্তমান শ্রেণি</label><select id="promotionClass"><option value="6">ষষ্ঠ শ্রেণি</option><option value="7">সপ্তম শ্রেণি</option><option value="8">অষ্টম শ্রেণি</option><option value="9">নবম শ্রেণি</option></select></div>
+ <div style="display:flex;align-items:end"><button class="refresh" style="width:100%" onclick="loadPromotionStudents()">শিক্ষার্থী লোড করুন</button></div>
 </div>
 <div class="stats">
  <div class="stat"><small>মোট শিক্ষার্থী</small><strong id="promotionTotal">0</strong></div>
@@ -307,9 +302,7 @@ th{background:#12345a;color:white}
 <div class="message" id="promotionMessage">প্রথমে শিক্ষাবর্ষ ও বর্তমান শ্রেণি নির্বাচন করে শিক্ষার্থী লোড করুন।</div>
 <div class="table-wrap">
 <table class="promotion-table">
-<thead>
-<tr><th>শিক্ষার্থীর নাম</th><th>বর্তমান শ্রেণি</th><th>বর্তমান গ্রুপ</th><th>বর্তমান রোল</th><th>সিদ্ধান্ত</th><th>নতুন রোল</th><th>নতুন গ্রুপ</th></tr>
-</thead>
+<thead><tr><th>শিক্ষার্থীর নাম</th><th>বর্তমান শ্রেণি</th><th>বর্তমান গ্রুপ</th><th>বর্তমান রোল</th><th>সিদ্ধান্ত</th><th>নতুন রোল</th><th>নতুন গ্রুপ</th></tr></thead>
 <tbody id="promotionTable"></tbody>
 </table>
 </div>
@@ -533,7 +526,8 @@ function renderStudents(){
  if(!students.length){body.innerHTML='<tr><td colspan="7">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';return;}
  students.forEach(s=>{
   let tr=document.createElement('tr');
-  [s.student_name,s.class,groupLabel(s.group_name),s.roll_no,s.username||'-'].forEach(v=>{let td=document.createElement('td');td.textContent=v??'';tr.append(td);});
+  const studentUID=s.student_uid||s.username||'-';
+  [s.student_name,s.class,groupLabel(s.group_name),s.roll_no,studentUID].forEach(v=>{let td=document.createElement('td');td.textContent=v??'';tr.append(td);});
   let td=document.createElement('td');let badge=document.createElement('span');badge.className='status '+(s.status==='active'?'active':'inactive');badge.textContent=s.status||'active';td.append(badge);tr.append(td);
   td=document.createElement('td');
   const btn=(txt,fn,cls='small-btn')=>{let b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;td.append(b);};
@@ -550,50 +544,165 @@ function updateStudentGroup(){
 $('stClass').addEventListener('change',updateStudentGroup);
 
 function newStudentForm(){
- $('studentForm').reset();$('studentId').value='';$('studentFormTitle').textContent='নতুন শিক্ষার্থী';$('accountFields').style.display='block';$('stUsername').required=true;$('stPassword').required=true;updateStudentGroup();$('studentForm').style.display='block';
+ $('studentForm').reset();
+ $('studentId').value='';
+ $('studentFormTitle').textContent='নতুন শিক্ষার্থী';
+ $('accountFields').style.display='block';
+ $('studentSaveButton').textContent='সংরক্ষণ ও Account তৈরি করুন';
+ $('studentSaveButton').disabled=false;
+ $('credentialBox').style.display='none';
+ updateStudentGroup();
+ $('studentForm').style.display='block';
 }
+
 function cancelStudentForm(){$('studentForm').style.display='none';}
 
 function editStudent(s){
- $('studentForm').style.display='block';$('studentFormTitle').textContent='শিক্ষার্থীর তথ্য পরিবর্তন';$('studentId').value=s.id;
- $('stName').value=s.student_name||'';$('stFather').value=s.father_name||'';$('stMother').value=s.mother_name||'';$('stDob').value=s.date_of_birth||'';
- $('stClass').value=String(s.class||'6');updateStudentGroup();$('stGroup').value=s.group_name||'';
- $('stRoll').value=s.roll_no||'';$('stMobile').value=s.mobile||'';$('stAddress').value=s.address||'';$('stReg').value=s.registration_no||'';
- $('accountFields').style.display='none';$('stUsername').required=false;$('stPassword').required=false;$('studentForm').scrollIntoView({behavior:'smooth'});
+ $('studentForm').style.display='block';
+ $('studentFormTitle').textContent='শিক্ষার্থীর তথ্য পরিবর্তন';
+ $('studentId').value=s.id;
+ $('stName').value=s.student_name||'';
+ $('stFather').value=s.father_name||'';
+ $('stMother').value=s.mother_name||'';
+ $('stDob').value=s.date_of_birth||'';
+ $('stClass').value=String(s.class||'6');
+ updateStudentGroup();
+ $('stGroup').value=s.group_name||'';
+ $('stRoll').value=s.roll_no||'';
+ $('stMobile').value=s.mobile||'';
+ $('stAddress').value=s.address||'';
+ $('stReg').value=s.registration_no||'';
+ $('accountFields').style.display='none';
+ $('studentSaveButton').textContent='তথ্য আপডেট করুন';
+ $('studentSaveButton').disabled=false;
+ $('credentialBox').style.display='none';
+ $('studentForm').scrollIntoView({behavior:'smooth'});
+}
+
+function showCredentials(data){
+ const uid=data.student_uid||data.username||(data.student&&data.student.student_uid)||(data.student&&data.student.username);
+ const password=data.initial_password||data.generated_password;
+ if(!uid||!password){
+  $('studentMessage').textContent='শিক্ষার্থী তৈরি হয়েছে, কিন্তু API থেকে Login তথ্য পাওয়া যায়নি। তালিকা রিফ্রেশ করে Student ID যাচাই করুন।';
+  return;
+ }
+ $('createdStudentUID').textContent=uid;
+ $('createdStudentPassword').textContent=password;
+ $('credentialBox').style.display='block';
+ $('credentialBox').scrollIntoView({behavior:'smooth'});
+}
+
+function hideCredentials(){
+ $('credentialBox').style.display='none';
+}
+
+async function copyCredential(id){
+ const value=$(id).textContent;
+ try{
+  await navigator.clipboard.writeText(value);
+  alert('Copy হয়েছে।');
+ }catch(e){
+  const temp=document.createElement('textarea');
+  temp.value=value;
+  document.body.appendChild(temp);
+  temp.select();
+  document.execCommand('copy');
+  temp.remove();
+  alert('Copy হয়েছে।');
+ }
 }
 
 $('studentForm').onsubmit=async e=>{
- e.preventDefault();let id=$('studentId').value;let cls=$('stClass').value;let group=(cls==='9'||cls==='10')?$('stGroup').value:'';
- if((cls==='9'||cls==='10')&&!group){$('studentMessage').textContent='নবম ও দশম শ্রেণির জন্য গ্রুপ নির্বাচন করুন।';return;}
- let body={student_name:$('stName').value.trim(),father_name:$('stFather').value.trim(),mother_name:$('stMother').value.trim(),date_of_birth:$('stDob').value,class:cls,group_name:group,roll_no:$('stRoll').value.trim(),mobile:$('stMobile').value.trim(),address:$('stAddress').value.trim(),registration_no:$('stReg').value.trim()};
- if(!id){body.username=$('stUsername').value.trim();body.password=$('stPassword').value;}
- let btn=$('studentSaveButton');btn.disabled=true;
- try{await api('/api/admin/students',{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(id?{...body,id:Number(id)}:body)});$('studentMessage').textContent=id?'শিক্ষার্থীর তথ্য আপডেট হয়েছে।':'শিক্ষার্থী ও Login Account তৈরি হয়েছে।';cancelStudentForm();await loadStudents();}
- catch(err){$('studentMessage').textContent=err.message;}
- btn.disabled=false;
+ e.preventDefault();
+ let id=$('studentId').value;
+ let cls=$('stClass').value;
+ let group=(cls==='9'||cls==='10')?$('stGroup').value:'';
+ if((cls==='9'||cls==='10')&&!group){
+  $('studentMessage').textContent='নবম ও দশম শ্রেণির জন্য গ্রুপ নির্বাচন করুন।';
+  return;
+ }
+
+ let body={
+  student_name:$('stName').value.trim(),
+  father_name:$('stFather').value.trim(),
+  mother_name:$('stMother').value.trim(),
+  date_of_birth:$('stDob').value,
+  class:cls,
+  group_name:group,
+  roll_no:$('stRoll').value.trim(),
+  mobile:$('stMobile').value.trim(),
+  address:$('stAddress').value.trim(),
+  registration_no:$('stReg').value.trim()
+ };
+
+ let btn=$('studentSaveButton');
+ btn.disabled=true;
+ btn.textContent=id?'আপডেট হচ্ছে...':'Student ID ও Password তৈরি হচ্ছে...';
+
+ try{
+  const result=await api('/api/admin/students',{
+   method:id?'PUT':'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(id?{...body,id:Number(id)}:body)
+  });
+
+  if(id){
+   $('studentMessage').textContent='শিক্ষার্থীর তথ্য আপডেট হয়েছে।';
+   cancelStudentForm();
+   await loadStudents();
+  }else{
+   $('studentMessage').textContent='শিক্ষার্থী ও Login Account তৈরি হয়েছে।';
+   $('studentForm').reset();
+   $('studentForm').style.display='none';
+   $('studentId').value='';
+   $('studentSaveButton').textContent='সংরক্ষণ ও Account তৈরি করুন';
+   showCredentials(result);
+   await loadStudents();
+  }
+ }catch(err){
+  $('studentMessage').textContent=err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent=id?'তথ্য আপডেট করুন':'সংরক্ষণ ও Account তৈরি করুন';
+ }
 };
 
 async function changeStudentStatus(s){
- const status=s.status==='active'?'inactive':'active';if(!confirm('শিক্ষার্থীর অ্যাকাউন্ট '+(status==='active'?'চালু':'বন্ধ')+' করবেন?'))return;
- try{await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,action:'status',status})});loadStudents();}
- catch(e){alert(e.message);}
+ const status=s.status==='active'?'inactive':'active';
+ if(!confirm('শিক্ষার্থীর অ্যাকাউন্ট '+(status==='active'?'চালু':'বন্ধ')+' করবেন?'))return;
+ try{
+  await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,action:'status',status})});
+  loadStudents();
+ }catch(e){alert(e.message);}
 }
 
 async function resetStudentPassword(s){
- const password=prompt('নতুন Password লিখুন (কমপক্ষে ৮ অক্ষর):');if(password===null)return;if(password.length<8){alert('Password কমপক্ষে ৮ অক্ষরের হতে হবে।');return;}
- try{await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,action:'reset_password',password})});alert('Password Reset হয়েছে।');}
- catch(e){alert(e.message);}
+ const password=prompt('নতুন Password লিখুন (কমপক্ষে ৮ অক্ষর):');
+ if(password===null)return;
+ if(password.length<8){alert('Password কমপক্ষে ৮ অক্ষরের হতে হবে।');return;}
+ try{
+  await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,action:'reset_password',password})});
+  alert('Password Reset হয়েছে।');
+ }catch(e){alert(e.message);}
 }
 
 async function deleteStudent(s){
  if(!confirm(s.student_name+' এবং তার Login Account Delete করবেন?'))return;
- try{await api('/api/admin/students',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id})});alert('শিক্ষার্থী Delete হয়েছে।');loadStudents();}
- catch(e){alert(e.message);}
+ try{
+  await api('/api/admin/students',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id})});
+  alert('শিক্ষার্থী Delete হয়েছে।');
+  loadStudents();
+ }catch(e){alert(e.message);}
 }
 
 // CLASS PROMOTION
 function resetPromotionView(){
- promotionStudents=[];$('promotionTable').innerHTML='';$('promotionTotal').textContent='0';$('promotionPromoteCount').textContent='0';$('promotionHoldCount').textContent='0';$('promotionSaveButton').disabled=true;
+ promotionStudents=[];
+ $('promotionTable').innerHTML='';
+ $('promotionTotal').textContent='0';
+ $('promotionPromoteCount').textContent='0';
+ $('promotionHoldCount').textContent='0';
+ $('promotionSaveButton').disabled=true;
  $('promotionMessage').textContent='প্রথমে শিক্ষাবর্ষ ও বর্তমান শ্রেণি নির্বাচন করে শিক্ষার্থী লোড করুন।';
 }
 
@@ -602,14 +711,15 @@ function nextClassOf(cls){const next={'6':'7','7':'8','8':'9','9':'10'};return n
 function updatePromotionCounts(){
  const promote=promotionStudents.filter(s=>s.action==='promote').length;
  const hold=promotionStudents.filter(s=>s.action==='hold').length;
- $('promotionTotal').textContent=promotionStudents.length;$('promotionPromoteCount').textContent=promote;$('promotionHoldCount').textContent=hold;
+ $('promotionTotal').textContent=promotionStudents.length;
+ $('promotionPromoteCount').textContent=promote;
+ $('promotionHoldCount').textContent=hold;
 }
 
 async function loadPromotionStudents(){
  const cls=$('promotionClass').value;
  const year=$('promotionYear').value;
  const next=nextClassOf(cls);
-
  promotionStudents=[];
  $('promotionTable').innerHTML='';
  $('promotionTotal').textContent='0';
@@ -624,53 +734,24 @@ async function loadPromotionStudents(){
  }
 
  try{
-  const response=await fetch(
-   '/api/admin/student-promotion?class='+encodeURIComponent(cls),
-   {
-    method:'GET',
-    credentials:'same-origin',
-    cache:'no-store',
-    headers:{'Accept':'application/json'}
-   }
-  );
-
+  const response=await fetch('/api/admin/student-promotion?class='+encodeURIComponent(cls),{
+   method:'GET',credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}
+  });
   const raw=await response.text();
   let data;
-
-  try{
-   data=JSON.parse(raw);
-  }catch(e){
-   throw new Error('API JSON দেয়নি। HTTP Status: '+response.status+'. Response: '+raw.slice(0,250));
-  }
-
-  if(!response.ok||data.success===false){
-   throw new Error('HTTP '+response.status+': '+(data.message||'API অনুরোধ ব্যর্থ হয়েছে।'));
-  }
-
-  if(!Array.isArray(data.students)){
-   throw new Error('API থেকে শিক্ষার্থীর সঠিক তালিকা পাওয়া যায়নি।');
-  }
+  try{data=JSON.parse(raw);}
+  catch(e){throw new Error('API JSON দেয়নি। HTTP Status: '+response.status+'. Response: '+raw.slice(0,250));}
+  if(!response.ok||data.success===false)throw new Error('HTTP '+response.status+': '+(data.message||'API অনুরোধ ব্যর্থ হয়েছে।'));
+  if(!Array.isArray(data.students))throw new Error('API থেকে শিক্ষার্থীর সঠিক তালিকা পাওয়া যায়নি।');
 
   promotionStudents=data.students.map(s=>({
-   student_id:Number(s.id),
-   student_name:s.student_name||'',
-   class:String(s.class||cls),
-   group_name:s.group_name||'',
-   roll_no:s.roll_no||'',
-   action:'promote',
-   new_roll_no:String(s.roll_no||''),
-   new_group_name:''
+   student_id:Number(s.id),student_name:s.student_name||'',class:String(s.class||cls),
+   group_name:s.group_name||'',roll_no:s.roll_no||'',action:'promote',
+   new_roll_no:String(s.roll_no||''),new_group_name:''
   }));
-
   renderPromotionStudents();
-
-  $('promotionMessage').textContent=
-   promotionStudents.length
-   ?promotionStudents.length+' জন শিক্ষার্থী পাওয়া গেছে। প্রত্যেকের সিদ্ধান্ত ও নতুন রোল যাচাই করুন।'
-   :'API সফল হয়েছে, কিন্তু এই শ্রেণিতে শিক্ষার্থী পাওয়া যায়নি। School ID: '+(data.school_id??'অজানা')+', নির্বাচিত শ্রেণি: '+cls;
-
+  $('promotionMessage').textContent=promotionStudents.length?promotionStudents.length+' জন শিক্ষার্থী পাওয়া গেছে। প্রত্যেকের সিদ্ধান্ত ও নতুন রোল যাচাই করুন।':'API সফল হয়েছে, কিন্তু এই শ্রেণিতে শিক্ষার্থী পাওয়া যায়নি। School ID: '+(data.school_id??'অজানা')+', নির্বাচিত শ্রেণি: '+cls;
   $('promotionSaveButton').disabled=promotionStudents.length===0;
-
  }catch(e){
   $('promotionMessage').textContent='তালিকা লোড হয়নি: '+e.message;
   $('promotionSaveButton').disabled=true;
@@ -681,23 +762,20 @@ function renderPromotionStudents(){
  const body=$('promotionTable');body.innerHTML='';
  const next=nextClassOf($('promotionClass').value);
  const needsGroup=next==='9'||next==='10';
-
  promotionStudents.forEach((s,index)=>{
-  const tr=document.createElement('tr');tr.className=s.action==='hold'?'hold-row':'promote-row';
+  const tr=document.createElement('tr');
+  tr.className=s.action==='hold'?'hold-row':'promote-row';
   [s.student_name,s.class,groupLabel(s.group_name),s.roll_no].forEach(v=>{const td=document.createElement('td');td.textContent=v||'-';tr.append(td);});
-
   let td=document.createElement('td');
   const action=document.createElement('select');
   action.innerHTML='<option value="promote">উন্নীত হবে</option><option value="hold">আগের শ্রেণিতে থাকবে</option>';
   action.value=s.action;
   action.onchange=()=>{s.action=action.value;renderPromotionStudents();};
   td.append(action);tr.append(td);
-
   td=document.createElement('td');
   const roll=document.createElement('input');roll.type='text';roll.placeholder='নতুন রোল';roll.value=s.new_roll_no;roll.disabled=s.action==='hold';
   roll.oninput=()=>{s.new_roll_no=roll.value.trim();};
   td.append(roll);tr.append(td);
-
   td=document.createElement('td');
   const group=document.createElement('select');
   group.innerHTML='<option value="">গ্রুপ নির্বাচন</option><option value="Science">Science</option><option value="Humanities">Humanities</option><option value="Commerce">Commerce</option><option value="Vocational">Vocational</option>';
@@ -706,8 +784,7 @@ function renderPromotionStudents(){
   group.style.display=needsGroup?'block':'none';
   group.onchange=()=>{s.new_group_name=group.value;};
   if(needsGroup)td.append(group);else td.textContent='প্রযোজ্য নয়';
-  tr.append(td);
-  body.append(tr);
+  tr.append(td);body.append(tr);
  });
  updatePromotionCounts();
 }
@@ -718,43 +795,28 @@ async function submitPromotion(){
  const cls=$('promotionClass').value;
  const next=nextClassOf(cls);
  const needsGroup=next==='9'||next==='10';
-
  for(const s of promotionStudents){
   if(s.action==='promote'&&!String(s.new_roll_no||'').trim()){alert(s.student_name+' এর নতুন রোল নম্বর দিন।');return;}
   if(s.action==='promote'&&needsGroup&&!s.new_group_name){alert(s.student_name+' এর নতুন গ্রুপ নির্বাচন করুন।');return;}
  }
-
  const rollKeys=promotionStudents.filter(s=>s.action==='promote').map(s=>String(s.new_roll_no).trim());
  if(new Set(rollKeys).size!==rollKeys.length){alert('একই শ্রেণিতে একাধিক শিক্ষার্থীর নতুন রোল নম্বর একই হতে পারবে না।');return;}
-
  const promoteCount=promotionStudents.filter(s=>s.action==='promote').length;
  const holdCount=promotionStudents.filter(s=>s.action==='hold').length;
-
  if(!confirm('শিক্ষাবর্ষ: '+year+'\nবর্তমান শ্রেণি: '+cls+'\nপরবর্তী শ্রেণি: '+next+'\nউন্নীত হবে: '+promoteCount+'\nআগের শ্রেণিতে থাকবে: '+holdCount+'\n\nআপনি কি নিশ্চিত?'))return;
-
  const btn=$('promotionSaveButton');btn.disabled=true;
  $('promotionMessage').textContent='শ্রেণি উন্নীতকরণ প্রক্রিয়া চলছে...';
-
  try{
   const result=await api('/api/admin/student-promotion',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
+   method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({
-    academic_year:year,
-    from_class:cls,
-    students:promotionStudents.map(s=>({
-     student_id:s.student_id,
-     action:s.action,
-     new_roll_no:s.new_roll_no,
-     new_group_name:s.new_group_name
-    }))
+    academic_year:year,from_class:cls,
+    students:promotionStudents.map(s=>({student_id:s.student_id,action:s.action,new_roll_no:s.new_roll_no,new_group_name:s.new_group_name}))
    })
   });
-
   $('promotionMessage').textContent=result.message||'শ্রেণি উন্নীতকরণ সম্পন্ন হয়েছে।';
   alert('শ্রেণি উন্নীতকরণ সম্পন্ন হয়েছে।');
   await loadPromotionStudents();
-
  }catch(e){
   $('promotionMessage').textContent='উন্নীতকরণ সম্পন্ন হয়নি: '+e.message;
   btn.disabled=false;
@@ -767,12 +829,14 @@ async function loadProfile(){
  try{
   const data=await api('/api/admin/school-profile');const s=data.school||{};
   ['eiin','school_name','address','head_teacher_name','contact_mobile','email','logo_url','banner_url'].forEach(k=>{$(k).value=s[k]||'';});
-  showImage('logoPreview',s.logo_url);showImage('bannerPreview',s.banner_url);$('message').textContent='স্কুলের তথ্য লোড হয়েছে।';
+  showImage('logoPreview',s.logo_url);showImage('bannerPreview',s.banner_url);
+  $('message').textContent='স্কুলের তথ্য লোড হয়েছে।';
  }catch(e){$('message').textContent=e.message;}
 }
 
 function showImage(id,url){
- const img=$(id);if(url){img.src=url;img.style.display='block';}
+ const img=$(id);
+ if(url){img.src=url;img.style.display='block';}
  else{img.removeAttribute('src');img.style.display='none';}
 }
 $('logo_url').oninput=()=>showImage('logoPreview',$('logo_url').value);
@@ -781,8 +845,11 @@ $('banner_url').oninput=()=>showImage('bannerPreview',$('banner_url').value);
 $('profileForm').onsubmit=async e=>{
  e.preventDefault();let btn=$('saveButton');btn.disabled=true;
  const body={school_name:$('school_name').value.trim(),address:$('address').value.trim(),head_teacher_name:$('head_teacher_name').value.trim(),contact_mobile:$('contact_mobile').value.trim(),email:$('email').value.trim(),logo_url:$('logo_url').value.trim(),banner_url:$('banner_url').value.trim()};
- try{await api('/api/admin/school-profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});$('message').textContent='স্কুলের তথ্য আপডেট হয়েছে।';$('schoolName').textContent=body.school_name;}
- catch(e){$('message').textContent=e.message;}
+ try{
+  await api('/api/admin/school-profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  $('message').textContent='স্কুলের তথ্য আপডেট হয়েছে.';
+  $('schoolName').textContent=body.school_name;
+ }catch(e){$('message').textContent=e.message;}
  btn.disabled=false;
 };
 
