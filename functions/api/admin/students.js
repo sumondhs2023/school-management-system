@@ -39,6 +39,17 @@ function validateClassGroup(className, groupName) {
   }
 }
 
+// ক্লাস অনুযায়ী Roll ও Registration যাচাই
+function validateStudentNumbers(className, rollNo, registrationNo) {
+  if (["8", "9", "10"].includes(className)) {
+    if (!rollNo || !registrationNo) {
+      throw new Error(
+        "৮ থেকে ১০ শ্রেণির জন্য রোল ও রেজিস্ট্রেশন নম্বর বাধ্যতামূলক।"
+      );
+    }
+  }
+}
+
 async function getSchoolAdmin(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
@@ -135,7 +146,6 @@ async function makePasswordHash(password) {
   return `pbkdf2$${iterations}$${hex(salt)}$${hex(new Uint8Array(bits))}`;
 }
 
-// নিরাপদ প্রাথমিক Password তৈরি
 function generateInitialPassword() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#";
   const random = crypto.getRandomValues(new Uint8Array(12));
@@ -145,14 +155,11 @@ function generateInitialPassword() {
     .join("");
 }
 
-// ৮ সংখ্যার Unique Student ID তৈরি
 function generateStudentUID() {
   const random = crypto.getRandomValues(new Uint32Array(1))[0];
-
   return String(10000000 + (random % 90000000));
 }
 
-// ID আগে থেকেই ব্যবহৃত হয়েছে কি না পরীক্ষা
 async function studentUIDExists(env, uid) {
   const existing = await env.DB.prepare(`
     SELECT 1
@@ -187,6 +194,26 @@ async function checkRoll(env, schoolId, className, rollNo, exceptId = 0) {
   return !!found;
 }
 
+async function checkRegistration(
+  env,
+  schoolId,
+  registrationNo,
+  exceptId = 0
+) {
+  if (!registrationNo) return false;
+
+  const found = await env.DB.prepare(`
+    SELECT id
+    FROM students
+    WHERE school_id = ?
+      AND registration_no = ?
+      AND id != ?
+    LIMIT 1
+  `).bind(schoolId, registrationNo, exceptId).first();
+
+  return !!found;
+}
+
 // শিক্ষার্থীদের তালিকা
 export async function onRequestGet({ request, env }) {
   try {
@@ -208,6 +235,7 @@ export async function onRequestGet({ request, env }) {
         s.roll_no,
         s.registration_no,
         s.status,
+        s.archived_at,
         s.created_at,
         p.username
       FROM students s
@@ -232,9 +260,8 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// নতুন শিক্ষার্থী ও স্বয়ংক্রিয় Login Account তৈরি
+// নতুন শিক্ষার্থী তৈরি
 export async function onRequestPost({ request, env }) {
-  let studentId = null;
   let schoolId = null;
 
   try {
@@ -254,20 +281,21 @@ export async function onRequestPost({ request, env }) {
     const roll_no = clean(body.roll_no);
     const registration_no = clean(body.registration_no);
 
-    if (!student_name || !className || !roll_no) {
-      return error("শিক্ষার্থীর নাম, শ্রেণি ও রোল নম্বর দিতে হবে।");
+    if (!student_name || !className) {
+      return error("শিক্ষার্থীর নাম ও শ্রেণি দিতে হবে।");
     }
 
     validateClassGroup(className, groupName);
+    validateStudentNumbers(className, roll_no, registration_no);
 
     if (await checkRoll(env, schoolId, className, roll_no)) {
-      return error(
-        "এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।",
-        409
-      );
+      return error("এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।", 409);
     }
 
-    // Database schema যাচাই
+    if (await checkRegistration(env, schoolId, registration_no)) {
+      return error("এই রেজিস্ট্রেশন নম্বরটি আগে থেকেই রয়েছে।", 409);
+    }
+
     const columnsResult = await env.DB.prepare(
       "PRAGMA table_info(students)"
     ).all();
@@ -276,14 +304,13 @@ export async function onRequestPost({ request, env }) {
       (columnsResult.results || []).map(column => column.name)
     );
 
-    if (!columns.has("student_uid")) {
+    if (!columns.has("student_uid") || !columns.has("archived_at")) {
       return error(
-        "Database-এ student_uid কলাম পাওয়া যায়নি।",
+        "Database-এ প্রয়োজনীয় student_uid অথবা archived_at কলাম নেই।",
         500
       );
     }
 
-    // Password একবার তৈরি ও Hash করা
     const initialPassword = generateInitialPassword();
     const password_hash = await makePasswordHash(initialPassword);
 
@@ -291,16 +318,14 @@ export async function onRequestPost({ request, env }) {
       "STD-" + Date.now() + "-" +
       crypto.randomUUID().slice(0, 8).toUpperCase();
 
-    // Unique ID collision হলে নতুন ID চেষ্টা করবে
     let created = false;
     let studentUID = null;
+    let studentId = null;
 
     for (let attempt = 0; attempt < 20; attempt++) {
       const uid = generateStudentUID();
 
-      if (await studentUIDExists(env, uid)) {
-        continue;
-      }
+      if (await studentUIDExists(env, uid)) continue;
 
       let insertedId = null;
 
@@ -367,7 +392,6 @@ export async function onRequestPost({ request, env }) {
         break;
 
       } catch (e) {
-        // Account তৈরি ব্যর্থ হলে অসম্পূর্ণ Student মুছে ফেলবে
         if (insertedId) {
           await env.DB.prepare(`
             DELETE FROM students
@@ -377,9 +401,7 @@ export async function onRequestPost({ request, env }) {
 
         const message = String(e.message || "").toLowerCase();
 
-        if (message.includes("unique")) {
-          continue;
-        }
+        if (message.includes("unique")) continue;
 
         throw e;
       }
@@ -417,19 +439,21 @@ export async function onRequestPut({ request, env }) {
     const className = clean(body.class);
     const groupName = clean(body.group_name);
     const roll_no = clean(body.roll_no);
+    const registration_no = clean(body.registration_no);
 
     if (!Number.isInteger(id) || id <= 0) {
       return error("সঠিক শিক্ষার্থী নির্বাচন করুন।");
     }
 
-    if (!student_name || !className || !roll_no) {
-      return error("নাম, শ্রেণি ও রোল দিতে হবে।");
+    if (!student_name || !className) {
+      return error("নাম ও শ্রেণি দিতে হবে।");
     }
 
     validateClassGroup(className, groupName);
+    validateStudentNumbers(className, roll_no, registration_no);
 
     const student = await env.DB.prepare(`
-      SELECT id
+      SELECT id, archived_at
       FROM students
       WHERE id = ? AND school_id = ?
       LIMIT 1
@@ -437,6 +461,10 @@ export async function onRequestPut({ request, env }) {
 
     if (!student) {
       return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
+
+    if (student.archived_at) {
+      return error("Archive করা শিক্ষার্থীর তথ্য Edit করা যাবে না।");
     }
 
     if (
@@ -448,10 +476,18 @@ export async function onRequestPut({ request, env }) {
         id
       )
     ) {
-      return error(
-        "এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।",
-        409
-      );
+      return error("এই শ্রেণিতে রোল নম্বরটি আগে থেকেই রয়েছে।", 409);
+    }
+
+    if (
+      await checkRegistration(
+        env,
+        admin.school_id,
+        registration_no,
+        id
+      )
+    ) {
+      return error("এই রেজিস্ট্রেশন নম্বরটি আগে থেকেই রয়েছে।", 409);
     }
 
     const result = await env.DB.prepare(`
@@ -477,7 +513,7 @@ export async function onRequestPut({ request, env }) {
       clean(body.mobile),
       clean(body.address),
       roll_no,
-      clean(body.registration_no),
+      registration_no,
       id,
       admin.school_id
     ).run();
@@ -488,18 +524,18 @@ export async function onRequestPut({ request, env }) {
 
     return json({
       success: true,
-      message: "শিক্ষার্থীর তথ্য আপডেট হয়েছে।"
+      message: "শিক্ষার্থীর তথ্য আপডেট হয়েছে। Unique Student ID অপরিবর্তিত রয়েছে।"
     });
 
   } catch (e) {
     return error(
-      "তথ্য আপডেট করা যায়নি। আবার লগইন করুন।",
-      401
+      "তথ্য আপডেট করা যায়নি। আবার লগইন করুন অথবা তথ্য যাচাই করুন।",
+      400
     );
   }
 }
 
-// Active / Deactivate এবং Password Reset
+// Status, Password Reset, Archive ও Restore
 export async function onRequestPatch({ request, env }) {
   try {
     const admin = await getSchoolAdmin(request, env);
@@ -513,7 +549,7 @@ export async function onRequestPatch({ request, env }) {
     }
 
     const student = await env.DB.prepare(`
-      SELECT id
+      SELECT id, archived_at
       FROM students
       WHERE id = ? AND school_id = ?
       LIMIT 1
@@ -521,6 +557,66 @@ export async function onRequestPatch({ request, env }) {
 
     if (!student) {
       return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
+
+    if (action === "archive") {
+      if (student.archived_at) {
+        return error("শিক্ষার্থী ইতিমধ্যে Archive করা আছে।");
+      }
+
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE students
+          SET archived_at = CURRENT_TIMESTAMP,
+              status = 'inactive'
+          WHERE id = ? AND school_id = ?
+        `).bind(id, admin.school_id),
+
+        env.DB.prepare(`
+          UPDATE portal_accounts
+          SET status = 'inactive'
+          WHERE student_id = ?
+            AND school_id = ?
+            AND role = 'student'
+        `).bind(id, admin.school_id)
+      ]);
+
+      return json({
+        success: true,
+        message: "শিক্ষার্থী Archive হয়েছে। UID ও পুরোনো তথ্য সংরক্ষিত আছে।"
+      });
+    }
+
+    if (action === "restore") {
+      if (!student.archived_at) {
+        return error("শিক্ষার্থী Archive করা নেই।");
+      }
+
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE students
+          SET archived_at = NULL,
+              status = 'active'
+          WHERE id = ? AND school_id = ?
+        `).bind(id, admin.school_id),
+
+        env.DB.prepare(`
+          UPDATE portal_accounts
+          SET status = 'active'
+          WHERE student_id = ?
+            AND school_id = ?
+            AND role = 'student'
+        `).bind(id, admin.school_id)
+      ]);
+
+      return json({
+        success: true,
+        message: "শিক্ষার্থী Restore হয়েছে। আগের UID অপরিবর্তিত আছে।"
+      });
+    }
+
+    if (student.archived_at) {
+      return error("Archive করা শিক্ষার্থীর এই Action করা যাবে না।");
     }
 
     if (action === "status") {
@@ -556,9 +652,7 @@ export async function onRequestPatch({ request, env }) {
       const password = String(body.password || "");
 
       if (password.length < 8 || password.length > 128) {
-        return error(
-          "নতুন Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।"
-        );
+        return error("নতুন Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।");
       }
 
       const account = await env.DB.prepare(`
@@ -571,10 +665,7 @@ export async function onRequestPatch({ request, env }) {
       `).bind(id, admin.school_id).first();
 
       if (!account) {
-        return error(
-          "শিক্ষার্থীর Login Account পাওয়া যায়নি।",
-          404
-        );
+        return error("শিক্ষার্থীর Login Account পাওয়া যায়নি।", 404);
       }
 
       const password_hash = await makePasswordHash(password);
@@ -601,13 +692,13 @@ export async function onRequestPatch({ request, env }) {
 
   } catch (e) {
     return error(
-      "অনুরোধ সম্পন্ন হয়নি। আবার লগইন করুন।",
-      401
+      "অনুরোধ সম্পন্ন হয়নি। আবার লগইন করুন অথবা তথ্য যাচাই করুন।",
+      400
     );
   }
 }
 
-// শিক্ষার্থী ও তার Login Account Delete
+// পুরোনো Delete Request-ও স্থায়ীভাবে Delete না করে Archive করবে
 export async function onRequestDelete({ request, env }) {
   try {
     const admin = await getSchoolAdmin(request, env);
@@ -619,7 +710,7 @@ export async function onRequestDelete({ request, env }) {
     }
 
     const student = await env.DB.prepare(`
-      SELECT id
+      SELECT id, archived_at
       FROM students
       WHERE id = ? AND school_id = ?
       LIMIT 1
@@ -629,29 +720,36 @@ export async function onRequestDelete({ request, env }) {
       return error("শিক্ষার্থী পাওয়া যায়নি।", 404);
     }
 
+    if (student.archived_at) {
+      return error("শিক্ষার্থী ইতিমধ্যে Archive করা আছে।");
+    }
+
     await env.DB.batch([
       env.DB.prepare(`
-        DELETE FROM portal_accounts
-        WHERE student_id = ?
-          AND school_id = ?
-          AND role = 'student'
+        UPDATE students
+        SET archived_at = CURRENT_TIMESTAMP,
+            status = 'inactive'
+        WHERE id = ? AND school_id = ?
       `).bind(id, admin.school_id),
 
       env.DB.prepare(`
-        DELETE FROM students
-        WHERE id = ? AND school_id = ?
+        UPDATE portal_accounts
+        SET status = 'inactive'
+        WHERE student_id = ?
+          AND school_id = ?
+          AND role = 'student'
       `).bind(id, admin.school_id)
     ]);
 
     return json({
       success: true,
-      message: "শিক্ষার্থী ও তার Login Account মুছে ফেলা হয়েছে।"
+      message: "শিক্ষার্থী Archive হয়েছে। স্থায়ীভাবে Delete করা হয়নি।"
     });
 
   } catch (e) {
     return error(
-      "শিক্ষার্থী Delete করা যায়নি। আবার লগইন করুন।",
-      401
+      "শিক্ষার্থী Archive করা যায়নি। আবার লগইন করুন।",
+      400
     );
   }
 }
