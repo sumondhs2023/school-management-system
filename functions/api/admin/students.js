@@ -37,8 +37,6 @@ function validateClassGroup(className, groupName) {
   } else if (groupName !== "") {
     throw new Error("৬ থেকে ৮ শ্রেণিতে গ্রুপ নির্বাচন করা যাবে না।");
   }
-
-  return true;
 }
 
 async function getSchoolAdmin(request, env) {
@@ -137,6 +135,42 @@ async function makePasswordHash(password) {
   return `pbkdf2$${iterations}$${hex(salt)}$${hex(new Uint8Array(bits))}`;
 }
 
+// নিরাপদ প্রাথমিক Password তৈরি
+function generateInitialPassword() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#";
+  const random = crypto.getRandomValues(new Uint8Array(12));
+
+  return Array.from(random)
+    .map(value => chars[value % chars.length])
+    .join("");
+}
+
+// ৮ সংখ্যার Unique Student ID তৈরি
+function generateStudentUID() {
+  const random = crypto.getRandomValues(new Uint32Array(1))[0];
+
+  return String(10000000 + (random % 90000000));
+}
+
+// ID আগে থেকেই ব্যবহৃত হয়েছে কি না পরীক্ষা
+async function studentUIDExists(env, uid) {
+  const existing = await env.DB.prepare(`
+    SELECT 1
+    FROM students
+    WHERE student_uid = ?
+
+    UNION ALL
+
+    SELECT 1
+    FROM portal_accounts
+    WHERE username = ?
+
+    LIMIT 1
+  `).bind(uid, uid).first();
+
+  return !!existing;
+}
+
 async function checkRoll(env, schoolId, className, rollNo, exceptId = 0) {
   if (!rollNo) return false;
 
@@ -161,6 +195,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(`
       SELECT
         s.id,
+        s.student_uid,
         s.application_no,
         s.student_name,
         s.father_name,
@@ -197,7 +232,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// নতুন শিক্ষার্থী ও Login Account তৈরি
+// নতুন শিক্ষার্থী ও স্বয়ংক্রিয় Login Account তৈরি
 export async function onRequestPost({ request, env }) {
   let studentId = null;
   let schoolId = null;
@@ -218,48 +253,12 @@ export async function onRequestPost({ request, env }) {
     const address = clean(body.address);
     const roll_no = clean(body.roll_no);
     const registration_no = clean(body.registration_no);
-    const username = clean(body.username);
-    const password = String(body.password || "");
 
-    if (
-      !student_name ||
-      !className ||
-      !roll_no ||
-      !username ||
-      !password
-    ) {
-      return error(
-        "নাম, শ্রেণি, রোল, Username ও Password দিতে হবে।"
-      );
+    if (!student_name || !className || !roll_no) {
+      return error("শিক্ষার্থীর নাম, শ্রেণি ও রোল নম্বর দিতে হবে।");
     }
 
-    try {
-      validateClassGroup(className, groupName);
-    } catch (e) {
-      return error(e.message);
-    }
-
-    if (username.length < 3 || username.length > 50) {
-      return error("Username কমপক্ষে ৩ অক্ষরের হতে হবে।");
-    }
-
-    if (password.length < 8 || password.length > 128) {
-      return error("Password ৮ থেকে ১২৮ অক্ষরের হতে হবে।");
-    }
-
-    const existing = await env.DB.prepare(`
-      SELECT id
-      FROM portal_accounts
-      WHERE username = ?
-      LIMIT 1
-    `).bind(username).first();
-
-    if (existing) {
-      return error(
-        "এই Username আগে থেকেই ব্যবহার করা হয়েছে।",
-        409
-      );
-    }
+    validateClassGroup(className, groupName);
 
     if (await checkRoll(env, schoolId, className, roll_no)) {
       return error(
@@ -268,90 +267,146 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Database schema যাচাই
+    const columnsResult = await env.DB.prepare(
+      "PRAGMA table_info(students)"
+    ).all();
+
+    const columns = new Set(
+      (columnsResult.results || []).map(column => column.name)
+    );
+
+    if (!columns.has("student_uid")) {
+      return error(
+        "Database-এ student_uid কলাম পাওয়া যায়নি।",
+        500
+      );
+    }
+
+    // Password একবার তৈরি ও Hash করা
+    const initialPassword = generateInitialPassword();
+    const password_hash = await makePasswordHash(initialPassword);
+
     const applicationNo =
       "STD-" + Date.now() + "-" +
       crypto.randomUUID().slice(0, 8).toUpperCase();
 
-    const inserted = await env.DB.prepare(`
-      INSERT INTO students (
-        application_no,
-        student_name,
-        father_name,
-        mother_name,
-        date_of_birth,
-        class,
-        group_name,
-        mobile,
-        address,
-        status,
-        roll_no,
-        registration_no,
-        school_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
-    `).bind(
-      applicationNo,
-      student_name,
-      father_name,
-      mother_name,
-      date_of_birth,
-      className,
-      groupName,
-      mobile,
-      address,
-      roll_no,
-      registration_no,
-      schoolId
-    ).run();
+    // Unique ID collision হলে নতুন ID চেষ্টা করবে
+    let created = false;
+    let studentUID = null;
 
-    studentId = inserted.meta.last_row_id;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const uid = generateStudentUID();
 
-    if (!studentId) {
-      throw new Error("Student creation failed");
+      if (await studentUIDExists(env, uid)) {
+        continue;
+      }
+
+      let insertedId = null;
+
+      try {
+        const inserted = await env.DB.prepare(`
+          INSERT INTO students (
+            student_uid,
+            application_no,
+            student_name,
+            father_name,
+            mother_name,
+            date_of_birth,
+            class,
+            group_name,
+            mobile,
+            address,
+            status,
+            roll_no,
+            registration_no,
+            school_id
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
+        `).bind(
+          uid,
+          applicationNo,
+          student_name,
+          father_name,
+          mother_name,
+          date_of_birth,
+          className,
+          groupName,
+          mobile,
+          address,
+          roll_no,
+          registration_no,
+          schoolId
+        ).run();
+
+        insertedId = inserted.meta.last_row_id;
+
+        if (!insertedId) {
+          throw new Error("Student creation failed");
+        }
+
+        await env.DB.prepare(`
+          INSERT INTO portal_accounts (
+            username,
+            password_hash,
+            role,
+            school_id,
+            teacher_id,
+            student_id,
+            status
+          ) VALUES (?, ?, 'student', ?, NULL, ?, 'active')
+        `).bind(
+          uid,
+          password_hash,
+          schoolId,
+          insertedId
+        ).run();
+
+        studentId = insertedId;
+        studentUID = uid;
+        created = true;
+        break;
+
+      } catch (e) {
+        // Account তৈরি ব্যর্থ হলে অসম্পূর্ণ Student মুছে ফেলবে
+        if (insertedId) {
+          await env.DB.prepare(`
+            DELETE FROM students
+            WHERE id = ? AND school_id = ?
+          `).bind(insertedId, schoolId).run();
+        }
+
+        const message = String(e.message || "").toLowerCase();
+
+        if (message.includes("unique")) {
+          continue;
+        }
+
+        throw e;
+      }
     }
 
-    const password_hash = await makePasswordHash(password);
-
-    await env.DB.prepare(`
-      INSERT INTO portal_accounts (
-        username,
-        password_hash,
-        role,
-        school_id,
-        teacher_id,
-        student_id,
-        status
-      ) VALUES (?, ?, 'student', ?, NULL, ?, 'active')
-    `).bind(
-      username,
-      password_hash,
-      schoolId,
-      studentId
-    ).run();
+    if (!created) {
+      throw new Error("Unique Student ID তৈরি করা যায়নি");
+    }
 
     return json({
       success: true,
       message: "শিক্ষার্থী ও Login Account তৈরি হয়েছে।",
       student_id: studentId,
-      username
-    });
+      student_uid: studentUID,
+      username: studentUID,
+      initial_password: initialPassword
+    }, 201);
 
   } catch (e) {
-    if (studentId && schoolId) {
-      try {
-        await env.DB.prepare(`
-          DELETE FROM students
-          WHERE id = ? AND school_id = ?
-        `).bind(studentId, schoolId).run();
-      } catch (_) {}
-    }
-
     return error(
-      "শিক্ষার্থী তৈরি করা যায়নি। তথ্য ও Admin Login যাচাই করুন।"
+      "শিক্ষার্থী তৈরি করা যায়নি। তথ্য, Database ও Admin Login যাচাই করুন।",
+      400
     );
   }
 }
 
-// শিক্ষার্থীর তথ্য Edit ও শ্রেণি পরিবর্তন
+// শিক্ষার্থীর তথ্য Edit
 export async function onRequestPut({ request, env }) {
   try {
     const admin = await getSchoolAdmin(request, env);
@@ -371,11 +426,7 @@ export async function onRequestPut({ request, env }) {
       return error("নাম, শ্রেণি ও রোল দিতে হবে।");
     }
 
-    try {
-      validateClassGroup(className, groupName);
-    } catch (e) {
-      return error(e.message);
-    }
+    validateClassGroup(className, groupName);
 
     const student = await env.DB.prepare(`
       SELECT id
