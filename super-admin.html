@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Super Admin Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b4d}
@@ -52,6 +53,7 @@ button{padding:10px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -88,46 +90,70 @@ button{padding:10px}
 
 <div class="card">
 <h3>🔐 School Admin Management</h3>
-<p>অনুমোদিত স্কুলের জন্য Admin Account তৈরি করুন।</p>
+<p>School Admin Account তৈরি ও পরিচালনা করুন।</p>
 <button onclick="showAdminForm()">+ School Admin তৈরি করুন</button>
 </div>
 </div>
 
+<!-- School Registration -->
 <div class="panel hidden" id="schoolForm">
 <h3 id="formTitle">নতুন স্কুল নিবন্ধন</h3>
+
 <form id="registerForm">
 <div class="form-grid">
-<div><label>EIIN নম্বর *</label><input name="eiin" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="৬ সংখ্যার EIIN"></div>
-<div><label>স্কুলের নাম *</label><input name="school_name" required maxlength="200" placeholder="স্কুলের নাম"></div>
-<div><label>ঠিকানা *</label><input name="address" required maxlength="500" placeholder="স্কুলের ঠিকানা"></div>
-<div><label>প্রধান শিক্ষকের নাম</label><input name="head_teacher_name" maxlength="150" placeholder="প্রধান শিক্ষকের নাম"></div>
-<div><label>মোবাইল নম্বর</label><input name="contact_mobile" maxlength="30" placeholder="মোবাইল নম্বর"></div>
-<div><label>ইমেইল</label><input name="email" type="email" maxlength="150" placeholder="ইমেইল ঠিকানা"></div>
+<div><label>EIIN নম্বর *</label><input name="eiin" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric"></div>
+<div><label>স্কুলের নাম *</label><input name="school_name" required maxlength="200"></div>
+<div><label>ঠিকানা *</label><input name="address" required maxlength="500"></div>
+<div><label>প্রধান শিক্ষকের নাম</label><input name="head_teacher_name" maxlength="150"></div>
+<div><label>মোবাইল নম্বর</label><input name="contact_mobile" maxlength="30"></div>
+<div><label>ইমেইল</label><input name="email" type="email" maxlength="150"></div>
 </div>
+
 <button type="submit" id="submitBtn">স্কুল নিবন্ধন করুন</button>
 <button type="button" class="secondary" onclick="hideForm()">বন্ধ করুন</button>
 </form>
+
 <div id="message"></div>
 </div>
 
+<!-- Create School Admin -->
 <div class="panel hidden" id="adminForm">
 <h3>🔐 নতুন School Admin Account</h3>
 <p class="note">শুধু অনুমোদিত স্কুলের জন্য Admin Account তৈরি করা যাবে।</p>
+
 <form id="createAdminForm">
 <label>স্কুল নির্বাচন করুন *</label>
 <select name="school_id" id="adminSchoolSelect" required>
 <option value="">স্কুল লোড হচ্ছে...</option>
 </select>
+
 <label>Admin Username *</label>
 <input name="username" required minlength="4" maxlength="30" pattern="[A-Za-z0-9_.-]+" placeholder="Admin Username">
+
 <label>Password *</label>
 <input name="password" type="password" required minlength="8" maxlength="128" placeholder="কমপক্ষে ৮ অক্ষর">
+
 <button type="submit" id="adminSubmitBtn">Admin Account তৈরি করুন</button>
 <button type="button" class="secondary" onclick="hideAdminForm()">বন্ধ করুন</button>
 </form>
+
 <div id="adminMessage"></div>
 </div>
 
+<!-- School Admin Management -->
+<div class="panel">
+<div class="top">
+<h3>🔐 School Admin Management</h3>
+<button onclick="loadAdminManagement()">↻ Refresh</button>
+</div>
+
+<p class="note">Admin Username, Password ও Account Status পরিচালনা করুন।</p>
+<div id="adminManagementList">
+<div class="empty">Admin তথ্য লোড হচ্ছে...</div>
+</div>
+</div>
+
+<!-- School List -->
 <div class="panel">
 <div class="top">
 <h3>📚 নিবন্ধিত স্কুলের তালিকা</h3>
@@ -136,6 +162,7 @@ button{padding:10px}
 
 <div class="search-row">
 <input id="searchInput" type="search" placeholder="স্কুলের নাম অথবা EIIN দিয়ে খুঁজুন" oninput="renderSchools()">
+
 <select id="statusFilter" onchange="renderSchools()">
 <option value="">সকল Status</option>
 <option value="pending">অপেক্ষমাণ</option>
@@ -144,7 +171,10 @@ button{padding:10px}
 <option value="suspended">সাময়িক বন্ধ</option>
 </select>
 </div>
-<div id="schoolList"><div class="empty">তথ্য লোড হচ্ছে...</div></div>
+
+<div id="schoolList">
+<div class="empty">তথ্য লোড হচ্ছে...</div>
+</div>
 </div>
 
 </div>
@@ -170,6 +200,7 @@ const response=await fetch("/api/admin/verify",{
 credentials:"same-origin",
 cache:"no-store"
 });
+
 const data=await response.json();
 
 if(!response.ok||!data.success||data.role!=="super_admin"){
@@ -178,6 +209,7 @@ location.href="/admin.html";
 return false;
 }
 return true;
+
 }catch(error){
 alert("সার্ভারের সঙ্গে সংযোগ করা যাচ্ছে না।");
 location.href="/admin.html";
@@ -189,6 +221,7 @@ function showRegisterForm(){
 editingSchoolId=null;
 const form=document.getElementById("registerForm");
 form.reset();
+
 document.getElementById("formTitle").textContent="নতুন স্কুল নিবন্ধন";
 document.getElementById("submitBtn").textContent="স্কুল নিবন্ধন করুন";
 document.getElementById("message").textContent="";
@@ -203,6 +236,7 @@ editingSchoolId=null;
 
 function editSchool(s){
 editingSchoolId=s.id;
+
 const form=document.getElementById("registerForm");
 form.elements.eiin.value=s.eiin||"";
 form.elements.school_name.value=s.school_name||"";
@@ -250,6 +284,7 @@ const response=await fetch(API,{
 credentials:"same-origin",
 cache:"no-store"
 });
+
 const data=await response.json();
 
 if(!response.ok||!data.success){
@@ -282,6 +317,7 @@ const schools=allSchools.filter(s=>{
 const matchesSearch=
 String(s.school_name||"").toLowerCase().includes(search)||
 String(s.eiin||"").toLowerCase().includes(search);
+
 return matchesSearch&&(!filter||s.status===filter);
 });
 
@@ -307,6 +343,7 @@ const tbody=document.createElement("tbody");
 
 schools.forEach(s=>{
 const tr=document.createElement("tr");
+
 addCell(tr,s.eiin);
 addCell(tr,s.school_name);
 addCell(tr,s.address);
@@ -326,12 +363,15 @@ actionTd.className="actions";
 if(s.status!=="approved"){
 makeButton(actionTd,"Approve","activate",()=>changeStatus(s.id,"approved"));
 }
+
 if(s.status!=="rejected"){
 makeButton(actionTd,"Reject / Cancel","reject",()=>changeStatus(s.id,"rejected"));
 }
+
 if(s.status==="approved"){
 makeButton(actionTd,"Suspend","suspend",()=>changeStatus(s.id,"suspended"));
 }
+
 if(s.status==="suspended"){
 makeButton(actionTd,"Activate","activate",()=>changeStatus(s.id,"approved"));
 }
@@ -344,6 +384,7 @@ tbody.appendChild(tr);
 });
 
 table.appendChild(tbody);
+
 const wrap=document.createElement("div");
 wrap.className="tablewrap";
 wrap.appendChild(table);
@@ -398,6 +439,7 @@ alert(data.message||"কাজ সম্পন্ন হয়নি।");
 
 if(response.ok&&data.success){
 await loadSchools();
+await loadAdminManagement();
 }
 }catch(error){
 alert("সার্ভারের সঙ্গে সংযোগ করা যায়নি।");
@@ -422,6 +464,7 @@ let response;
 
 if(isEditing){
 payload.school_id=editingSchoolId;
+
 response=await fetch(API,{
 method:"PUT",
 credentials:"same-origin",
@@ -438,6 +481,7 @@ body:JSON.stringify(payload)
 }
 
 const data=await response.json();
+
 message.textContent=data.message||"কাজ সম্পন্ন হয়নি।";
 message.style.color=response.ok&&data.success?"green":"red";
 
@@ -477,6 +521,7 @@ const response=await fetch(ADMIN_API,{
 credentials:"same-origin",
 cache:"no-store"
 });
+
 const data=await response.json();
 
 if(!response.ok||!data.success){
@@ -492,7 +537,9 @@ schools.forEach(s=>{
 const option=document.createElement("option");
 option.value=s.school_id||s.id;
 option.textContent=s.school_name+" (EIIN: "+s.eiin+")"+(s.admin_username?" — Admin আছে":"");
+
 if(s.admin_username)option.disabled=true;
+
 select.appendChild(option);
 });
 
@@ -535,6 +582,7 @@ if(response.ok&&data.success){
 alert("School Admin Account তৈরি হয়েছে।\nUsername: "+payload.username);
 form.reset();
 await loadApprovedSchoolsForAdmin();
+await loadAdminManagement();
 }
 }catch(error){
 message.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
@@ -543,6 +591,160 @@ message.style.color="red";
 btn.disabled=false;
 }
 });
+
+// Admin Management List
+async function loadAdminManagement(){
+const list=document.getElementById("adminManagementList");
+list.innerHTML='<div class="empty">Admin তথ্য লোড হচ্ছে...</div>';
+
+try{
+const response=await fetch(ADMIN_API,{
+credentials:"same-origin",
+cache:"no-store"
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+list.textContent=data.message||"Admin তথ্য পাওয়া যায়নি।";
+return;
+}
+
+const admins=(data.schools||[]).filter(s=>s.admin_id);
+
+if(!admins.length){
+list.innerHTML='<div class="empty">এখনো কোনো School Admin তৈরি হয়নি।</div>';
+return;
+}
+
+const table=document.createElement("table");
+const thead=document.createElement("thead");
+const headRow=document.createElement("tr");
+
+["EIIN","স্কুল","Username","Status","পরিচালনা"].forEach(title=>{
+const th=document.createElement("th");
+th.textContent=title;
+headRow.appendChild(th);
+});
+
+thead.appendChild(headRow);
+table.appendChild(thead);
+
+const tbody=document.createElement("tbody");
+
+admins.forEach(s=>{
+const tr=document.createElement("tr");
+
+addCell(tr,s.eiin);
+addCell(tr,s.school_name);
+addCell(tr,s.admin_username);
+
+const statusTd=document.createElement("td");
+const badge=document.createElement("span");
+
+badge.className="status "+(s.admin_status==="active"?"approved":"suspended");
+badge.textContent=s.admin_status==="active"?"Active":"Suspended";
+
+statusTd.appendChild(badge);
+tr.appendChild(statusTd);
+
+const actions=document.createElement("td");
+actions.className="actions";
+
+makeButton(actions,"Username পরিবর্তন","edit",()=>changeAdminUsername(s));
+makeButton(actions,"Password Reset","secondary",()=>resetAdminPassword(s));
+
+if(s.admin_status==="active"){
+makeButton(actions,"Suspend","suspend",()=>changeAdminStatus(s,"suspended"));
+}else{
+makeButton(actions,"Activate","activate",()=>changeAdminStatus(s,"active"));
+}
+
+tr.appendChild(actions);
+tbody.appendChild(tr);
+});
+
+table.appendChild(tbody);
+
+const wrap=document.createElement("div");
+wrap.className="tablewrap";
+wrap.appendChild(table);
+list.replaceChildren(wrap);
+
+}catch(error){
+list.textContent="সার্ভারের সঙ্গে সংযোগ করা যায়নি।";
+}
+}
+
+async function changeAdminUsername(admin){
+const username=prompt("নতুন Username দিন:",admin.admin_username);
+
+if(username===null)return;
+
+const clean=username.trim();
+
+if(!/^[a-zA-Z0-9_.-]{4,30}$/.test(clean)){
+alert("Username ৪-৩০ অক্ষরের হতে হবে।");
+return;
+}
+
+if(!confirm("আপনি কি Username পরিবর্তন করতে চান?"))return;
+
+await updateSchoolAdmin({
+admin_id:admin.admin_id,
+username:clean
+});
+}
+
+async function resetAdminPassword(admin){
+const password=prompt("নতুন Password দিন (কমপক্ষে ৮ অক্ষর):");
+
+if(password===null)return;
+
+if(password.length<8||password.length>128){
+alert("Password ৮-১২৮ অক্ষরের হতে হবে।");
+return;
+}
+
+if(!confirm("এই School Admin-এর Password পরিবর্তন করবেন?"))return;
+
+await updateSchoolAdmin({
+admin_id:admin.admin_id,
+password:password
+},"PUT");
+}
+
+async function changeAdminStatus(admin,status){
+const action=status==="active"?"Activate":"Suspend";
+
+if(!confirm(admin.admin_username+" অ্যাকাউন্টটি "+action+" করবেন?"))return;
+
+await updateSchoolAdmin({
+admin_id:admin.admin_id,
+status:status
+});
+}
+
+async function updateSchoolAdmin(payload,method="PATCH"){
+try{
+const response=await fetch(ADMIN_API,{
+method,
+credentials:"same-origin",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
+});
+
+const data=await response.json();
+alert(data.message||"কাজ সম্পন্ন হয়নি।");
+
+if(response.ok&&data.success){
+await loadAdminManagement();
+await loadApprovedSchoolsForAdmin();
+}
+}catch(error){
+alert("সার্ভারের সঙ্গে সংযোগ করা যায়নি।");
+}
+}
 
 async function logout(){
 try{
@@ -557,8 +759,13 @@ location.href="/admin.html";
 
 (async function(){
 const allowed=await checkAccess();
-if(allowed)await loadSchools();
+
+if(allowed){
+await loadSchools();
+await loadAdminManagement();
+}
 })();
 </script>
+
 </body>
 </html>
