@@ -45,14 +45,16 @@ async function verifySuperAdmin(request, env) {
         session.exp < Date.now()) return null;
 
     const admin = await env.DB.prepare(`
-      SELECT id, username, role, school_id
+      SELECT id, username, role, school_id, status
       FROM admins
       WHERE username = ?
       LIMIT 1
     `).bind(session.username).first();
 
-    if (!admin || admin.role !== "super_admin" ||
-        admin.school_id !== null) return null;
+    if (!admin ||
+        admin.role !== "super_admin" ||
+        admin.school_id !== null ||
+        admin.status !== "active") return null;
 
     return admin;
   } catch (error) {
@@ -61,10 +63,7 @@ async function verifySuperAdmin(request, env) {
 }
 
 function errorResponse(message, status = 400) {
-  return Response.json({
-    success: false,
-    message
-  }, { status });
+  return Response.json({ success: false, message }, { status });
 }
 
 function bytesToHex(bytes) {
@@ -85,29 +84,26 @@ async function hashPassword(password) {
     ["deriveBits"]
   );
 
-  const derived = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      salt,
-      iterations,
-      hash: "SHA-256"
-    },
-    key,
-    256
-  );
-
-  const hash = new Uint8Array(derived);
+  const derived = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt,
+    iterations,
+    hash: "SHA-256"
+  }, key, 256);
 
   return "pbkdf2$" + iterations + "$" +
-    bytesToHex(salt) + "$" + bytesToHex(hash);
+    bytesToHex(salt) + "$" +
+    bytesToHex(new Uint8Array(derived));
 }
 
-// অনুমোদিত স্কুল ও তাদের Admin অবস্থা দেখাবে
+function validUsername(username) {
+  return /^[a-zA-Z0-9_.-]{4,30}$/.test(username);
+}
+
+// GET: স্কুল ও Admin তালিকা
 export async function onRequestGet({ request, env }) {
   try {
-    const admin = await verifySuperAdmin(request, env);
-
-    if (!admin) {
+    if (!await verifySuperAdmin(request, env)) {
       return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
     }
 
@@ -116,8 +112,10 @@ export async function onRequestGet({ request, env }) {
         s.id AS school_id,
         s.eiin,
         s.school_name,
-        s.status,
-        a.username AS admin_username
+        s.status AS school_status,
+        a.id AS admin_id,
+        a.username AS admin_username,
+        a.status AS admin_status
       FROM schools s
       LEFT JOIN admins a
         ON a.school_id = s.id
@@ -130,23 +128,19 @@ export async function onRequestGet({ request, env }) {
       success: true,
       schools: result.results || []
     });
-
   } catch (error) {
     return errorResponse("স্কুলের তালিকা পাওয়া যায়নি।", 500);
   }
 }
 
-// School Admin অ্যাকাউন্ট তৈরি
+// POST: নতুন School Admin তৈরি
 export async function onRequestPost({ request, env }) {
   try {
-    const superAdmin = await verifySuperAdmin(request, env);
-
-    if (!superAdmin) {
+    if (!await verifySuperAdmin(request, env)) {
       return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
     }
 
     const data = await request.json();
-
     const schoolId = Number(data.school_id);
     const username = String(data.username || "").trim();
     const password = String(data.password || "");
@@ -155,14 +149,12 @@ export async function onRequestPost({ request, env }) {
       return errorResponse("সঠিক স্কুল নির্বাচন করুন।");
     }
 
-    if (!/^[a-zA-Z0-9_.-]{4,30}$/.test(username)) {
-      return errorResponse(
-        "Username ৪-৩০ অক্ষরের হতে হবে। ইংরেজি অক্ষর, সংখ্যা, dot, underscore ও hyphen ব্যবহার করুন।"
-      );
+    if (!validUsername(username)) {
+      return errorResponse("Username ৪-৩০ অক্ষরের হতে হবে।");
     }
 
     if (password.length < 8 || password.length > 128) {
-      return errorResponse("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+      return errorResponse("পাসওয়ার্ড ৮-১২৮ অক্ষরের হতে হবে।");
     }
 
     const school = await env.DB.prepare(`
@@ -172,84 +164,170 @@ export async function onRequestPost({ request, env }) {
       LIMIT 1
     `).bind(schoolId).first();
 
-    if (!school) {
-      return errorResponse("স্কুলটি পাওয়া যায়নি।", 404);
+    if (!school || school.status !== "approved") {
+      return errorResponse("অনুমোদিত স্কুল পাওয়া যায়নি।", 403);
     }
 
-    if (school.status !== "approved") {
-      return errorResponse(
-        "শুধু অনুমোদিত স্কুলের Admin তৈরি করা যাবে।",
-        403
-      );
-    }
-
-    const existingSchoolAdmin = await env.DB.prepare(`
-      SELECT id
-      FROM admins
-      WHERE school_id = ?
-        AND role = 'school_admin'
+    const existing = await env.DB.prepare(`
+      SELECT id FROM admins
+      WHERE school_id = ? AND role = 'school_admin'
       LIMIT 1
     `).bind(schoolId).first();
 
-    if (existingSchoolAdmin) {
-      return errorResponse(
-        "এই স্কুলের School Admin অ্যাকাউন্ট আগে থেকেই আছে।",
-        409
-      );
+    if (existing) {
+      return errorResponse("এই স্কুলের Admin আগে থেকেই আছে।", 409);
     }
 
-    const existingUsername = await env.DB.prepare(`
-      SELECT id
-      FROM admins
-      WHERE username = ?
-      LIMIT 1
+    const duplicate = await env.DB.prepare(`
+      SELECT id FROM admins WHERE username = ? LIMIT 1
     `).bind(username).first();
 
-    if (existingUsername) {
-      return errorResponse(
-        "এই Username আগে থেকেই ব্যবহার করা হয়েছে। অন্য Username দিন।",
-        409
-      );
+    if (duplicate) {
+      return errorResponse("এই Username আগে থেকেই আছে।", 409);
     }
 
     const passwordHash = await hashPassword(password);
 
     await env.DB.prepare(`
-      INSERT INTO admins (
-        username,
-        password_hash,
-        role,
-        school_id
-      )
-      VALUES (?, ?, 'school_admin', ?)
-    `).bind(
-      username,
-      passwordHash,
-      schoolId
-    ).run();
+      INSERT INTO admins (username, password_hash, role, school_id, status)
+      VALUES (?, ?, 'school_admin', ?, 'active')
+    `).bind(username, passwordHash, schoolId).run();
 
     return Response.json({
       success: true,
-      message: "School Admin অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।",
-      school: {
-        id: school.id,
-        eiin: school.eiin,
-        school_name: school.school_name
-      },
+      message: "School Admin অ্যাকাউন্ট তৈরি হয়েছে।",
       username
     }, { status: 201 });
 
   } catch (error) {
-    if (String(error.message || "").includes("UNIQUE")) {
-      return errorResponse(
-        "Username আগে থেকেই ব্যবহার করা হয়েছে।",
-        409
-      );
+    return errorResponse("School Admin তৈরি করা যায়নি।", 500);
+  }
+}
+
+// PATCH: Username পরিবর্তন অথবা Suspend / Activate
+export async function onRequestPatch({ request, env }) {
+  try {
+    if (!await verifySuperAdmin(request, env)) {
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
     }
 
-    return errorResponse(
-      "School Admin তৈরি করা যায়নি। আবার চেষ্টা করুন।",
-      500
-    );
+    const data = await request.json();
+    const adminId = Number(data.admin_id);
+
+    if (!Number.isSafeInteger(adminId) || adminId < 1) {
+      return errorResponse("সঠিক Admin নির্বাচন করুন।");
+    }
+
+    const target = await env.DB.prepare(`
+      SELECT id, username, role, school_id, status
+      FROM admins
+      WHERE id = ?
+      LIMIT 1
+    `).bind(adminId).first();
+
+    if (!target || target.role !== "school_admin" ||
+        !target.school_id) {
+      return errorResponse("School Admin পাওয়া যায়নি।", 404);
+    }
+
+    if (data.status !== undefined) {
+      if (!["active", "suspended"].includes(data.status)) {
+        return errorResponse("সঠিক Status দিন।");
+      }
+
+      await env.DB.prepare(`
+        UPDATE admins SET status = ?
+        WHERE id = ? AND role = 'school_admin'
+      `).bind(data.status, adminId).run();
+
+      return Response.json({
+        success: true,
+        message: data.status === "active"
+          ? "Admin সক্রিয় করা হয়েছে।"
+          : "Admin Suspend করা হয়েছে।"
+      });
+    }
+
+    if (data.username !== undefined) {
+      const username = String(data.username || "").trim();
+
+      if (!validUsername(username)) {
+        return errorResponse("Username ৪-৩০ অক্ষরের হতে হবে।");
+      }
+
+      const duplicate = await env.DB.prepare(`
+        SELECT id FROM admins
+        WHERE username = ? AND id != ?
+        LIMIT 1
+      `).bind(username, adminId).first();
+
+      if (duplicate) {
+        return errorResponse("এই Username আগে থেকেই আছে।", 409);
+      }
+
+      await env.DB.prepare(`
+        UPDATE admins SET username = ?
+        WHERE id = ? AND role = 'school_admin'
+      `).bind(username, adminId).run();
+
+      return Response.json({
+        success: true,
+        message: "Username পরিবর্তন হয়েছে।",
+        username
+      });
+    }
+
+    return errorResponse("পরিবর্তনের তথ্য পাওয়া যায়নি।");
+
+  } catch (error) {
+    return errorResponse("Admin আপডেট করা যায়নি।", 500);
+  }
+}
+
+// PUT: School Admin Password Reset
+export async function onRequestPut({ request, env }) {
+  try {
+    if (!await verifySuperAdmin(request, env)) {
+      return errorResponse("Super Admin অনুমতি প্রয়োজন।", 403);
+    }
+
+    const data = await request.json();
+    const adminId = Number(data.admin_id);
+    const password = String(data.password || "");
+
+    if (!Number.isSafeInteger(adminId) || adminId < 1) {
+      return errorResponse("সঠিক Admin নির্বাচন করুন।");
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      return errorResponse("পাসওয়ার্ড ৮-১২৮ অক্ষরের হতে হবে।");
+    }
+
+    const target = await env.DB.prepare(`
+      SELECT id, role
+      FROM admins
+      WHERE id = ?
+      LIMIT 1
+    `).bind(adminId).first();
+
+    if (!target || target.role !== "school_admin") {
+      return errorResponse("School Admin পাওয়া যায়নি।", 404);
+    }
+
+    const passwordHash = await hashPassword(password);
+
+    await env.DB.prepare(`
+      UPDATE admins
+      SET password_hash = ?
+      WHERE id = ? AND role = 'school_admin'
+    `).bind(passwordHash, adminId).run();
+
+    return Response.json({
+      success: true,
+      message: "School Admin Password Reset হয়েছে।"
+    });
+
+  } catch (error) {
+    return errorResponse("Password Reset করা যায়নি।", 500);
   }
 }
