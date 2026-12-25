@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -73,6 +72,20 @@ th{background:#12345a;color:white}
 .credential-value span{font-size:21px;font-weight:800;color:#12345a;letter-spacing:1px}
 .credential-note{font-size:13px;color:#166534}
 .required-note{color:#dc3545;font-size:12px;font-weight:600}
+
+/* NOTICE DESIGN */
+.notice-form{max-width:700px;background:#f8fafc;padding:17px;border-radius:12px;margin:15px 0}
+.notice-card{border:1px solid #e2e8f0;border-radius:11px;padding:14px;margin:12px 0;background:white}
+.notice-card.urgent{border:2px solid #dc3545;background:#fff7f7}
+.notice-card h3{margin:0 0 8px;color:#12345a}
+.notice-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+.notice-meta{font-size:12px;color:#64748b;margin:7px 0}
+.notice-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice-actions button{font-size:12px;padding:7px 10px}
+.notice-urgent{background:#fee2e2;color:#b91c1c;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:bold}
+.notice-published{background:#dcfce7;color:#166534;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:bold}
+.notice-draft{background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:bold}
+.notice-attachment{display:inline-block;margin-top:8px;color:#1769aa;overflow-wrap:anywhere}
 @media(max-width:600px){
  .container{padding:11px}
  .welcome,.card,.section{padding:15px}
@@ -114,6 +127,7 @@ th{background:#12345a;color:white}
  <div class="card"><div class="card-icon">🏫</div><h3>স্কুল প্রোফাইল</h3><p>স্কুলের নাম, ঠিকানা, লোগো ও ব্যানার।</p><button onclick="openPage('profile')">খুলুন</button></div>
 </div>
 
+<!-- ADMISSION -->
 <div class="section" id="admissionBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <button class="refresh" onclick="loadAdmissions()">আবার লোড করুন</button>
@@ -143,6 +157,7 @@ th{background:#12345a;color:white}
  <div class="details" id="applicationDetails"></div>
 </div>
 
+<!-- ADMISSION FEES -->
 <div class="section" id="feeBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <h2>ভর্তি ফি নির্ধারণ</h2>
@@ -158,6 +173,7 @@ th{background:#12345a;color:white}
  <div class="table-wrap"><table><thead><tr><th>বছর</th><th>শ্রেণি</th><th>বিভাগ</th><th>ফি</th><th>Action</th></tr></thead><tbody id="feeTableBody"></tbody></table></div>
 </div>
 
+<!-- STUDENTS -->
 <div class="section" id="studentsBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <button class="refresh" onclick="loadStudents()">আবার লোড করুন</button>
@@ -168,7 +184,6 @@ th{background:#12345a;color:white}
   <button onclick="loadStudents()">সক্রিয় শিক্ষার্থী</button>
   <button class="danger" onclick="loadArchivedStudents()">🗄️ Archived Students</button>
  </div>
-
  <form id="studentForm" class="form-box" style="display:none">
   <h3 id="studentFormTitle">নতুন শিক্ষার্থী</h3>
   <input type="hidden" id="studentId">
@@ -183,14 +198,12 @@ th{background:#12345a;color:white}
    <select id="stGroup"><option value="">গ্রুপ নির্বাচন করুন</option><option value="Science">Science (বিজ্ঞান)</option><option value="Humanities">Humanities (মানবিক)</option><option value="Commerce">Commerce (ব্যবসায় শিক্ষা)</option><option value="Vocational">Vocational (ভোকেশনাল)</option></select>
   </div>
   <div id="rollFieldBox" style="display:none">
-   <label>রোল নম্বর <span class="required-note">(বাধ্যতামূলক)</span></label>
-   <input id="stRoll">
+   <label>রোল নম্বর <span class="required-note">(বাধ্যতামূলক)</span></label><input id="stRoll">
   </div>
   <label>মোবাইল</label><input id="stMobile">
   <label>ঠিকানা</label><textarea id="stAddress"></textarea>
   <div id="regFieldBox" style="display:none">
-   <label>রেজিস্ট্রেশন নম্বর <span class="required-note">(বাধ্যতামূলক)</span></label>
-   <input id="stReg">
+   <label>রেজিস্ট্রেশন নম্বর <span class="required-note">(বাধ্যতামূলক)</span></label><input id="stReg">
   </div>
   <div id="accountFields" class="notice">
    <strong>Login Account স্বয়ংক্রিয়ভাবে তৈরি হবে।</strong>
@@ -200,7 +213,6 @@ th{background:#12345a;color:white}
   <button type="submit" class="save" id="studentSaveButton">সংরক্ষণ ও Account তৈরি করুন</button>
   <button type="button" class="back" onclick="cancelStudentForm()">বাতিল</button>
  </form>
-
  <div class="credential-box" id="credentialBox">
   <h3>✅ শিক্ষার্থী ও Login Account তৈরি হয়েছে</h3>
   <p>নিচের তথ্য শিক্ষার্থীকে দিন। Password নিরাপদে সংরক্ষণ করুন।</p>
@@ -209,22 +221,18 @@ th{background:#12345a;color:white}
   <p class="credential-note">Password শিক্ষার্থীকে দেওয়ার পর নিরাপদে সংরক্ষণ করুন।</p>
   <button type="button" onclick="hideCredentials()">বন্ধ করুন</button>
  </div>
-
  <div id="activeStudentsBox" class="table-wrap">
   <h3>সক্রিয় শিক্ষার্থী</h3>
   <table><thead><tr><th>নাম</th><th>শ্রেণি</th><th>গ্রুপ</th><th>রোল</th><th>Registration No.</th><th>Student ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentTable"></tbody></table>
  </div>
-
  <div id="archivedStudentsBox" style="display:none;margin-top:22px">
   <h3>🗄️ Archived Students</h3>
   <div class="notice">Archived শিক্ষার্থীর Login বন্ধ থাকে। Restore করলে আগের Unique Student ID দিয়েই Login চালু হবে।</div>
-  <div class="table-wrap"><table>
-   <thead><tr><th>নাম</th><th>শ্রেণি</th><th>গ্রুপ</th><th>রোল</th><th>Registration No.</th><th>Student ID</th><th>Action</th></tr></thead>
-   <tbody id="archivedStudentTable"></tbody>
-  </table></div>
+  <div class="table-wrap"><table><thead><tr><th>নাম</th><th>শ্রেণি</th><th>গ্রুপ</th><th>রোল</th><th>Registration No.</th><th>Student ID</th><th>Action</th></tr></thead><tbody id="archivedStudentTable"></tbody></table></div>
  </div>
 </div>
 
+<!-- PROMOTION -->
 <div class="section" id="promotionBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <h2>📈 শিক্ষার্থী শ্রেণি উন্নীতকরণ</h2>
@@ -241,6 +249,7 @@ th{background:#12345a;color:white}
  <div class="action-bar"><button class="save" id="promotionSaveButton" onclick="submitPromotion()" disabled>উন্নীতকরণ সম্পন্ন করুন</button><button class="back" onclick="loadPromotionStudents()">তালিকা রিফ্রেশ</button></div>
 </div>
 
+<!-- TEACHERS -->
 <div class="section" id="teacherInfoBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <h2>শিক্ষক ব্যবস্থাপনা</h2>
@@ -248,6 +257,7 @@ th{background:#12345a;color:white}
  <button onclick="location.href='/teacher-management.html'">শিক্ষক ব্যবস্থাপনা খুলুন</button>
 </div>
 
+<!-- SCHOOL PROFILE -->
 <div class="section" id="profileBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <h2>স্কুল প্রোফাইল</h2><p>স্কুলের তথ্য, লোগো ও ব্যানার আপডেট করুন।</p>
@@ -265,6 +275,64 @@ th{background:#12345a;color:white}
  </form>
 </div>
 
+<!-- NOTICE MANAGEMENT -->
+<div class="section" id="noticesBox">
+ <button class="back" onclick="goHome()">← Dashboard</button>
+ <button class="refresh" onclick="loadNotices()">আবার লোড করুন</button>
+ <h2>📢 নোটিশ ব্যবস্থাপনা</h2>
+ <p>এখান থেকে আপনার স্কুলের নোটিশ তৈরি, সম্পাদনা ও প্রকাশ করতে পারবেন।</p>
+ <div class="notice">
+  <strong>নোটিশ প্রকাশের নিয়ম:</strong>
+  <p>নতুন নোটিশ প্রথমে Draft হিসেবে সংরক্ষিত হবে। Publish করলে একই স্কুলের Teacher ও Student Portal-এ দেখা যাবে।</p>
+ </div>
+ <div class="message" id="noticeMessage"></div>
+
+ <form id="noticeForm" class="notice-form">
+  <h3 id="noticeFormTitle">নতুন নোটিশ তৈরি করুন</h3>
+  <input type="hidden" id="noticeId">
+
+  <label>নোটিশের শিরোনাম</label>
+  <input id="noticeTitle" maxlength="200" required placeholder="নোটিশের শিরোনাম লিখুন">
+
+  <label>নোটিশের বিবরণ</label>
+  <textarea id="noticeText" rows="6" maxlength="10000" required placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
+
+  <label>নোটিশের ধরন</label>
+  <select id="noticeType">
+   <option value="general">সাধারণ নোটিশ</option>
+   <option value="exam">পরীক্ষা সংক্রান্ত</option>
+   <option value="admission">ভর্তি সংক্রান্ত</option>
+   <option value="holiday">ছুটির নোটিশ</option>
+   <option value="event">অনুষ্ঠান / কার্যক্রম</option>
+   <option value="urgent">জরুরি নোটিশ</option>
+  </select>
+
+  <label>PDF / Document Attachment URL (ঐচ্ছিক)</label>
+  <input id="noticeAttachment" type="url" placeholder="https://example.com/notice.pdf">
+  <small>এখানে PDF বা ডকুমেন্টের সরাসরি HTTPS লিংক দিতে পারবেন।</small>
+
+  <p>
+   <label style="display:flex;align-items:center;gap:8px">
+    <input type="checkbox" id="noticeUrgent" style="width:18px;margin:0">
+    জরুরি নোটিশ হিসেবে চিহ্নিত করুন
+   </label>
+  </p>
+
+  <button type="submit" class="save" id="noticeSaveButton">নোটিশ সংরক্ষণ করুন</button>
+  <button type="button" class="back" onclick="resetNoticeForm()">ফর্ম পরিষ্কার করুন</button>
+ </form>
+
+ <h3>প্রকাশিত ও Draft নোটিশের তালিকা</h3>
+ <div class="stats">
+  <div class="stat"><small>মোট নোটিশ</small><strong id="noticeTotal">0</strong></div>
+  <div class="stat"><small>প্রকাশিত</small><strong id="noticePublished">0</strong></div>
+  <div class="stat"><small>Draft</small><strong id="noticeDraft">0</strong></div>
+  <div class="stat"><small>জরুরি</small><strong id="noticeUrgentCount">0</strong></div>
+ </div>
+ <div id="noticeList"></div>
+</div>
+
+<!-- OTHER MODULES -->
 <div class="section" id="futureBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
  <h2 id="futureTitle">মডিউল</h2><div class="notice" id="futureMessage"></div>
@@ -281,6 +349,7 @@ let students=[];
 let archivedStudents=[];
 let promotionStudents=[];
 let studentViewRequest=0;
+let schoolNotices=[];
 
 async function api(url,options={}){
  const response=await fetch(url,{
@@ -312,7 +381,8 @@ async function checkLogin(){
 function hideAll(){
  [
   'dashboard','admissionBox','feeBox','studentsBox',
-  'promotionBox','teacherInfoBox','profileBox','futureBox'
+  'promotionBox','teacherInfoBox','profileBox',
+  'noticesBox','futureBox'
  ].forEach(id=>$(id).style.display='none');
 }
 
@@ -329,43 +399,41 @@ function openPage(page){
   loadAdmissions();
   return;
  }
-
  if(page==='admissionFees'){
   $('feeBox').style.display='block';
   loadAdmissionFees();
   return;
  }
-
  if(page==='students'){
   $('studentsBox').style.display='block';
   loadStudents();
   return;
  }
-
  if(page==='promotion'){
   $('promotionBox').style.display='block';
   resetPromotionView();
   return;
  }
-
  if(page==='teachers'){
   $('teacherInfoBox').style.display='block';
   return;
  }
-
  if(page==='profile'){
   $('profileBox').style.display='block';
   loadProfile();
+  return;
+ }
+ if(page==='notices'){
+  $('noticesBox').style.display='block';
+  loadNotices();
   return;
  }
 
  const names={
   attendance:'হাজিরা ব্যবস্থাপনা',
   exams:'পরীক্ষা ও ফলাফল',
-  fees:'ফি ও পেমেন্ট',
-  notices:'নোটিশ ব্যবস্থাপনা'
+  fees:'ফি ও পেমেন্ট'
  };
-
  $('futureTitle').textContent=names[page]||'মডিউল';
  $('futureMessage').textContent='এই মডিউলের API ও ডাটাবেস সংযোগ পরবর্তী ধাপে তৈরি করা হবে।';
  $('futureBox').style.display='block';
@@ -375,18 +443,15 @@ function openPage(page){
 async function loadAdmissions(){
  $('admissionMessage').textContent='আবেদন লোড হচ্ছে...';
  $('admissionTable').innerHTML='';
-
  try{
   const data=await api('/api/list');
   currentApplications=data.applications||[];
   selectedApplicationIds.clear();
-
   $('totalCount').textContent=data.total??currentApplications.length;
   $('paidCount').textContent=data.paid_total??0;
   $('unpaidCount').textContent=data.unpaid_total??0;
   $('paidAmount').textContent='৳'+Number(data.paid_amount||0).toLocaleString('en-IN');
   $('admissionSchool').textContent=(data.school_name||'')+' | EIIN: '+(data.eiin||'');
-
   renderAdmissionRows();
  }catch(e){
   $('admissionMessage').textContent=e.message;
@@ -395,100 +460,58 @@ async function loadAdmissions(){
 
 function setAdmissionFilter(filter){
  admissionFilter=filter;
-
  ['All','Paid','Unpaid'].forEach(n=>{
-  $('filter'+n).classList.toggle(
-   'active',
-   n.toLowerCase()===filter
-  );
+  $('filter'+n).classList.toggle('active',n.toLowerCase()===filter);
  });
-
  renderAdmissionRows();
 }
 
 function renderAdmissionRows(){
  const table=$('admissionTable');
  table.innerHTML='';
-
- const rows=currentApplications
-  .map((app,index)=>({app,index}))
-  .filter(x=>
-   admissionFilter==='all'||
-   String(x.app.payment_status||'unpaid').toLowerCase()===admissionFilter
-  );
-
+ const rows=currentApplications.map((app,index)=>({app,index})).filter(x=>
+  admissionFilter==='all'||
+  String(x.app.payment_status||'unpaid').toLowerCase()===admissionFilter
+ );
  if(!rows.length){
   $('admissionMessage').textContent='কোনো আবেদন পাওয়া যায়নি।';
   updateBulkControls();
   return;
  }
-
  $('admissionMessage').textContent=rows.length+'টি আবেদন পাওয়া গেছে।';
-
  rows.forEach(({app,index})=>{
   const tr=document.createElement('tr');
   const paid=String(app.payment_status||'unpaid').toLowerCase()==='paid';
-
   const check=document.createElement('input');
   check.type='checkbox';
   check.disabled=paid;
   check.checked=selectedApplicationIds.has(Number(app.id));
-
   check.onchange=()=>{
-   check.checked
-    ?selectedApplicationIds.add(Number(app.id))
-    :selectedApplicationIds.delete(Number(app.id));
+   check.checked?selectedApplicationIds.add(Number(app.id)):selectedApplicationIds.delete(Number(app.id));
    updateBulkControls();
   };
-
-  let td=document.createElement('td');
-  td.append(check);
-  tr.append(td);
-
+  let td=document.createElement('td');td.append(check);tr.append(td);
   [app.application_id,app.student_name,app.class,app.academic_year].forEach(v=>{
-   let c=document.createElement('td');
-   c.textContent=v??'';
-   tr.append(c);
+   let c=document.createElement('td');c.textContent=v??'';tr.append(c);
   });
-
   td=document.createElement('td');
   let badge=document.createElement('span');
   badge.className='status '+(paid?'paid':'unpaid');
-  badge.textContent=paid?'PAID':'UNPAID';
-  td.append(badge);
-  tr.append(td);
-
+  badge.textContent=paid?'PAID':'UNPAID';td.append(badge);tr.append(td);
   td=document.createElement('td');
   badge=document.createElement('span');
   let st=String(app.status||'pending').toLowerCase();
-  badge.className='status '+(
-   st==='approved'?'active':
-   st==='rejected'?'inactive':'pending'
-  );
-  badge.textContent=st;
-  td.append(badge);
-  tr.append(td);
-
+  badge.className='status '+(st==='approved'?'active':st==='rejected'?'inactive':'pending');
+  badge.textContent=st;td.append(badge);tr.append(td);
   td=document.createElement('td');
-
   let view=document.createElement('button');
-  view.className='small-btn';
-  view.textContent='বিস্তারিত';
-  view.onclick=()=>showDetails(index);
-  td.append(view);
-
+  view.className='small-btn';view.textContent='বিস্তারিত';view.onclick=()=>showDetails(index);td.append(view);
   if(!paid){
    let del=document.createElement('button');
-   del.className='small-btn danger';
-   del.textContent='Delete';
-   del.onclick=()=>deleteApplication(app.id);
-   td.append(del);
+   del.className='small-btn danger';del.textContent='Delete';del.onclick=()=>deleteApplication(app.id);td.append(del);
   }
-
-  tr.append(td);
-  table.append(tr);
+  tr.append(td);table.append(tr);
  });
-
  updateBulkControls();
 }
 
@@ -497,11 +520,7 @@ function updateBulkControls(){
   String(a.payment_status||'unpaid').toLowerCase()!=='paid'&&
   (admissionFilter==='all'||admissionFilter==='unpaid')
  );
-
- const selected=eligible.filter(a=>
-  selectedApplicationIds.has(Number(a.id))
- ).length;
-
+ const selected=eligible.filter(a=>selectedApplicationIds.has(Number(a.id))).length;
  $('selectedCount').textContent=selected+'টি নির্বাচিত';
  $('bulkDeleteButton').disabled=selected===0;
  $('selectAllUnpaid').checked=eligible.length>0&&selected===eligible.length;
@@ -510,130 +529,68 @@ function updateBulkControls(){
 
 function toggleSelectAll(checked){
  currentApplications.forEach(a=>{
-  if(
-   String(a.payment_status||'unpaid').toLowerCase()!=='paid'&&
-   (admissionFilter==='all'||admissionFilter==='unpaid')
-  ){
-   checked
-    ?selectedApplicationIds.add(Number(a.id))
-    :selectedApplicationIds.delete(Number(a.id));
+  if(String(a.payment_status||'unpaid').toLowerCase()!=='paid'&&(admissionFilter==='all'||admissionFilter==='unpaid')){
+   checked?selectedApplicationIds.add(Number(a.id)):selectedApplicationIds.delete(Number(a.id));
   }
  });
-
  renderAdmissionRows();
 }
 
 async function deleteApplication(id){
  const app=currentApplications.find(a=>Number(a.id)===Number(id));
-
  if(!app||String(app.payment_status||'unpaid').toLowerCase()==='paid'){
-  alert('Paid আবেদন Delete করা যাবে না।');
-  return;
+  alert('Paid আবেদন Delete করা যাবে না।');return;
  }
-
  if(!confirm('এই Unpaid আবেদনটি Delete করবেন?'))return;
-
  try{
-  await api('/api/admission/delete',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({id})
-  });
-
-  alert('আবেদন Delete হয়েছে।');
-  loadAdmissions();
- }catch(e){
-  alert(e.message);
- }
+  await api('/api/admission/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  alert('আবেদন Delete হয়েছে।');loadAdmissions();
+ }catch(e){alert(e.message);}
 }
 
 async function deleteSelectedApplications(){
  const targets=currentApplications.filter(a=>
-  selectedApplicationIds.has(Number(a.id))&&
-  String(a.payment_status||'unpaid').toLowerCase()!=='paid'
+  selectedApplicationIds.has(Number(a.id))&&String(a.payment_status||'unpaid').toLowerCase()!=='paid'
  );
-
  if(!targets.length)return;
  if(!confirm(targets.length+'টি Unpaid আবেদন Delete করবেন?'))return;
-
  let ok=0;
-
  for(const a of targets){
   try{
-   await api('/api/admission/delete',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({id:a.id})
-   });
+   await api('/api/admission/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:a.id})});
    ok++;
   }catch(e){}
  }
-
- alert(ok+'টি আবেদন Delete হয়েছে।');
- loadAdmissions();
+ alert(ok+'টি আবেদন Delete হয়েছে।');loadAdmissions();
 }
 
 function showDetails(index){
- const app=currentApplications[index];
- if(!app)return;
-
+ const app=currentApplications[index];if(!app)return;
  let info={};
-
- try{
-  info=typeof app.application_data==='string'
-   ?JSON.parse(app.application_data)
-   :(app.application_data||{});
- }catch(e){}
-
+ try{info=typeof app.application_data==='string'?JSON.parse(app.application_data):(app.application_data||{});}catch(e){}
  const box=$('applicationDetails');
  box.innerHTML='<h3>আবেদনকারীর বিস্তারিত</h3>';
-
  const fields=[
-  ['আবেদন নম্বর',app.application_id],
-  ['শিক্ষার্থীর নাম',app.student_name],
-  ['বাংলা নাম',info.student_name_bn],
-  ['ইংরেজি নাম',info.student_name_en],
-  ['জন্মতারিখ',info.dob],
-  ['জন্মনিবন্ধন',app.birth_certificate_no],
-  ['লিঙ্গ',info.gender],
-  ['শ্রেণি',app.class],
-  ['শিক্ষাবর্ষ',app.academic_year],
-  ['বাবার নাম',info.father_name],
-  ['বাবার মোবাইল',info.father_phone],
-  ['মায়ের নাম',info.mother_name],
-  ['মায়ের মোবাইল',info.mother_phone],
-  ['অভিভাবকের নাম',info.guardian_name],
-  ['অভিভাবকের মোবাইল',info.guardian_phone],
-  ['বর্তমান ঠিকানা',info.present_address],
-  ['স্থায়ী ঠিকানা',info.permanent_address],
-  ['পূর্ববর্তী স্কুল',info.previous_school],
-  ['পেমেন্ট অবস্থা',app.payment_status],
-  ['পেমেন্ট পরিমাণ',app.payment_amount],
-  ['আবেদনের তারিখ',app.created_at]
+  ['আবেদন নম্বর',app.application_id],['শিক্ষার্থীর নাম',app.student_name],
+  ['বাংলা নাম',info.student_name_bn],['ইংরেজি নাম',info.student_name_en],
+  ['জন্মতারিখ',info.dob],['জন্মনিবন্ধন',app.birth_certificate_no],
+  ['লিঙ্গ',info.gender],['শ্রেণি',app.class],['শিক্ষাবর্ষ',app.academic_year],
+  ['বাবার নাম',info.father_name],['বাবার মোবাইল',info.father_phone],
+  ['মায়ের নাম',info.mother_name],['মায়ের মোবাইল',info.mother_phone],
+  ['অভিভাবকের নাম',info.guardian_name],['অভিভাবকের মোবাইল',info.guardian_phone],
+  ['বর্তমান ঠিকানা',info.present_address],['স্থায়ী ঠিকানা',info.permanent_address],
+  ['পূর্ববর্তী স্কুল',info.previous_school],['পেমেন্ট অবস্থা',app.payment_status],
+  ['পেমেন্ট পরিমাণ',app.payment_amount],['আবেদনের তারিখ',app.created_at]
  ];
-
- const grid=document.createElement('div');
- grid.className='detail-grid';
-
+ const grid=document.createElement('div');grid.className='detail-grid';
  fields.forEach(([label,value])=>{
   if(value==null||value==='')return;
-
-  let item=document.createElement('div');
-  item.className='detail-item';
-
-  let b=document.createElement('strong');
-  b.textContent=label;
-
-  let v=document.createElement('div');
-  v.textContent=String(value);
-
-  item.append(b,v);
-  grid.append(item);
+  let item=document.createElement('div');item.className='detail-item';
+  let b=document.createElement('strong');b.textContent=label;
+  let v=document.createElement('div');v.textContent=String(value);
+  item.append(b,v);grid.append(item);
  });
-
- box.append(grid);
- box.style.display='block';
- box.scrollIntoView({behavior:'smooth'});
+ box.append(grid);box.style.display='block';box.scrollIntoView({behavior:'smooth'});
 }
 
 // ADMISSION FEES
@@ -641,884 +598,580 @@ function updateFeeGroup(){
  const cls=$('feeClass').value;
  $('feeGroupBox').style.display=(cls==='9'||cls==='10')?'block':'none';
 }
-
 $('feeClass').onchange=updateFeeGroup;
 
 async function loadAdmissionFees(){
  $('feeMessage').textContent='ফি লোড হচ্ছে...';
-
  try{
   const data=await api('/api/admin/admission-fees');
-
-  $('feeSchoolName').textContent=
-   (data.school_name||'')+' | EIIN: '+(data.eiin||'');
-
+  $('feeSchoolName').textContent=(data.school_name||'')+' | EIIN: '+(data.eiin||'');
   renderFeeTable(data.fees||[]);
   $('feeMessage').textContent='ফি লোড হয়েছে।';
- }catch(e){
-  $('feeMessage').textContent=e.message;
- }
+ }catch(e){$('feeMessage').textContent=e.message;}
 }
 
 function renderFeeTable(fees){
- const body=$('feeTableBody');
- body.innerHTML='';
-
- if(!fees.length){
-  body.innerHTML='<tr><td colspan="5">এখনো কোনো ফি নির্ধারণ করা হয়নি।</td></tr>';
-  return;
- }
-
+ const body=$('feeTableBody');body.innerHTML='';
+ if(!fees.length){body.innerHTML='<tr><td colspan="5">এখনো কোনো ফি নির্ধারণ করা হয়নি।</td></tr>';return;}
  fees.forEach(f=>{
   let tr=document.createElement('tr');
-
-  [
-   f.academic_year,
-   f.class+' শ্রেণি',
-   f.group_name||'-',
-   '৳'+Number(f.amount).toLocaleString('en-IN')
-  ].forEach(v=>{
-   let td=document.createElement('td');
-   td.textContent=v;
-   tr.append(td);
+  [f.academic_year,f.class+' শ্রেণি',f.group_name||'-','৳'+Number(f.amount).toLocaleString('en-IN')].forEach(v=>{
+   let td=document.createElement('td');td.textContent=v;tr.append(td);
   });
-
-  let td=document.createElement('td');
-  let b=document.createElement('button');
-  b.className='small-btn';
-  b.textContent='পরিবর্তন';
-
+  let td=document.createElement('td');let b=document.createElement('button');
+  b.className='small-btn';b.textContent='পরিবর্তন';
   b.onclick=()=>{
-   $('feeYear').value=f.academic_year;
-   $('feeClass').value=String(f.class);
-   updateFeeGroup();
-   if(f.group_name)$('feeGroup').value=f.group_name;
+   $('feeYear').value=f.academic_year;$('feeClass').value=String(f.class);
+   updateFeeGroup();if(f.group_name)$('feeGroup').value=f.group_name;
    $('feeAmount').value=f.amount;
   };
-
-  td.append(b);
-  tr.append(td);
-  body.append(tr);
+  td.append(b);tr.append(td);body.append(tr);
  });
 }
 
 $('feeForm').onsubmit=async e=>{
  e.preventDefault();
-
- let btn=$('feeSaveButton');
- btn.disabled=true;
-
+ let btn=$('feeSaveButton');btn.disabled=true;
  let cls=$('feeClass').value;
- let group=(cls==='9'||cls==='10')?$ ('feeGroup').value:'';
-
+ let group=(cls==='9'||cls==='10')?$('feeGroup').value:'';
  if((cls==='9'||cls==='10')&&!group){
-  $('feeMessage').textContent='গ্রুপ নির্বাচন করুন।';
-  btn.disabled=false;
-  return;
+  $('feeMessage').textContent='গ্রুপ নির্বাচন করুন।';btn.disabled=false;return;
  }
-
  try{
-  await api('/api/admin/admission-fees',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    academic_year:$('feeYear').value,
-    class:cls,
-    group_name:group,
-    amount:Number($('feeAmount').value)
-   })
-  });
-
-  $('feeMessage').textContent='ভর্তি ফি সংরক্ষণ হয়েছে।';
-  await loadAdmissionFees();
- }catch(err){
-  $('feeMessage').textContent=err.message;
- }
-
+  await api('/api/admin/admission-fees',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   academic_year:$('feeYear').value,class:cls,group_name:group,amount:Number($('feeAmount').value)
+  })});
+  $('feeMessage').textContent='ভর্তি ফি সংরক্ষণ হয়েছে।';await loadAdmissionFees();
+ }catch(err){$('feeMessage').textContent=err.message;}
  btn.disabled=false;
 };
 
 // STUDENT MANAGEMENT
 async function loadStudents(){
  const requestId=++studentViewRequest;
-
  $('archivedStudentsBox').style.display='none';
  $('activeStudentsBox').style.display='block';
  $('studentMessage').textContent='শিক্ষার্থীর তালিকা লোড হচ্ছে...';
-
  try{
   const data=await api('/api/admin/students');
-
   if(requestId!==studentViewRequest)return;
-
-  students=data.students||[];
-  renderStudents();
-
-  $('studentMessage').textContent=
-   students.length+' জন শিক্ষার্থী পাওয়া গেছে।';
-
- }catch(e){
-  if(requestId===studentViewRequest){
-   $('studentMessage').textContent=e.message;
-  }
- }
+  students=data.students||[];renderStudents();
+  $('studentMessage').textContent=students.length+' জন শিক্ষার্থী পাওয়া গেছে।';
+ }catch(e){if(requestId===studentViewRequest)$('studentMessage').textContent=e.message;}
 }
 
 async function loadArchivedStudents(){
  const requestId=++studentViewRequest;
-
  $('studentMessage').textContent='Archived শিক্ষার্থীদের তালিকা লোড হচ্ছে...';
-
  try{
   const data=await api('/api/admin/students?archived=1');
-
   if(requestId!==studentViewRequest)return;
-
   archivedStudents=data.students||[];
-
   $('activeStudentsBox').style.display='none';
   $('archivedStudentsBox').style.display='block';
-
   renderArchivedStudents();
-
-  $('studentMessage').textContent=
-   archivedStudents.length+' জন Archived শিক্ষার্থী পাওয়া গেছে।';
-
- }catch(e){
-  if(requestId===studentViewRequest){
-   $('studentMessage').textContent='Archived তালিকা লোড হয়নি: '+e.message;
-  }
- }
+  $('studentMessage').textContent=archivedStudents.length+' জন Archived শিক্ষার্থী পাওয়া গেছে।';
+ }catch(e){if(requestId===studentViewRequest)$('studentMessage').textContent='Archived তালিকা লোড হয়নি: '+e.message;}
 }
 
 function groupLabel(group){
- return ({
-  Science:'Science',
-  Humanities:'Humanities',
-  Commerce:'Commerce',
-  Vocational:'Vocational'
- })[group]||'-';
+ return ({Science:'Science',Humanities:'Humanities',Commerce:'Commerce',Vocational:'Vocational'})[group]||'-';
 }
 
 function renderStudents(){
- const body=$('studentTable');
- body.innerHTML='';
-
- if(!students.length){
-  body.innerHTML='<tr><td colspan="8">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
-  return;
- }
-
+ const body=$('studentTable');body.innerHTML='';
+ if(!students.length){body.innerHTML='<tr><td colspan="8">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';return;}
  students.forEach(s=>{
   let tr=document.createElement('tr');
   const uid=s.student_uid||s.username||'-';
-
-  [
-   s.student_name,
-   s.class,
-   groupLabel(s.group_name),
-   s.roll_no||'-',
-   s.registration_no||'-',
-   uid
-  ].forEach(v=>{
-   let td=document.createElement('td');
-   td.textContent=v??'-';
-   tr.append(td);
+  [s.student_name,s.class,groupLabel(s.group_name),s.roll_no||'-',s.registration_no||'-',uid].forEach(v=>{
+   let td=document.createElement('td');td.textContent=v??'-';tr.append(td);
   });
-
-  let td=document.createElement('td');
-  let badge=document.createElement('span');
-
-  badge.className='status '+(s.status==='active'?'active':'inactive');
-  badge.textContent=s.status||'active';
-
-  td.append(badge);
-  tr.append(td);
-
-  td=document.createElement('td');
-
-  const btn=(txt,fn,cls='small-btn')=>{
-   let b=document.createElement('button');
-   b.textContent=txt;
-   b.className=cls;
-   b.onclick=fn;
-   td.append(b);
-  };
-
+  let td=document.createElement('td');let badge=document.createElement('span');
+  badge.className='status '+(s.status==='active'?'active':'inactive');badge.textContent=s.status||'active';
+  td.append(badge);tr.append(td);td=document.createElement('td');
+  const btn=(txt,fn,cls='small-btn')=>{let b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;td.append(b);};
   btn('Edit',()=>editStudent(s));
   btn(s.status==='active'?'বন্ধ':'চালু',()=>changeStudentStatus(s));
   btn('Password',()=>resetStudentPassword(s));
   btn('Archive',()=>archiveStudent(s),'small-btn danger');
-
-  tr.append(td);
-  body.append(tr);
+  tr.append(td);body.append(tr);
  });
 }
 
 function renderArchivedStudents(){
- const body=$('archivedStudentTable');
- body.innerHTML='';
-
- if(!archivedStudents.length){
-  body.innerHTML='<tr><td colspan="7">কোনো Archived শিক্ষার্থী নেই।</td></tr>';
-  return;
- }
-
+ const body=$('archivedStudentTable');body.innerHTML='';
+ if(!archivedStudents.length){body.innerHTML='<tr><td colspan="7">কোনো Archived শিক্ষার্থী নেই।</td></tr>';return;}
  archivedStudents.forEach(s=>{
   const tr=document.createElement('tr');
-
-  [
-   s.student_name,
-   s.class,
-   groupLabel(s.group_name),
-   s.roll_no||'-',
-   s.registration_no||'-',
-   s.student_uid||s.username||'-'
-  ].forEach(v=>{
-   const td=document.createElement('td');
-   td.textContent=v??'-';
-   tr.append(td);
+  [s.student_name,s.class,groupLabel(s.group_name),s.roll_no||'-',s.registration_no||'-',s.student_uid||s.username||'-'].forEach(v=>{
+   const td=document.createElement('td');td.textContent=v??'-';tr.append(td);
   });
-
-  const td=document.createElement('td');
-  const b=document.createElement('button');
-
-  b.className='small-btn save';
-  b.textContent='Restore';
-  b.onclick=()=>restoreStudent(s);
-
-  td.append(b);
-  tr.append(td);
-  body.append(tr);
+  const td=document.createElement('td');const b=document.createElement('button');
+  b.className='small-btn save';b.textContent='Restore';b.onclick=()=>restoreStudent(s);
+  td.append(b);tr.append(td);body.append(tr);
  });
 }
 
-// CLASS RULES
 function updateStudentGroup(){
- const cls=$('stClass').value;
- const show=cls==='9'||cls==='10';
-
+ const cls=$('stClass').value;const show=cls==='9'||cls==='10';
  $('studentGroupBox').style.display=show?'block':'none';
- $('stGroup').required=show;
-
- if(!show)$('stGroup').value='';
+ $('stGroup').required=show;if(!show)$('stGroup').value='';
 }
-
 function updateStudentRequirements(){
- const cls=$('stClass').value;
- const required=['8','9','10'].includes(cls);
-
+ const cls=$('stClass').value;const required=['8','9','10'].includes(cls);
  $('rollFieldBox').style.display=required?'block':'none';
  $('regFieldBox').style.display=required?'block':'none';
-
- $('stRoll').required=required;
- $('stReg').required=required;
-
- if(!required){
-  $('stRoll').value='';
-  $('stReg').value='';
- }
+ $('stRoll').required=required;$('stReg').required=required;
+ if(!required){$('stRoll').value='';$('stReg').value='';}
 }
-
-$('stClass').addEventListener('change',()=>{
- updateStudentGroup();
- updateStudentRequirements();
-});
+$('stClass').addEventListener('change',()=>{updateStudentGroup();updateStudentRequirements();});
 
 function newStudentForm(){
- $('studentForm').reset();
- $('studentId').value='';
+ $('studentForm').reset();$('studentId').value='';
  $('studentFormTitle').textContent='নতুন শিক্ষার্থী';
-
  $('accountFields').style.display='block';
  $('studentSaveButton').textContent='সংরক্ষণ ও Account তৈরি করুন';
- $('studentSaveButton').disabled=false;
-
- $('credentialBox').style.display='none';
-
- updateStudentGroup();
- updateStudentRequirements();
-
- $('studentForm').style.display='block';
- $('studentForm').scrollIntoView({behavior:'smooth'});
+ $('studentSaveButton').disabled=false;$('credentialBox').style.display='none';
+ updateStudentGroup();updateStudentRequirements();
+ $('studentForm').style.display='block';$('studentForm').scrollIntoView({behavior:'smooth'});
 }
-
-function cancelStudentForm(){
- $('studentForm').style.display='none';
-}
+function cancelStudentForm(){$('studentForm').style.display='none';}
 
 function editStudent(s){
- $('studentForm').style.display='block';
- $('studentFormTitle').textContent='শিক্ষার্থীর তথ্য পরিবর্তন';
+ $('studentForm').style.display='block';$('studentFormTitle').textContent='শিক্ষার্থীর তথ্য পরিবর্তন';
  $('studentId').value=s.id;
-
- $('stName').value=s.student_name||'';
- $('stFather').value=s.father_name||'';
- $('stMother').value=s.mother_name||'';
- $('stDob').value=s.date_of_birth||'';
+ $('stName').value=s.student_name||'';$('stFather').value=s.father_name||'';
+ $('stMother').value=s.mother_name||'';$('stDob').value=s.date_of_birth||'';
  $('stClass').value=String(s.class||'6');
-
- updateStudentGroup();
- updateStudentRequirements();
-
- $('stGroup').value=s.group_name||'';
- $('stRoll').value=s.roll_no||'';
- $('stMobile').value=s.mobile||'';
- $('stAddress').value=s.address||'';
+ updateStudentGroup();updateStudentRequirements();
+ $('stGroup').value=s.group_name||'';$('stRoll').value=s.roll_no||'';
+ $('stMobile').value=s.mobile||'';$('stAddress').value=s.address||'';
  $('stReg').value=s.registration_no||'';
-
  $('accountFields').style.display='none';
- $('studentSaveButton').textContent='তথ্য আপডেট করুন';
- $('studentSaveButton').disabled=false;
-
- $('credentialBox').style.display='none';
- $('studentForm').scrollIntoView({behavior:'smooth'});
+ $('studentSaveButton').textContent='তথ্য আপডেট করুন';$('studentSaveButton').disabled=false;
+ $('credentialBox').style.display='none';$('studentForm').scrollIntoView({behavior:'smooth'});
 }
 
 function showCredentials(data){
- const uid=data.student_uid||
-  data.username||
-  (data.student&&data.student.student_uid)||
-  (data.student&&data.student.username);
-
- const password=data.login?.password||
-  data.initial_password||
-  data.generated_password;
-
+ const uid=data.student_uid||data.username||(data.student&&data.student.student_uid)||(data.student&&data.student.username);
+ const password=data.login?.password||data.initial_password||data.generated_password;
  if(!uid||!password){
-  $('studentMessage').textContent=
-   'শিক্ষার্থী তৈরি হয়েছে, কিন্তু API থেকে Login তথ্য পাওয়া যায়নি। তালিকা রিফ্রেশ করে Student ID যাচাই করুন।';
-  return;
+  $('studentMessage').textContent='শিক্ষার্থী তৈরি হয়েছে, কিন্তু API থেকে Login তথ্য পাওয়া যায়নি। তালিকা রিফ্রেশ করে Student ID যাচাই করুন।';return;
  }
-
- $('createdStudentUID').textContent=uid;
- $('createdStudentPassword').textContent=password;
-
- $('credentialBox').style.display='block';
- $('credentialBox').scrollIntoView({behavior:'smooth'});
+ $('createdStudentUID').textContent=uid;$('createdStudentPassword').textContent=password;
+ $('credentialBox').style.display='block';$('credentialBox').scrollIntoView({behavior:'smooth'});
 }
-
-function hideCredentials(){
- $('credentialBox').style.display='none';
-}
+function hideCredentials(){$('credentialBox').style.display='none';}
 
 async function copyCredential(id){
  const value=$(id).textContent;
-
- try{
-  await navigator.clipboard.writeText(value);
-  alert('Copy হয়েছে।');
- }catch(e){
-  const temp=document.createElement('textarea');
-  temp.value=value;
-  document.body.appendChild(temp);
-  temp.select();
-  document.execCommand('copy');
-  temp.remove();
-  alert('Copy হয়েছে।');
+ try{await navigator.clipboard.writeText(value);alert('Copy হয়েছে।');}
+ catch(e){
+  const temp=document.createElement('textarea');temp.value=value;
+  document.body.appendChild(temp);temp.select();document.execCommand('copy');temp.remove();alert('Copy হয়েছে।');
  }
 }
 
 $('studentForm').onsubmit=async e=>{
  e.preventDefault();
-
- const id=$('studentId').value;
- const cls=$('stClass').value;
-
- const group=(cls==='9'||cls==='10')?$ ('stGroup').value:'';
-
- if((cls==='9'||cls==='10')&&!group){
-  $('studentMessage').textContent='নবম ও দশম শ্রেণির জন্য গ্রুপ নির্বাচন করুন।';
-  return;
- }
-
- const roll=$('stRoll').value.trim();
- const registration=$('stReg').value.trim();
-
+ const id=$('studentId').value;const cls=$('stClass').value;
+ const group=(cls==='9'||cls==='10')?$('stGroup').value:'';
+ if((cls==='9'||cls==='10')&&!group){$('studentMessage').textContent='নবম ও দশম শ্রেণির জন্য গ্রুপ নির্বাচন করুন।';return;}
+ const roll=$('stRoll').value.trim();const registration=$('stReg').value.trim();
  if(['8','9','10'].includes(cls)&&(!roll||!registration)){
-  $('studentMessage').textContent='৮, ৯ ও ১০ শ্রেণির জন্য Roll এবং Registration Number দিতে হবে।';
-  return;
+  $('studentMessage').textContent='৮, ৯ ও ১০ শ্রেণির জন্য Roll এবং Registration Number দিতে হবে।';return;
  }
-
  const body={
-  student_name:$('stName').value.trim(),
-  father_name:$('stFather').value.trim(),
-  mother_name:$('stMother').value.trim(),
-  date_of_birth:$('stDob').value,
-  class:cls,
-  group_name:group,
-  roll_no:roll,
-  mobile:$('stMobile').value.trim(),
-  address:$('stAddress').value.trim(),
-  registration_no:registration
+  student_name:$('stName').value.trim(),father_name:$('stFather').value.trim(),
+  mother_name:$('stMother').value.trim(),date_of_birth:$('stDob').value,
+  class:cls,group_name:group,roll_no:roll,mobile:$('stMobile').value.trim(),
+  address:$('stAddress').value.trim(),registration_no:registration
  };
-
- const btn=$('studentSaveButton');
- btn.disabled=true;
+ const btn=$('studentSaveButton');btn.disabled=true;
  btn.textContent=id?'আপডেট হচ্ছে...':'Student ID ও Password তৈরি হচ্ছে...';
-
  try{
   const result=await api('/api/admin/students',{
-   method:id?'PUT':'POST',
-   headers:{'Content-Type':'application/json'},
+   method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(id?{...body,id:Number(id)}:body)
   });
-
   if(id){
-   $('studentMessage').textContent='শিক্ষার্থীর তথ্য আপডেট হয়েছে।';
-   cancelStudentForm();
-   await loadStudents();
+   $('studentMessage').textContent='শিক্ষার্থীর তথ্য আপডেট হয়েছে.';
+   cancelStudentForm();await loadStudents();
   }else{
    $('studentMessage').textContent='শিক্ষার্থী ও Login Account তৈরি হয়েছে।';
-   $('studentForm').reset();
-   $('studentForm').style.display='none';
-   $('studentId').value='';
-   showCredentials(result);
-   await loadStudents();
+   $('studentForm').reset();$('studentForm').style.display='none';
+   $('studentId').value='';showCredentials(result);await loadStudents();
   }
-
- }catch(err){
-  $('studentMessage').textContent=err.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent=id?'তথ্য আপডেট করুন':'সংরক্ষণ ও Account তৈরি করুন';
- }
+ }catch(err){$('studentMessage').textContent=err.message;}
+ finally{btn.disabled=false;btn.textContent=id?'তথ্য আপডেট করুন':'সংরক্ষণ ও Account তৈরি করুন';}
 };
 
 async function changeStudentStatus(s){
  const status=s.status==='active'?'inactive':'active';
-
  if(!confirm('শিক্ষার্থীর অ্যাকাউন্ট '+(status==='active'?'চালু':'বন্ধ')+' করবেন?'))return;
-
  try{
-  await api('/api/admin/students',{
-   method:'PATCH',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    id:s.id,
-    action:'status',
-    status
-   })
-  });
-
+  await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,action:'status',status})});
   await loadStudents();
- }catch(e){
-  alert(e.message);
- }
+ }catch(e){alert(e.message);}
 }
 
 async function resetStudentPassword(s){
  const password=prompt('নতুন Password লিখুন (কমপক্ষে ৮ অক্ষর):');
-
  if(password===null)return;
-
- if(password.length<8){
-  alert('Password কমপক্ষে ৮ অক্ষরের হতে হবে।');
-  return;
- }
-
+ if(password.length<8){alert('Password কমপক্ষে ৮ অক্ষরের হতে হবে।');return;}
  try{
-  await api('/api/admin/students',{
-   method:'PATCH',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    id:s.id,
-    action:'reset_password',
-    password
-   })
-  });
-
+  await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,action:'reset_password',password})});
   alert('Password Reset হয়েছে।');
- }catch(e){
-  alert(e.message);
- }
+ }catch(e){alert(e.message);}
 }
 
 async function archiveStudent(s){
- if(!confirm(
-  s.student_name+'-কে Archive করবেন?\n\n'+
-  '• Login বন্ধ হবে।\n'+
-  '• Unique Student ID ও পুরোনো রেকর্ড থাকবে।\n'+
-  '• পরে Restore করা যাবে।'
- ))return;
-
+ if(!confirm(s.student_name+'-কে Archive করবেন?\n\n• Login বন্ধ হবে।\n• Unique Student ID ও পুরোনো রেকর্ড থাকবে।\n• পরে Restore করা যাবে।'))return;
  try{
-  await api('/api/admin/students',{
-   method:'DELETE',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({id:Number(s.id)})
-  });
-
-  alert('শিক্ষার্থী Archive হয়েছে।');
-  await loadStudents();
-
- }catch(e){
-  alert('Archive হয়নি: '+e.message);
- }
+  await api('/api/admin/students',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Number(s.id)})});
+  alert('শিক্ষার্থী Archive হয়েছে।');await loadStudents();
+ }catch(e){alert('Archive হয়নি: '+e.message);}
 }
 
-// FIXED RESTORE FUNCTION
 async function restoreStudent(s){
- if(!confirm(
-  s.student_name+
-  '-কে Restore করবেন?\n\n'+
-  'আগের Unique Student ID অপরিবর্তিত থাকবে এবং Login আবার চালু হবে।'
- ))return;
-
+ if(!confirm(s.student_name+'-কে Restore করবেন?\n\nআগের Unique Student ID অপরিবর্তিত থাকবে এবং Login আবার চালু হবে।'))return;
  const buttons=$('archivedStudentTable').querySelectorAll('button');
-
  buttons.forEach(b=>b.disabled=true);
-
  try{
-  const result=await api('/api/admin/students',{
-   method:'PATCH',
-   headers:{
-    'Content-Type':'application/json'
-   },
-   body:JSON.stringify({
-    id:Number(s.id),
-    action:'restore'
-   })
-  });
-
-  alert(result.message||'শিক্ষার্থী Restore হয়েছে।');
-
-  // Restore হওয়ার পর Active তালিকা লোড হবে
-  await loadStudents();
-
- }catch(e){
-  alert('Restore হয়নি: '+e.message);
-  buttons.forEach(b=>b.disabled=false);
- }
+  const result=await api('/api/admin/students',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Number(s.id),action:'restore'})});
+  alert(result.message||'শিক্ষার্থী Restore হয়েছে।');await loadStudents();
+ }catch(e){alert('Restore হয়নি: '+e.message);buttons.forEach(b=>b.disabled=false);}
 }
 
 // CLASS PROMOTION
 function resetPromotionView(){
- promotionStudents=[];
- $('promotionTable').innerHTML='';
- $('promotionTotal').textContent='0';
- $('promotionPromoteCount').textContent='0';
- $('promotionHoldCount').textContent='0';
- $('promotionSaveButton').disabled=true;
+ promotionStudents=[];$('promotionTable').innerHTML='';
+ $('promotionTotal').textContent='0';$('promotionPromoteCount').textContent='0';
+ $('promotionHoldCount').textContent='0';$('promotionSaveButton').disabled=true;
  $('promotionMessage').textContent='প্রথমে শিক্ষাবর্ষ ও বর্তমান শ্রেণি নির্বাচন করুন।';
 }
-
-function nextClassOf(cls){
- return ({'6':'7','7':'8','8':'9','9':'10'})[String(cls)]||'';
-}
-
+function nextClassOf(cls){return ({'6':'7','7':'8','8':'9','9':'10'})[String(cls)]||'';}
 function updatePromotionCounts(){
  $('promotionTotal').textContent=promotionStudents.length;
- $('promotionPromoteCount').textContent=
-  promotionStudents.filter(s=>s.action==='promote').length;
- $('promotionHoldCount').textContent=
-  promotionStudents.filter(s=>s.action==='hold').length;
+ $('promotionPromoteCount').textContent=promotionStudents.filter(s=>s.action==='promote').length;
+ $('promotionHoldCount').textContent=promotionStudents.filter(s=>s.action==='hold').length;
 }
 
 async function loadPromotionStudents(){
- const cls=$('promotionClass').value;
- const year=$('promotionYear').value;
- const next=nextClassOf(cls);
-
- promotionStudents=[];
- $('promotionTable').innerHTML='';
- $('promotionSaveButton').disabled=true;
+ const cls=$('promotionClass').value;const next=nextClassOf(cls);
+ promotionStudents=[];$('promotionTable').innerHTML='';$('promotionSaveButton').disabled=true;
  $('promotionMessage').textContent='শিক্ষার্থীদের তালিকা লোড হচ্ছে...';
-
- if(!next){
-  $('promotionMessage').textContent='এই শ্রেণির পরবর্তী শ্রেণি নেই।';
-  return;
- }
-
+ if(!next){$('promotionMessage').textContent='এই শ্রেণির পরবর্তী শ্রেণি নেই।';return;}
  try{
-  const response=await fetch(
-   '/api/admin/student-promotion?class='+encodeURIComponent(cls),
-   {
-    credentials:'same-origin',
-    cache:'no-store',
-    headers:{'Accept':'application/json'}
-   }
-  );
-
-  const raw=await response.text();
-  let data;
-
-  try{
-   data=JSON.parse(raw);
-  }catch(e){
-   throw new Error('API JSON দেয়নি। HTTP Status: '+response.status);
-  }
-
-  if(!response.ok||data.success===false){
-   throw new Error('HTTP '+response.status+': '+(data.message||'API অনুরোধ ব্যর্থ হয়েছে।'));
-  }
-
-  if(!Array.isArray(data.students)){
-   throw new Error('API থেকে শিক্ষার্থীর সঠিক তালিকা পাওয়া যায়নি।');
-  }
-
+  const response=await fetch('/api/admin/student-promotion?class='+encodeURIComponent(cls),{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+  const raw=await response.text();let data;
+  try{data=JSON.parse(raw);}catch(e){throw new Error('API JSON দেয়নি। HTTP Status: '+response.status);}
+  if(!response.ok||data.success===false)throw new Error('HTTP '+response.status+': '+(data.message||'API অনুরোধ ব্যর্থ হয়েছে।'));
+  if(!Array.isArray(data.students))throw new Error('API থেকে শিক্ষার্থীর সঠিক তালিকা পাওয়া যায়নি।');
   promotionStudents=data.students.map(s=>({
-   student_id:Number(s.id),
-   student_uid:s.student_uid||'',
-   student_name:s.student_name||'',
-   class:String(s.class||cls),
-   group_name:s.group_name||'',
-   roll_no:s.roll_no||'',
-   action:'promote',
-   new_roll_no:String(s.roll_no||''),
-   new_group_name:''
+   student_id:Number(s.id),student_uid:s.student_uid||'',student_name:s.student_name||'',
+   class:String(s.class||cls),group_name:s.group_name||'',roll_no:s.roll_no||'',
+   action:'promote',new_roll_no:String(s.roll_no||''),new_group_name:''
   }));
-
   renderPromotionStudents();
-
-  $('promotionMessage').textContent=
-   promotionStudents.length
-    ?promotionStudents.length+' জন শিক্ষার্থী পাওয়া গেছে।'
-    :'এই শ্রেণিতে শিক্ষার্থী পাওয়া যায়নি।';
-
+  $('promotionMessage').textContent=promotionStudents.length?promotionStudents.length+' জন শিক্ষার্থী পাওয়া গেছে।':'এই শ্রেণিতে শিক্ষার্থী পাওয়া যায়নি।';
   $('promotionSaveButton').disabled=promotionStudents.length===0;
-
- }catch(e){
-  $('promotionMessage').textContent='তালিকা লোড হয়নি: '+e.message;
- }
+ }catch(e){$('promotionMessage').textContent='তালিকা লোড হয়নি: '+e.message;}
 }
 
 function renderPromotionStudents(){
- const body=$('promotionTable');
- body.innerHTML='';
-
- const next=nextClassOf($('promotionClass').value);
- const needsGroup=next==='9'||next==='10';
-
+ const body=$('promotionTable');body.innerHTML='';
+ const next=nextClassOf($('promotionClass').value);const needsGroup=next==='9'||next==='10';
  promotionStudents.forEach(s=>{
-  const tr=document.createElement('tr');
-  tr.className=s.action==='hold'?'hold-row':'promote-row';
-
-  [
-   s.student_uid||'-',
-   s.student_name,
-   s.class,
-   groupLabel(s.group_name),
-   s.roll_no||'-'
-  ].forEach(v=>{
-   const td=document.createElement('td');
-   td.textContent=v||'-';
-   tr.append(td);
+  const tr=document.createElement('tr');tr.className=s.action==='hold'?'hold-row':'promote-row';
+  [s.student_uid||'-',s.student_name,s.class,groupLabel(s.group_name),s.roll_no||'-'].forEach(v=>{
+   const td=document.createElement('td');td.textContent=v||'-';tr.append(td);
   });
-
-  let td=document.createElement('td');
-
-  const action=document.createElement('select');
-  action.innerHTML=
-   '<option value="promote">উন্নীত হবে</option>'+
-   '<option value="hold">আগের শ্রেণিতে থাকবে</option>';
-
-  action.value=s.action;
-
-  action.onchange=()=>{
-   s.action=action.value;
-   renderPromotionStudents();
-  };
-
-  td.append(action);
-  tr.append(td);
-
-  td=document.createElement('td');
-
-  const roll=document.createElement('input');
-  roll.placeholder='নতুন রোল';
-  roll.value=s.new_roll_no;
-  roll.disabled=s.action==='hold';
-  roll.oninput=()=>s.new_roll_no=roll.value.trim();
-
-  td.append(roll);
-  tr.append(td);
-
-  td=document.createElement('td');
-
-  const group=document.createElement('select');
-  group.innerHTML=
-   '<option value="">গ্রুপ নির্বাচন</option>'+
-   '<option value="Science">Science</option>'+
-   '<option value="Humanities">Humanities</option>'+
-   '<option value="Commerce">Commerce</option>'+
-   '<option value="Vocational">Vocational</option>';
-
-  group.value=s.new_group_name||'';
-  group.disabled=s.action==='hold'||!needsGroup;
-  group.style.display=needsGroup?'block':'none';
-  group.onchange=()=>s.new_group_name=group.value;
-
-  if(needsGroup)td.append(group);
-  else td.textContent='প্রযোজ্য নয়';
-
-  tr.append(td);
-  body.append(tr);
+  let td=document.createElement('td');const action=document.createElement('select');
+  action.innerHTML='<option value="promote">উন্নীত হবে</option><option value="hold">আগের শ্রেণিতে থাকবে</option>';
+  action.value=s.action;action.onchange=()=>{s.action=action.value;renderPromotionStudents();};
+  td.append(action);tr.append(td);
+  td=document.createElement('td');const roll=document.createElement('input');
+  roll.placeholder='নতুন রোল';roll.value=s.new_roll_no;roll.disabled=s.action==='hold';
+  roll.oninput=()=>s.new_roll_no=roll.value.trim();td.append(roll);tr.append(td);
+  td=document.createElement('td');const group=document.createElement('select');
+  group.innerHTML='<option value="">গ্রুপ নির্বাচন</option><option value="Science">Science</option><option value="Humanities">Humanities</option><option value="Commerce">Commerce</option><option value="Vocational">Vocational</option>';
+  group.value=s.new_group_name||'';group.disabled=s.action==='hold'||!needsGroup;
+  group.style.display=needsGroup?'block':'none';group.onchange=()=>s.new_group_name=group.value;
+  if(needsGroup)td.append(group);else td.textContent='প্রযোজ্য নয়';
+  tr.append(td);body.append(tr);
  });
-
  updatePromotionCounts();
 }
 
 async function submitPromotion(){
  if(!promotionStudents.length)return;
-
- const year=$('promotionYear').value;
- const cls=$('promotionClass').value;
- const next=nextClassOf(cls);
- const needsGroup=next==='9'||next==='10';
-
+ const year=$('promotionYear').value;const cls=$('promotionClass').value;
+ const next=nextClassOf(cls);const needsGroup=next==='9'||next==='10';
  for(const s of promotionStudents){
-  if(s.action==='promote'&&!String(s.new_roll_no||'').trim()){
-   alert(s.student_name+' এর নতুন রোল নম্বর দিন।');
-   return;
-  }
-
-  if(s.action==='promote'&&needsGroup&&!s.new_group_name){
-   alert(s.student_name+' এর নতুন গ্রুপ নির্বাচন করুন।');
-   return;
-  }
+  if(s.action==='promote'&&!String(s.new_roll_no||'').trim()){alert(s.student_name+' এর নতুন রোল নম্বর দিন।');return;}
+  if(s.action==='promote'&&needsGroup&&!s.new_group_name){alert(s.student_name+' এর নতুন গ্রুপ নির্বাচন করুন।');return;}
  }
-
- const rollKeys=promotionStudents
-  .filter(s=>s.action==='promote')
-  .map(s=>String(s.new_roll_no).trim());
-
- if(new Set(rollKeys).size!==rollKeys.length){
-  alert('একই শ্রেণিতে একাধিক শিক্ষার্থীর নতুন রোল নম্বর একই হতে পারবে না।');
-  return;
- }
-
+ const rollKeys=promotionStudents.filter(s=>s.action==='promote').map(s=>String(s.new_roll_no).trim());
+ if(new Set(rollKeys).size!==rollKeys.length){alert('একই শ্রেণিতে একাধিক শিক্ষার্থীর নতুন রোল নম্বর একই হতে পারবে না।');return;}
  const promoteCount=promotionStudents.filter(s=>s.action==='promote').length;
  const holdCount=promotionStudents.filter(s=>s.action==='hold').length;
-
- if(!confirm(
-  'শিক্ষাবর্ষ: '+year+
-  '\nবর্তমান শ্রেণি: '+cls+
-  '\nপরবর্তী শ্রেণি: '+next+
-  '\nউন্নীত হবে: '+promoteCount+
-  '\nআগের শ্রেণিতে থাকবে: '+holdCount+
-  '\n\nআপনি কি নিশ্চিত?'
- ))return;
-
- const btn=$('promotionSaveButton');
- btn.disabled=true;
+ if(!confirm('শিক্ষাবর্ষ: '+year+'\nবর্তমান শ্রেণি: '+cls+'\nপরবর্তী শ্রেণি: '+next+'\nউন্নীত হবে: '+promoteCount+'\nআগের শ্রেণিতে থাকবে: '+holdCount+'\n\nআপনি কি নিশ্চিত?'))return;
+ const btn=$('promotionSaveButton');btn.disabled=true;
  $('promotionMessage').textContent='শ্রেণি উন্নীতকরণ প্রক্রিয়া চলছে...';
-
  try{
-  const result=await api('/api/admin/student-promotion',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    academic_year:year,
-    from_class:cls,
-    students:promotionStudents.map(s=>({
-     student_id:s.student_id,
-     action:s.action,
-     new_roll_no:s.new_roll_no,
-     new_group_name:s.new_group_name
-    }))
-   })
-  });
-
-  $('promotionMessage').textContent=
-   result.message||'শ্রেণি উন্নীতকরণ সম্পন্ন হয়েছে।';
-
-  alert('শ্রেণি উন্নীতকরণ সম্পন্ন হয়েছে।');
-  await loadPromotionStudents();
-
- }catch(e){
-  $('promotionMessage').textContent='উন্নীতকরণ সম্পন্ন হয়নি: '+e.message;
-  btn.disabled=false;
- }
+  const result=await api('/api/admin/student-promotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   academic_year:year,from_class:cls,
+   students:promotionStudents.map(s=>({student_id:s.student_id,action:s.action,new_roll_no:s.new_roll_no,new_group_name:s.new_group_name}))
+  })});
+  $('promotionMessage').textContent=result.message||'শ্রেণি উন্নীতকরণ সম্পন্ন হয়েছে।';
+  alert('শ্রেণি উন্নীতকরণ সম্পন্ন হয়েছে।');await loadPromotionStudents();
+ }catch(e){$('promotionMessage').textContent='উন্নীতকরণ সম্পন্ন হয়নি: '+e.message;btn.disabled=false;}
 }
 
 // SCHOOL PROFILE
 async function loadProfile(){
  $('message').textContent='তথ্য লোড হচ্ছে...';
-
  try{
-  const data=await api('/api/admin/school-profile');
-  const s=data.school||{};
-
-  [
-   'eiin','school_name','address','head_teacher_name',
-   'contact_mobile','email','logo_url','banner_url'
-  ].forEach(k=>{
-   $(k).value=s[k]||'';
-  });
-
-  showImage('logoPreview',s.logo_url);
-  showImage('bannerPreview',s.banner_url);
-
-  $('message').textContent='স্কুলের তথ্য লোড হয়েছে.';
-
- }catch(e){
-  $('message').textContent=e.message;
- }
+  const data=await api('/api/admin/school-profile');const s=data.school||{};
+  ['eiin','school_name','address','head_teacher_name','contact_mobile','email','logo_url','banner_url'].forEach(k=>{$(k).value=s[k]||'';});
+  showImage('logoPreview',s.logo_url);showImage('bannerPreview',s.banner_url);
+  $('message').textContent='স্কুলের তথ্য লোড হয়েছে।';
+ }catch(e){$('message').textContent=e.message;}
 }
-
 function showImage(id,url){
  const img=$(id);
+ if(url){img.src=url;img.style.display='block';}
+ else{img.removeAttribute('src');img.style.display='none';}
+}
+$('logo_url').oninput=()=>showImage('logoPreview',$('logo_url').value);
+$('banner_url').oninput=()=>showImage('bannerPreview',$('banner_url').value);
 
- if(url){
-  img.src=url;
-  img.style.display='block';
- }else{
-  img.removeAttribute('src');
-  img.style.display='none';
+$('profileForm').onsubmit=async e=>{
+ e.preventDefault();let btn=$('saveButton');btn.disabled=true;
+ const body={
+  school_name:$('school_name').value.trim(),address:$('address').value.trim(),
+  head_teacher_name:$('head_teacher_name').value.trim(),
+  contact_mobile:$('contact_mobile').value.trim(),email:$('email').value.trim(),
+  logo_url:$('logo_url').value.trim(),banner_url:$('banner_url').value.trim()
+ };
+ try{
+  await api('/api/admin/school-profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  $('message').textContent='স্কুলের তথ্য আপডেট হয়েছে।';$('schoolName').textContent=body.school_name;
+ }catch(e){$('message').textContent=e.message;}
+ btn.disabled=false;
+};
+
+// NOTICE MANAGEMENT
+function resetNoticeForm(){
+ $('noticeForm').reset();
+ $('noticeId').value='';
+ $('noticeFormTitle').textContent='নতুন নোটিশ তৈরি করুন';
+ $('noticeSaveButton').textContent='নোটিশ সংরক্ষণ করুন';
+ $('noticeSaveButton').disabled=false;
+}
+
+async function loadNotices(){
+ $('noticeMessage').textContent='নোটিশ লোড হচ্ছে...';
+ $('noticeList').innerHTML='';
+ try{
+  const data=await api('/api/admin/school-notices');
+  schoolNotices=data.notices||[];
+  renderNotices();
+  $('noticeMessage').textContent='নোটিশ লোড হয়েছে।';
+ }catch(e){
+  $('noticeMessage').textContent='নোটিশ লোড হয়নি: '+e.message;
  }
 }
 
-$('logo_url').oninput=()=>{
- showImage('logoPreview',$('logo_url').value);
-};
+function renderNotices(){
+ const list=$('noticeList');list.innerHTML='';
+ const published=schoolNotices.filter(n=>Number(n.is_published)===1).length;
+ const urgent=schoolNotices.filter(n=>Number(n.is_urgent)===1).length;
+ $('noticeTotal').textContent=schoolNotices.length;
+ $('noticePublished').textContent=published;
+ $('noticeDraft').textContent=schoolNotices.length-published;
+ $('noticeUrgentCount').textContent=urgent;
 
-$('banner_url').oninput=()=>{
- showImage('bannerPreview',$('banner_url').value);
-};
-
-$('profileForm').onsubmit=async e=>{
- e.preventDefault();
-
- let btn=$('saveButton');
- btn.disabled=true;
-
- const body={
-  school_name:$('school_name').value.trim(),
-  address:$('address').value.trim(),
-  head_teacher_name:$('head_teacher_name').value.trim(),
-  contact_mobile:$('contact_mobile').value.trim(),
-  email:$('email').value.trim(),
-  logo_url:$('logo_url').value.trim(),
-  banner_url:$('banner_url').value.trim()
- };
-
- try{
-  await api('/api/admin/school-profile',{
-   method:'PUT',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(body)
-  });
-
-  $('message').textContent='স্কুলের তথ্য আপডেট হয়েছে।';
-  $('schoolName').textContent=body.school_name;
-
- }catch(e){
-  $('message').textContent=e.message;
+ if(!schoolNotices.length){
+  list.innerHTML='<div class="notice">এখনো কোনো নোটিশ তৈরি করা হয়নি।</div>';
+  return;
  }
 
- btn.disabled=false;
+ const typeNames={
+  general:'সাধারণ',exam:'পরীক্ষা',admission:'ভর্তি',
+  holiday:'ছুটি',event:'অনুষ্ঠান',urgent:'জরুরি'
+ };
+
+ schoolNotices.forEach(n=>{
+  const card=document.createElement('div');
+  card.className='notice-card'+(Number(n.is_urgent)===1?' urgent':'');
+  const title=document.createElement('h3');
+  title.textContent=n.title||'শিরোনাম নেই';
+  card.append(title);
+
+  const meta=document.createElement('div');
+  meta.className='notice-meta';
+  meta.textContent='ধরন: '+(typeNames[n.notice_type]||n.notice_type||'সাধারণ')+
+   ' | তারিখ: '+(n.created_at||'');
+  card.append(meta);
+
+  if(Number(n.is_urgent)===1){
+   const urgentTag=document.createElement('span');
+   urgentTag.className='notice-urgent';
+   urgentTag.textContent='জরুরি নোটিশ';
+   card.append(urgentTag);
+  }
+
+  const status=document.createElement('span');
+  status.className=Number(n.is_published)===1?'notice-published':'notice-draft';
+  status.textContent=Number(n.is_published)===1?'প্রকাশিত':'Draft';
+  card.append(status);
+
+  const message=document.createElement('p');
+  message.textContent=n.message||'';
+  card.append(message);
+
+  if(n.attachment_url){
+   const link=document.createElement('a');
+   link.className='notice-attachment';
+   link.href=n.attachment_url;
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.textContent='📎 সংযুক্ত PDF / Document দেখুন';
+   card.append(link);
+  }
+
+  const actions=document.createElement('div');
+  actions.className='notice-actions';
+
+  const edit=document.createElement('button');
+  edit.textContent='✏️ Edit';
+  edit.onclick=()=>editNotice(n);
+  actions.append(edit);
+
+  const publish=document.createElement('button');
+  publish.className=Number(n.is_published)===1?'back':'save';
+  publish.textContent=Number(n.is_published)===1?'Unpublish':'Publish';
+  publish.onclick=()=>changeNoticeStatus(n);
+  actions.append(publish);
+
+  const del=document.createElement('button');
+  del.className='danger';
+  del.textContent='Delete';
+  del.onclick=()=>deleteNotice(n.id);
+  actions.append(del);
+
+  card.append(actions);
+  list.append(card);
+ });
+}
+
+function editNotice(n){
+ $('noticeId').value=n.id;
+ $('noticeTitle').value=n.title||'';
+ $('noticeText').value=n.message||'';
+ $('noticeType').value=n.notice_type||'general';
+ $('noticeAttachment').value=n.attachment_url||'';
+ $('noticeUrgent').checked=Number(n.is_urgent)===1;
+ $('noticeFormTitle').textContent='নোটিশ সম্পাদনা করুন';
+ $('noticeSaveButton').textContent='পরিবর্তন সংরক্ষণ করুন';
+ $('noticeForm').scrollIntoView({behavior:'smooth'});
+}
+
+$('noticeForm').onsubmit=async e=>{
+ e.preventDefault();
+ const id=$('noticeId').value;
+ const title=$('noticeTitle').value.trim();
+ const message=$('noticeText').value.trim();
+ const attachment=$('noticeAttachment').value.trim();
+
+ if(!title||!message){
+  $('noticeMessage').textContent='শিরোনাম ও বিবরণ লিখুন।';
+  return;
+ }
+
+ if(attachment){
+  try{
+   const u=new URL(attachment);
+   if(u.protocol!=='https:')throw new Error();
+  }catch(e){
+   $('noticeMessage').textContent='Attachment URL অবশ্যই সঠিক HTTPS লিংক হতে হবে।';
+   return;
+  }
+ }
+
+ const body={
+  title,
+  message,
+  notice_type:$('noticeType').value,
+  attachment_url:attachment,
+  is_urgent:$('noticeUrgent').checked?1:0
+ };
+
+ const btn=$('noticeSaveButton');
+ btn.disabled=true;
+ btn.textContent='সংরক্ষণ হচ্ছে...';
+
+ try{
+  await api('/api/admin/school-notices',{
+   method:id?'PUT':'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(id?{...body,id:Number(id)}:body)
+  });
+
+  $('noticeMessage').textContent=id?'নোটিশ পরিবর্তন হয়েছে।':'নতুন নোটিশ Draft হিসেবে সংরক্ষণ হয়েছে।';
+  resetNoticeForm();
+  await loadNotices();
+
+ }catch(e){
+  $('noticeMessage').textContent='নোটিশ সংরক্ষণ হয়নি: '+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent='নোটিশ সংরক্ষণ করুন';
+ }
 };
+
+async function changeNoticeStatus(n){
+ const published=Number(n.is_published)===1;
+ const action=published?'unpublish':'publish';
+
+ if(!confirm(published?'এই নোটিশ Unpublish করবেন?':'এই নোটিশ Publish করবেন?'))return;
+
+ try{
+  await api('/api/admin/school-notices',{
+   method:'PUT',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:Number(n.id),action})
+  });
+  $('noticeMessage').textContent=published?'নোটিশ Unpublish হয়েছে।':'নোটিশ Publish হয়েছে।';
+  await loadNotices();
+ }catch(e){
+  $('noticeMessage').textContent='পরিবর্তন হয়নি: '+e.message;
+ }
+}
+
+async function deleteNotice(id){
+ if(!confirm('এই নোটিশ স্থায়ীভাবে Delete করবেন?'))return;
+ try{
+  await api('/api/admin/school-notices',{
+   method:'DELETE',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:Number(id)})
+  });
+  $('noticeMessage').textContent='নোটিশ Delete হয়েছে।';
+  await loadNotices();
+ }catch(e){
+  $('noticeMessage').textContent='Delete হয়নি: '+e.message;
+ }
+}
 
 // LOGOUT
 async function logout(){
  try{
-  await fetch('/api/admin/logout',{
-   method:'POST',
-   credentials:'same-origin'
-  });
+  await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'});
  }catch(e){}
-
  location.href='/school-admin-login.html';
 }
 
