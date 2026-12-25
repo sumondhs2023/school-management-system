@@ -38,8 +38,11 @@ async function getTeacher(request, env) {
     new TextDecoder().decode(decode(payload))
   );
 
-  if (!session.username || session.exp < Date.now() ||
-      session.role !== "teacher") {
+  if (
+    !session.username ||
+    session.exp < Date.now() ||
+    session.role !== "teacher"
+  ) {
     throw new Error("Invalid teacher session");
   }
 
@@ -73,19 +76,25 @@ async function getTeacher(request, env) {
 }
 
 function fail(message, status = 400) {
-  return Response.json({ success: false, message }, { status });
+  return Response.json(
+    { success: false, message },
+    { status }
+  );
 }
 
 function validDate(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+
   const parsed = new Date(date + "T00:00:00Z");
+
   return !Number.isNaN(parsed.getTime()) &&
     parsed.toISOString().slice(0, 10) === date;
 }
 
 async function checkAssignment(env, teacher, className, section) {
   return await env.DB.prepare(`
-    SELECT id FROM teacher_assignments
+    SELECT id
+    FROM teacher_assignments
     WHERE school_id = ?
       AND teacher_id = ?
       AND class_name = ?
@@ -110,8 +119,14 @@ export async function onRequestGet({ request, env }) {
     const group = (url.searchParams.get("group") || "").trim();
     const session = url.searchParams.get("session") || "";
 
-    if (!validDate(date)) return fail("সঠিক তারিখ নির্বাচন করুন।");
-    if (!className) return fail("ক্লাস নির্বাচন করুন।");
+    if (!validDate(date)) {
+      return fail("সঠিক তারিখ নির্বাচন করুন।");
+    }
+
+    if (!className) {
+      return fail("ক্লাস নির্বাচন করুন।");
+    }
+
     if (!["first", "second"].includes(session)) {
       return fail("প্রথম অথবা দ্বিতীয় সেশন নির্বাচন করুন।");
     }
@@ -150,8 +165,12 @@ export async function onRequestGet({ request, env }) {
         AND (s.archived_at IS NULL OR s.archived_at = '')
       ORDER BY s.student_name
     `).bind(
-      date, session, teacher.school_id,
-      className, section, group
+      date,
+      session,
+      teacher.school_id,
+      className,
+      section,
+      group
     ).all();
 
     return Response.json({
@@ -183,11 +202,16 @@ export async function onRequestPost({ request, env }) {
 
     if (!className) return fail("ক্লাস নির্বাচন করুন।");
     if (!validDate(date)) return fail("সঠিক তারিখ নির্বাচন করুন।");
+
     if (!["first", "second"].includes(session)) {
       return fail("প্রথম অথবা দ্বিতীয় সেশন নির্বাচন করুন।");
     }
-    if (!Array.isArray(records) ||
-        records.length === 0 || records.length > 200) {
+
+    if (
+      !Array.isArray(records) ||
+      records.length === 0 ||
+      records.length > 200
+    ) {
       return fail("শিক্ষার্থীর হাজিরার তালিকা সঠিক নয়।");
     }
 
@@ -206,16 +230,20 @@ export async function onRequestPost({ request, env }) {
       const studentId = Number(record.student_id);
       const status = String(record.status || "").trim();
 
-      if (!Number.isInteger(studentId) || studentId <= 0 ||
-          !["present", "absent", "leave"].includes(status) ||
-          seen.has(studentId)) {
+      if (
+        !Number.isInteger(studentId) ||
+        studentId <= 0 ||
+        !["present", "absent", "leave"].includes(status) ||
+        seen.has(studentId)
+      ) {
         return fail("শিক্ষার্থীর হাজিরার তথ্য ভুল।");
       }
 
       seen.add(studentId);
 
       const student = await env.DB.prepare(`
-        SELECT id, student_uid FROM students
+        SELECT id, student_uid
+        FROM students
         WHERE id = ?
           AND school_id = ?
           AND class = ?
@@ -224,8 +252,11 @@ export async function onRequestPost({ request, env }) {
           AND (archived_at IS NULL OR archived_at = '')
         LIMIT 1
       `).bind(
-        studentId, teacher.school_id,
-        className, section, group
+        studentId,
+        teacher.school_id,
+        className,
+        section,
+        group
       ).first();
 
       if (!student || !student.student_uid) {
@@ -242,24 +273,39 @@ export async function onRequestPost({ request, env }) {
 
     await env.DB.prepare(`
       INSERT INTO student_attendance_batches (
-        school_id, class_name, section, group_name,
-        attendance_date, session, submitted_by_teacher_id
+        school_id,
+        class_name,
+        section,
+        group_name,
+        attendance_date,
+        session,
+        submitted_by_teacher_id
       )
       VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (
-        school_id, class_name, section, group_name,
-        attendance_date, session
+        school_id,
+        class_name,
+        section,
+        group_name,
+        attendance_date,
+        session
       )
       DO UPDATE SET
         submitted_by_teacher_id = excluded.submitted_by_teacher_id,
         updated_at = CURRENT_TIMESTAMP
     `).bind(
-      teacher.school_id, className, section, group,
-      date, session, teacher.teacher_id
+      teacher.school_id,
+      className,
+      section,
+      group,
+      date,
+      session,
+      teacher.teacher_id
     ).run();
 
     const batch = await env.DB.prepare(`
-      SELECT id FROM student_attendance_batches
+      SELECT id
+      FROM student_attendance_batches
       WHERE school_id = ?
         AND class_name = ?
         AND section = ?
@@ -268,17 +314,27 @@ export async function onRequestPost({ request, env }) {
         AND session = ?
       LIMIT 1
     `).bind(
-      teacher.school_id, className, section,
-      group, date, session
+      teacher.school_id,
+      className,
+      section,
+      group,
+      date,
+      session
     ).first();
 
-    if (!batch) return fail("হাজিরার ব্যাচ তৈরি হয়নি।", 500);
+    if (!batch) {
+      return fail("হাজিরার ব্যাচ তৈরি করা যায়নি।", 500);
+    }
 
     const statements = verifiedRecords.map(record =>
       env.DB.prepare(`
         INSERT INTO student_attendance_records (
-          batch_id, school_id, student_id,
-          student_uid, status, remarks
+          batch_id,
+          school_id,
+          student_id,
+          student_uid,
+          status,
+          remarks
         )
         VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(batch_id, student_id)
@@ -288,9 +344,12 @@ export async function onRequestPost({ request, env }) {
           remarks = excluded.remarks,
           updated_at = CURRENT_TIMESTAMP
       `).bind(
-        batch.id, teacher.school_id,
-        record.student_id, record.student_uid,
-        record.status, record.remarks
+        batch.id,
+        teacher.school_id,
+        record.student_id,
+        record.student_uid,
+        record.status,
+        record.remarks
       )
     );
 
@@ -305,13 +364,16 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json({
       success: true,
-      message: "হাজিরা সংরক্ষণ হয়েছে।",
+      message: "শিক্ষার্থীদের হাজিরা সফলভাবে সংরক্ষণ হয়েছে।",
       batch_id: batch.id,
       session,
       counts
     });
 
   } catch (error) {
-    return fail("হাজিরা সংরক্ষণ করা যায়নি। তথ্য যাচাই করুন।", 400);
+    return fail(
+      "হাজিরা সংরক্ষণ করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।",
+      400
+    );
   }
 }
