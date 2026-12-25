@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -10,10 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Hind Siliguri',sans-serif;background:#f3f6fb;color:#17243a}
-.topbar{
-background:linear-gradient(120deg,#102b59,#174b91);
-color:white;padding:22px 18px 55px;border-radius:0 0 25px 25px
-}
+.topbar{background:linear-gradient(120deg,#102b59,#174b91);color:white;padding:22px 18px 55px;border-radius:0 0 25px 25px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-size:17px;font-weight:800}
 .brand small{display:block;font-size:11px;font-weight:400;opacity:.8}
@@ -39,18 +35,9 @@ color:white;padding:22px 18px 55px;border-radius:0 0 25px 25px
 .info-item{background:#f6f8fc;padding:12px;border-radius:10px}
 .info-item span{display:block;font-size:12px;color:#7a8799}
 .info-item strong{font-size:14px;word-break:break-word}
-.school-card{
-background:linear-gradient(135deg,#ffffff,#f3f8ff);
-border:1px solid #e2ebf8;
-border-radius:15px;padding:16px;margin-bottom:17px;
-box-shadow:0 5px 22px #18365c0b
-}
+.school-card{background:linear-gradient(135deg,#ffffff,#f3f8ff);border:1px solid #e2ebf8;border-radius:15px;padding:16px;margin-bottom:17px;box-shadow:0 5px 22px #18365c0b}
 .school-heading{display:flex;align-items:center;gap:12px;margin-bottom:15px}
-.school-logo{
-width:55px;height:55px;flex-shrink:0;border-radius:13px;
-background:#e5efff;display:flex;align-items:center;
-justify-content:center;overflow:hidden;font-size:27px;color:#174b91
-}
+.school-logo{width:55px;height:55px;flex-shrink:0;border-radius:13px;background:#e5efff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:27px;color:#174b91}
 .school-logo img{width:100%;height:100%;object-fit:cover}
 .school-heading h2{font-size:18px;color:#173966}
 .school-heading p{font-size:12px;color:#718096}
@@ -61,12 +48,7 @@ justify-content:center;overflow:hidden;font-size:27px;color:#174b91
 .school-detail.full{grid-column:1/-1}
 .school-detail a{color:#1768b5;text-decoration:none}
 .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.menu-item{
-background:#f6f8fc;border:1px solid #edf1f7;border-radius:13px;
-padding:16px 10px;text-align:center;min-height:115px;
-display:flex;flex-direction:column;align-items:center;
-justify-content:center;gap:7px;color:inherit
-}
+.menu-item{background:#f6f8fc;border:1px solid #edf1f7;border-radius:13px;padding:16px 10px;text-align:center;min-height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:inherit}
 .menu-icon{font-size:27px}
 .menu-item strong{font-size:14px;color:#173966}
 .menu-item small{font-size:11px;color:#8995a6}
@@ -74,7 +56,39 @@ justify-content:center;gap:7px;color:inherit
 .menu-item.active:active{transform:scale(.97);background:#eaf2ff}
 .coming{opacity:.75}
 .notice{background:#eef6ff;border-left:4px solid #2874cf;padding:12px;border-radius:8px;color:#456080;font-size:13px}
+
+/* Notice Board */
+.notice-board{overflow:hidden}
+.notice-ticker{display:flex;align-items:center;background:#edf5ff;border-radius:10px;overflow:hidden;margin-bottom:15px;min-height:42px}
+.ticker-label{background:#1768b5;color:white;padding:10px 13px;font-size:13px;font-weight:700;white-space:nowrap;z-index:1}
+.ticker-window{overflow:hidden;flex:1;white-space:nowrap}
+.ticker-track{display:inline-block;padding-left:100%;animation:tickerMove 22s linear infinite;color:#174b91;font-size:13px;font-weight:600}
+.ticker-track:hover{animation-play-state:paused}
+@keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.notice-list{display:grid;gap:10px}
+.notice-item{border:1px solid #e7edf5;border-radius:11px;padding:13px;cursor:pointer;background:#fff;transition:.2s}
+.notice-item:active{background:#f3f7ff}
+.notice-item.urgent{border-left:4px solid #dc3545;background:#fff7f7}
+.notice-item.exam{border-left:4px solid #d99a20}
+.notice-item h3{font-size:15px;color:#173966;margin-bottom:5px}
+.notice-item.urgent h3{color:#c62828}
+.notice-item p{font-size:12px;color:#718096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.notice-date{font-size:11px;color:#8995a6}
+.notice-tag{font-size:11px;background:#eaf2ff;color:#1768b5;padding:3px 9px;border-radius:20px}
+.notice-tag.urgent{background:#ffe4e4;color:#c62828}
+.empty-notice{padding:20px;text-align:center;background:#f7f9fc;border-radius:10px;color:#7b8798;font-size:13px}
+.loading-notice{text-align:center;color:#7b8798;font-size:13px;padding:15px}
+.notice-modal{display:none;position:fixed;inset:0;background:#07152dcc;z-index:9999;padding:18px;align-items:center;justify-content:center}
+.notice-modal.show{display:flex}
+.modal-content{background:white;width:100%;max-width:550px;max-height:85vh;overflow:auto;border-radius:16px;padding:20px;position:relative}
+.modal-close{position:absolute;right:14px;top:12px;border:0;background:#edf1f7;width:32px;height:32px;border-radius:50%;font-size:19px;cursor:pointer}
+.modal-content h2{font-size:19px;color:#173966;padding-right:35px;margin-bottom:12px}
+.modal-message{font-size:14px;line-height:1.9;color:#42536a;white-space:pre-wrap;overflow-wrap:anywhere}
+.modal-date{font-size:12px;color:#8995a6;margin-bottom:14px}
+.attachment-link{display:inline-block;margin-top:17px;background:#1768b5;color:white;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:13px}
 footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
+
 @media(max-width:600px){
 .stats{gap:8px}
 .stat{padding:13px 9px}
@@ -128,44 +142,35 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 <p>প্রতিষ্ঠানের যোগাযোগ ও ঠিকানা</p>
 </div>
 </div>
-
 <div class="school-details">
-<div class="school-detail full">
-<span>🏫 প্রতিষ্ঠানের নাম</span>
-<strong id="schoolInfoName">—</strong>
+<div class="school-detail full"><span>🏫 প্রতিষ্ঠানের নাম</span><strong id="schoolInfoName">—</strong></div>
+<div class="school-detail full"><span>📍 পূর্ণ ঠিকানা</span><strong id="schoolAddress">—</strong></div>
+<div class="school-detail"><span>🆔 EIIN নম্বর</span><strong id="schoolInfoEiin">—</strong></div>
+<div class="school-detail"><span>📞 যোগাযোগ নম্বর</span><strong id="schoolPhone">—</strong></div>
+<div class="school-detail full"><span>✉️ স্কুলের ইমেইল</span><strong id="schoolEmail">—</strong></div>
 </div>
-<div class="school-detail full">
-<span>📍 পূর্ণ ঠিকানা</span>
-<strong id="schoolAddress">—</strong>
+</section>
+
+<!-- Student Notice Board -->
+<section class="card notice-board">
+<h2 class="section-title">📢 স্কুল নোটিশ বোর্ড</h2>
+
+<div class="notice-ticker">
+<div class="ticker-label">নোটিশ</div>
+<div class="ticker-window">
+<div class="ticker-track" id="noticeTicker">স্কুলের নতুন নোটিশ এখানে দেখা যাবে</div>
 </div>
-<div class="school-detail">
-<span>🆔 EIIN নম্বর</span>
-<strong id="schoolInfoEiin">—</strong>
 </div>
-<div class="school-detail">
-<span>📞 যোগাযোগ নম্বর</span>
-<strong id="schoolPhone">—</strong>
-</div>
-<div class="school-detail full">
-<span>✉️ স্কুলের ইমেইল</span>
-<strong id="schoolEmail">—</strong>
-</div>
+
+<div id="noticeList">
+<div class="loading-notice">নোটিশ লোড হচ্ছে...</div>
 </div>
 </section>
 
 <section class="stats">
-<div class="stat">
-<strong id="classStat">—</strong>
-<span>আমার শ্রেণি</span>
-</div>
-<div class="stat">
-<strong id="uidStat">—</strong>
-<span>Unique Student ID</span>
-</div>
-<div class="stat">
-<strong id="regStat">—</strong>
-<span>রেজিস্ট্রেশন</span>
-</div>
+<div class="stat"><strong id="classStat">—</strong><span>আমার শ্রেণি</span></div>
+<div class="stat"><strong id="uidStat">—</strong><span>Unique Student ID</span></div>
+<div class="stat"><strong id="regStat">—</strong><span>রেজিস্ট্রেশন</span></div>
 </section>
 
 <section class="card">
@@ -185,7 +190,6 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 
 <section class="card">
 <h2 class="section-title">শিক্ষার্থী সেবা</h2>
-
 <div class="menu-grid">
 
 <a href="/class-routine.html" class="menu-item active" style="text-decoration:none">
@@ -194,47 +198,13 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 <small>রুটিন দেখতে ক্লিক করো</small>
 </a>
 
-<div class="menu-item coming">
-<div class="menu-icon">📝</div>
-<strong>উপস্থিতি</strong>
-<small>শিগগিরই আসছে</small>
-</div>
-
-<div class="menu-item coming">
-<div class="menu-icon">📚</div>
-<strong>হোমওয়ার্ক</strong>
-<small>শিগগিরই আসছে</small>
-</div>
-
-<div class="menu-item coming">
-<div class="menu-icon">🏆</div>
-<strong>পরীক্ষার ফলাফল</strong>
-<small>শিগগিরই আসছে</small>
-</div>
-
-<div class="menu-item coming">
-<div class="menu-icon">💳</div>
-<strong>বেতন ও ফি</strong>
-<small>শিগগিরই আসছে</small>
-</div>
-
-<div class="menu-item coming">
-<div class="menu-icon">🧾</div>
-<strong>পেমেন্ট ইতিহাস</strong>
-<small>শিগগিরই আসছে</small>
-</div>
-
-<div class="menu-item coming">
-<div class="menu-icon">📢</div>
-<strong>নোটিশ</strong>
-<small>শিগগিরই আসছে</small>
-</div>
-
-<div class="menu-item coming">
-<div class="menu-icon">📄</div>
-<strong>ডকুমেন্ট</strong>
-<small>শিগগিরই আসছে</small>
-</div>
+<div class="menu-item coming"><div class="menu-icon">📝</div><strong>উপস্থিতি</strong><small>শিগগিরই আসছে</small></div>
+<div class="menu-item coming"><div class="menu-icon">📚</div><strong>হোমওয়ার্ক</strong><small>শিগগিরই আসছে</small></div>
+<div class="menu-item coming"><div class="menu-icon">🏆</div><strong>পরীক্ষার ফলাফল</strong><small>শিগগিরই আসছে</small></div>
+<div class="menu-item coming"><div class="menu-icon">💳</div><strong>বেতন ও ফি</strong><small>শিগগিরই আসছে</small></div>
+<div class="menu-item coming"><div class="menu-icon">🧾</div><strong>পেমেন্ট ইতিহাস</strong><small>শিগগিরই আসছে</small></div>
+<div class="menu-item coming"><div class="menu-icon">📢</div><strong>নোটিশ</strong><small>উপরের নোটিশ বোর্ডে দেখো</small></div>
+<div class="menu-item coming"><div class="menu-icon">📄</div><strong>ডকুমেন্ট</strong><small>শিগগিরই আসছে</small></div>
 
 </div>
 </section>
@@ -251,6 +221,17 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 <footer>High School Management System</footer>
 </main>
 
+<!-- Notice Details Modal -->
+<div class="notice-modal" id="noticeModal" onclick="closeNoticeOutside(event)">
+<div class="modal-content">
+<button class="modal-close" onclick="closeNotice()">×</button>
+<h2 id="modalTitle">নোটিশ</h2>
+<div class="modal-date" id="modalDate"></div>
+<div class="modal-message" id="modalMessage"></div>
+<div id="modalAttachment"></div>
+</div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 
@@ -258,6 +239,150 @@ function setText(id,value){
 $(id).textContent =
 value !== null && value !== undefined && value !== ""
 ? value : "—";
+}
+
+function safeHttpsUrl(value){
+try{
+const url = new URL(value);
+return url.protocol === "https:" ? url.href : "";
+}catch(e){
+return "";
+}
+}
+
+function formatDate(value){
+if(!value) return "";
+const date = new Date(value);
+if(Number.isNaN(date.getTime())) return value;
+return date.toLocaleDateString("bn-BD",{
+year:"numeric",month:"long",day:"numeric"
+});
+}
+
+let allNotices = [];
+
+async function loadNotices(){
+const list = $("noticeList");
+const ticker = $("noticeTicker");
+
+try{
+const response = await fetch("/api/portal/notices",{
+method:"GET",
+credentials:"same-origin",
+cache:"no-store"
+});
+
+const data = await response.json();
+
+if(!response.ok || !data.success){
+throw new Error(data.message || "নোটিশ লোড করা যায়নি");
+}
+
+allNotices = Array.isArray(data.notices) ? data.notices : [];
+
+if(!allNotices.length){
+list.innerHTML='<div class="empty-notice">এই মুহূর্তে কোনো প্রকাশিত নোটিশ নেই।</div>';
+ticker.textContent="এই মুহূর্তে কোনো নতুন নোটিশ নেই";
+return;
+}
+
+const tickerText = allNotices.map(n=>{
+return (Number(n.is_urgent) === 1 ? "🚨 জরুরি: " : "📢 ")
++(n.title || "নোটিশ");
+}).join("　　 • 　　 ");
+
+ticker.textContent=tickerText;
+
+list.innerHTML="";
+
+allNotices.forEach((notice,index)=>{
+const item=document.createElement("div");
+const urgent=Number(notice.is_urgent)===1;
+const type=notice.notice_type || "general";
+
+item.className="notice-item"
++(urgent?" urgent":"")
++(type==="exam"?" exam":"");
+
+const title=document.createElement("h3");
+title.textContent=(urgent?"🚨 ":"📢 ")+(notice.title || "নোটিশ");
+
+const message=document.createElement("p");
+message.textContent=notice.message || "";
+
+const meta=document.createElement("div");
+meta.className="notice-meta";
+
+const date=document.createElement("span");
+date.className="notice-date";
+date.textContent=formatDate(notice.created_at);
+
+const tag=document.createElement("span");
+tag.className="notice-tag"+(urgent?" urgent":"");
+tag.textContent=urgent?"জরুরি নোটিশ":getNoticeType(type);
+
+meta.append(date,tag);
+item.append(title,message,meta);
+
+item.addEventListener("click",()=>showNotice(index));
+list.appendChild(item);
+});
+
+}catch(error){
+list.innerHTML='<div class="empty-notice">নোটিশ লোড করা যায়নি। পরে আবার চেষ্টা করো।</div>';
+ticker.textContent="নোটিশ সার্ভার থেকে তথ্য পাওয়া যায়নি";
+console.error("Notice error:",error);
+}
+}
+
+function getNoticeType(type){
+const names={
+general:"সাধারণ",
+exam:"পরীক্ষা",
+admission:"ভর্তি",
+holiday:"ছুটি",
+urgent:"জরুরি",
+event:"অনুষ্ঠান"
+};
+return names[type] || "নোটিশ";
+}
+
+function showNotice(index){
+const notice=allNotices[index];
+if(!notice) return;
+
+$("modalTitle").textContent=notice.title || "নোটিশ";
+$("modalDate").textContent=
+"প্রকাশের তারিখ: "+(formatDate(notice.created_at) || "উল্লেখ নেই");
+
+$("modalMessage").textContent=notice.message || "";
+
+const attachment=$("modalAttachment");
+attachment.innerHTML="";
+
+const url=safeHttpsUrl(notice.attachment_url);
+
+if(url){
+const link=document.createElement("a");
+link.href=url;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.className="attachment-link";
+link.textContent="📎 সংযুক্ত ডকুমেন্ট / PDF দেখুন";
+attachment.appendChild(link);
+}
+
+$("noticeModal").classList.add("show");
+}
+
+function closeNotice(){
+$("noticeModal").classList.remove("show");
+}
+
+function closeNoticeOutside(event){
+if(event.target === $("noticeModal")){
+closeNotice();
+}
 }
 
 async function loadStudentDashboard(){
@@ -302,8 +427,10 @@ setText("schoolPhone",data.contact_mobile);
 setText("schoolEmail",data.email);
 
 if(data.logo_url){
+const logoUrl=safeHttpsUrl(data.logo_url);
+if(logoUrl){
 const logo = document.createElement("img");
-logo.src=data.logo_url;
+logo.src=logoUrl;
 logo.alt="School Logo";
 logo.onerror=()=>{
 logo.remove();
@@ -311,6 +438,7 @@ $("schoolLogo").textContent="🏫";
 };
 $("schoolLogo").textContent="";
 $("schoolLogo").appendChild(logo);
+}
 }
 
 setText("classStat",p.class);
@@ -325,7 +453,9 @@ setText("infoRoll",p.roll_no);
 setText("infoReg",p.registration_no);
 setText("username",data.username);
 
-$("avatar").textContent=(p.student_name || "শি").trim().charAt(0);
+$("avatar").textContent=(p.student_name || "শি").trim().charAt(0) || "শি";
+
+await loadNotices();
 
 }catch(error){
 alert(error.message || "তথ্য লোড করা যায়নি। আবার লগইন করুন।");
