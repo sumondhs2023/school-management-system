@@ -9,172 +9,86 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:'Hind Siliguri',sans-serif;
-  background:#f3f6fb;
-  color:#17243a;
-}
+body{font-family:'Hind Siliguri',sans-serif;background:#f3f6fb;color:#17243a}
 button,input,select{font-family:inherit}
-.topbar{
-  background:linear-gradient(120deg,#102b59,#174b91);
-  color:white;
-  padding:22px 18px 55px;
-  border-radius:0 0 25px 25px;
-}
-.topline{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-}
+.topbar{background:linear-gradient(120deg,#102b59,#174b91);color:white;padding:22px 18px 55px;border-radius:0 0 25px 25px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-size:17px;font-weight:800}
 .brand small{display:block;font-size:11px;font-weight:400;opacity:.8}
-.logout{
-  background:#ffffff20;
-  border:1px solid #ffffff55;
-  color:white;
-  padding:8px 15px;
-  border-radius:9px;
-  cursor:pointer;
-}
+.logout{background:#ffffff20;border:1px solid #ffffff55;color:white;padding:8px 15px;border-radius:9px;cursor:pointer}
 .welcome{margin-top:27px}
 .welcome h1{font-size:25px;font-weight:800}
 .welcome p{font-size:13px;opacity:.85;margin-top:4px}
-.container{
-  max-width:1050px;
-  margin:-32px auto 30px;
-  padding:0 15px;
-}
-.card{
-  background:white;
-  border-radius:16px;
-  padding:18px;
-  box-shadow:0 5px 22px #18365c0b;
-  margin-bottom:17px;
-}
-.profile{
-  display:flex;
-  align-items:center;
-  gap:15px;
-}
-.avatar{
-  width:68px;height:68px;
-  border-radius:50%;
-  background:#e5efff;
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;
-  color:#174b91;font-size:27px;font-weight:800;
-  flex-shrink:0;
-}
+.container{max-width:1050px;margin:-32px auto 30px;padding:0 15px}
+.card{background:white;border-radius:16px;padding:18px;box-shadow:0 5px 22px #18365c0b;margin-bottom:17px}
+.profile{display:flex;align-items:center;gap:15px}
+.avatar{width:68px;height:68px;border-radius:50%;background:#e5efff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#174b91;font-size:27px;font-weight:800;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .profile h2{font-size:19px;color:#173966}
 .profile p{font-size:13px;color:#718096}
-.schoolline{
-  margin-top:12px;
-  padding-top:12px;
-  border-top:1px solid #edf1f7;
-  font-size:13px;
-  color:#53657c;
-}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-bottom:17px;
-}
-.stat{
-  background:white;
-  border-radius:14px;
-  padding:16px 12px;
-  box-shadow:0 5px 22px #18365c0b;
-  border-bottom:3px solid #2874cf;
-}
+.schoolline{margin-top:12px;padding-top:12px;border-top:1px solid #edf1f7;font-size:13px;color:#53657c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}
+.stat{background:white;border-radius:14px;padding:16px 12px;box-shadow:0 5px 22px #18365c0b;border-bottom:3px solid #2874cf}
 .stat:nth-child(2){border-color:#16a477}
 .stat:nth-child(3){border-color:#e6a23c}
 .stat strong{display:block;font-size:25px;color:#173966}
 .stat span{font-size:12px;color:#718096}
-.section-title{
-  font-size:18px;
-  font-weight:800;
-  color:#173966;
-  margin-bottom:14px;
-}
-.info-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-}
-.info-item{
-  background:#f6f8fc;
-  padding:12px;
-  border-radius:10px;
-}
+.section-title{font-size:18px;font-weight:800;color:#173966;margin-bottom:14px}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.info-item{background:#f6f8fc;padding:12px;border-radius:10px}
 .info-item span{display:block;font-size:12px;color:#7a8799}
 .info-item strong{font-size:14px;word-break:break-word}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:420px}
-th,td{
-  text-align:left;padding:12px 10px;
-  border-bottom:1px solid #edf1f6;
-  font-size:13px;
-}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf1f6;font-size:13px}
 th{background:#f5f8fd;color:#456080}
-.empty{
-  padding:18px;text-align:center;
-  color:#8491a3;font-size:13px;
-}
-.form-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-}
-.field label{
-  display:block;font-size:13px;
-  font-weight:600;margin-bottom:6px;
-}
-.field input,.field select{
-  width:100%;padding:11px;
-  border:1px solid #dce4ef;
-  border-radius:9px;background:white;
-  outline:none;font-size:14px;
-}
+.empty{padding:18px;text-align:center;color:#8491a3;font-size:13px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px;background:white;outline:none;font-size:14px}
 .field input:focus,.field select:focus{border-color:#2874cf}
-.btn{
-  border:0;border-radius:9px;
-  padding:11px 17px;
-  cursor:pointer;font-weight:700;
-  font-size:14px;
-}
+.btn{border:0;border-radius:9px;padding:11px 17px;cursor:pointer;font-weight:700;font-size:14px}
 .primary{background:#1763b5;color:white}
 .success{background:#11976b;color:white}
 .secondary{background:#edf3fb;color:#174b91}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .message{font-size:13px;margin-top:12px}
 .student-list{margin-top:17px}
-.student-row{
-  display:flex;align-items:center;
-  justify-content:space-between;gap:10px;
-  padding:11px 0;border-bottom:1px solid #edf1f6;
-}
+.student-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #edf1f6}
 .student-name{font-size:14px;font-weight:600}
 .student-roll{font-size:12px;color:#8190a3}
-.student-row select{
-  padding:7px;border:1px solid #dce4ef;
-  border-radius:8px;background:white;
-}
-.notice{
-  background:#eef6ff;border-left:4px solid #2874cf;
-  padding:12px;border-radius:8px;
-  color:#456080;font-size:13px;
-}
+.student-row select{padding:7px;border:1px solid #dce4ef;border-radius:8px;background:white}
+.notice{background:#eef6ff;border-left:4px solid #2874cf;padding:12px;border-radius:8px;color:#456080;font-size:13px}
+
+/* Notice Board */
+.notice-ticker{background:#fff5e9;border:1px solid #ffe0b2;border-radius:9px;padding:12px 0;overflow:hidden;white-space:nowrap;margin-bottom:15px}
+.notice-ticker-track{display:inline-block;min-width:100%;animation:noticeScroll 22s linear infinite;color:#a34b00;font-weight:700;font-size:14px}
+.notice-ticker:hover .notice-ticker-track{animation-play-state:paused}
+@keyframes noticeScroll{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.notice-item{padding:14px;border:1px solid #e5ebf3;border-radius:11px;margin-bottom:10px;cursor:pointer;background:#fff}
+.notice-item.urgent{border-left:4px solid #dc3545;background:#fff7f7}
+.notice-item h3{font-size:15px;color:#173966}
+.notice-item p{font-size:13px;color:#68788e;margin-top:5px;white-space:pre-wrap;word-break:break-word}
+.notice-meta{font-size:11px;color:#8793a3;margin-top:8px}
+.notice-tag{display:inline-block;background:#e8f1ff;color:#1763b5;padding:3px 8px;border-radius:5px;font-size:11px;margin-bottom:7px}
+.notice-item.urgent .notice-tag{background:#ffe1e1;color:#c62828}
+.notice-detail{display:none;position:fixed;inset:0;z-index:9999;background:#0008;padding:18px;align-items:center;justify-content:center}
+.notice-detail-box{background:white;width:100%;max-width:550px;max-height:85vh;overflow:auto;border-radius:15px;padding:20px}
+.notice-detail-box h2{color:#173966;font-size:20px}
+.notice-detail-message{margin-top:15px;white-space:pre-wrap;line-height:1.8;font-size:14px;color:#46566c;word-break:break-word}
+.notice-attachment{display:inline-block;margin-top:15px;color:#1763b5;font-weight:700}
 footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
+
 @media(max-width:600px){
-  .stats{gap:8px}
-  .stat{padding:13px 9px}
-  .stat strong{font-size:21px}
-  .stat span{font-size:11px}
-  .form-grid,.info-grid{grid-template-columns:1fr}
-  .welcome h1{font-size:22px}
+.stats{gap:8px}
+.stat{padding:13px 9px}
+.stat strong{font-size:21px}
+.stat span{font-size:11px}
+.form-grid,.info-grid{grid-template-columns:1fr}
+.welcome h1{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+.notice-ticker-track{animation:none;white-space:normal}
 }
 </style>
 </head>
@@ -231,30 +145,12 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
   <section class="card">
     <h2 class="section-title">শিক্ষক পরিচিতি</h2>
     <div class="info-grid">
-      <div class="info-item">
-        <span>শিক্ষকের নাম</span>
-        <strong id="infoName">—</strong>
-      </div>
-      <div class="info-item">
-        <span>পদবি</span>
-        <strong id="infoDesignation">—</strong>
-      </div>
-      <div class="info-item">
-        <span>মোবাইল</span>
-        <strong id="infoMobile">—</strong>
-      </div>
-      <div class="info-item">
-        <span>ইমেইল</span>
-        <strong id="infoEmail">—</strong>
-      </div>
-      <div class="info-item">
-        <span>শিক্ষাগত যোগ্যতা</span>
-        <strong id="infoQualification">—</strong>
-      </div>
-      <div class="info-item">
-        <span>যোগদানের তারিখ</span>
-        <strong id="infoJoining">—</strong>
-      </div>
+      <div class="info-item"><span>শিক্ষকের নাম</span><strong id="infoName">—</strong></div>
+      <div class="info-item"><span>পদবি</span><strong id="infoDesignation">—</strong></div>
+      <div class="info-item"><span>মোবাইল</span><strong id="infoMobile">—</strong></div>
+      <div class="info-item"><span>ইমেইল</span><strong id="infoEmail">—</strong></div>
+      <div class="info-item"><span>শিক্ষাগত যোগ্যতা</span><strong id="infoQualification">—</strong></div>
+      <div class="info-item"><span>যোগদানের তারিখ</span><strong id="infoJoining">—</strong></div>
     </div>
   </section>
 
@@ -263,11 +159,7 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
     <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>শ্রেণি</th>
-            <th>শাখা</th>
-            <th>বিষয়</th>
-          </tr>
+          <tr><th>শ্রেণি</th><th>শাখা</th><th>বিষয়</th></tr>
         </thead>
         <tbody id="assignmentTable">
           <tr><td colspan="3" class="empty">তথ্য লোড হচ্ছে...</td></tr>
@@ -278,9 +170,7 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 
   <section class="card">
     <h2 class="section-title">শিক্ষার্থীদের উপস্থিতি</h2>
-    <div class="notice">
-      আপনার নির্ধারিত ক্লাস নির্বাচন করে শিক্ষার্থীদের উপস্থিতি সংগ্রহ করুন।
-    </div>
+    <div class="notice">আপনার নির্ধারিত ক্লাস নির্বাচন করে শিক্ষার্থীদের উপস্থিতি সংগ্রহ করুন।</div>
 
     <div class="form-grid" style="margin-top:15px">
       <div class="field">
@@ -308,29 +198,55 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
     </div>
   </section>
 
-  <footer>
-    High School Management System
-  </footer>
+  <!-- Notice Board -->
+  <section class="card">
+    <h2 class="section-title">📢 নোটিশ বোর্ড</h2>
+    <div class="notice-ticker">
+      <div id="noticeTicker" class="notice-ticker-track">
+        প্রতিষ্ঠানের নোটিশ লোড হচ্ছে...
+      </div>
+    </div>
+    <div id="noticeList">
+      <div class="empty">নোটিশ লোড হচ্ছে...</div>
+    </div>
+  </section>
 
+  <footer>High School Management System</footer>
 </main>
+
+<!-- Notice Details -->
+<div class="notice-detail" id="noticeDetail" onclick="closeNotice(event)">
+  <div class="notice-detail-box" onclick="event.stopPropagation()">
+    <h2 id="detailTitle"></h2>
+    <div class="notice-meta" id="detailDate"></div>
+    <div class="notice-detail-message" id="detailMessage"></div>
+    <a id="detailAttachment" class="notice-attachment" target="_blank" rel="noopener noreferrer" style="display:none">
+      📎 সংযুক্ত ফাইল দেখুন
+    </a>
+    <div class="actions">
+      <button class="btn secondary" onclick="closeNotice()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
 
 <script>
 let assignments = [];
 let students = [];
+let schoolNotices = [];
 
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message, color="#53657c"){
-  $(id).textContent = message;
-  $(id).style.color = color;
+function showMessage(id,message,color="#53657c"){
+  $(id).textContent=message;
+  $(id).style.color=color;
 }
 
-function setText(id, value){
-  $(id).textContent = value || "—";
+function setText(id,value){
+  $(id).textContent=value || "—";
 }
 
-async function api(url, options={}){
-  const response = await fetch(url,{
+async function api(url,options={}){
+  const response=await fetch(url,{
     credentials:"same-origin",
     ...options,
     headers:{
@@ -341,12 +257,12 @@ async function api(url, options={}){
 
   let data;
   try{
-    data = await response.json();
+    data=await response.json();
   }catch(e){
     throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি");
   }
 
-  if(!response.ok || data.success === false){
+  if(!response.ok || data.success===false){
     throw new Error(data.message || "অনুরোধটি সফল হয়নি");
   }
   return data;
@@ -354,19 +270,18 @@ async function api(url, options={}){
 
 async function loadDashboard(){
   try{
-    const data = await api("/api/admin/verify");
+    const data=await api("/api/admin/verify");
 
-    if(data.role !== "teacher"){
-      location.href = "/admin.html";
+    if(data.role!=="teacher"){
+      location.href="/admin.html";
       return;
     }
 
-    const profile = data.profile || {};
+    const profile=data.profile || {};
 
     setText("teacherName",profile.teacher_name);
     setText("teacherDesignation",profile.designation || "শিক্ষক");
     setText("teacherUsername",data.username ? "ইউজারনেম: "+data.username : "");
-
     setText("schoolName",data.school_name);
     setText("schoolEiin",data.eiin);
 
@@ -378,14 +293,16 @@ async function loadDashboard(){
     setText("infoJoining",profile.joining_date);
 
     if(profile.photo_url){
-      $("avatar").innerHTML =
-        '<img src="'+escapeAttribute(profile.photo_url)+'" alt="Teacher">';
+      const img=document.createElement("img");
+      img.src=profile.photo_url;
+      img.alt="Teacher";
+      $("avatar").replaceChildren(img);
     }else{
-      $("avatar").textContent =
-        (profile.teacher_name || "শি").trim().charAt(0);
+      $("avatar").textContent=(profile.teacher_name || "শি").trim().charAt(0);
     }
 
     await loadAssignments();
+    await loadNotices();
 
   }catch(error){
     alert(error.message || "লগইন যাচাই করা যায়নি");
@@ -393,72 +310,67 @@ async function loadDashboard(){
   }
 }
 
-function escapeAttribute(value){
-  return String(value).replace(/&/g,"&amp;")
-    .replace(/"/g,"&quot;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;");
-}
-
 async function loadAssignments(){
   try{
-    const data = await api("/api/admin/teacher-assignments");
-    assignments = Array.isArray(data.assignments) ? data.assignments : [];
+    const data=await api("/api/admin/teacher-assignments");
+    assignments=Array.isArray(data.assignments) ? data.assignments : [];
 
-    $("assignmentCount").textContent = assignments.length;
+    $("assignmentCount").textContent=assignments.length;
 
-    const classes = [...new Set(assignments.map(a =>
+    const classes=[...new Set(assignments.map(a=>
       String(a.class_name || "")+"|"+String(a.section || "")
     ))];
 
-    const subjects = [...new Set(assignments.map(a =>
+    const subjects=[...new Set(assignments.map(a=>
       a.subject_name
     ).filter(Boolean))];
 
-    $("classCount").textContent = classes.length;
-    $("subjectCount").textContent = subjects.length;
+    $("classCount").textContent=classes.length;
+    $("subjectCount").textContent=subjects.length;
 
-    const tbody = $("assignmentTable");
-    tbody.innerHTML = "";
+    const tbody=$("assignmentTable");
+    tbody.innerHTML="";
 
     if(!assignments.length){
-      tbody.innerHTML =
-        '<tr><td colspan="3" class="empty">এখনো কোনো ক্লাস বা বিষয় নির্ধারণ করা হয়নি।</td></tr>';
+      tbody.innerHTML='<tr><td colspan="3" class="empty">এখনো কোনো ক্লাস বা বিষয় নির্ধারণ করা হয়নি।</td></tr>';
     }else{
       assignments.forEach(item=>{
-        const tr = document.createElement("tr");
-
+        const tr=document.createElement("tr");
         [item.class_name,item.section,item.subject_name].forEach(value=>{
-          const td = document.createElement("td");
-          td.textContent = value || "—";
+          const td=document.createElement("td");
+          td.textContent=value || "—";
           tr.appendChild(td);
         });
-
         tbody.appendChild(tr);
       });
     }
 
-    const select = $("attendanceClass");
-    select.innerHTML = '<option value="">ক্লাস নির্বাচন করুন</option>';
+    const select=$("attendanceClass");
+    select.innerHTML='<option value="">ক্লাস নির্বাচন করুন</option>';
 
     classes.forEach(value=>{
-      const [className,section] = value.split("|");
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = "শ্রেণি "+className+
-        (section ? " - "+section : "");
+      const [className,section]=value.split("|");
+      const option=document.createElement("option");
+      option.value=value;
+      option.textContent="শ্রেণি "+className+(section ? " - "+section : "");
       select.appendChild(option);
     });
 
   }catch(error){
-    $("assignmentTable").innerHTML =
-      '<tr><td colspan="3" class="empty">'+error.message+'</td></tr>';
+    $("assignmentTable").innerHTML="";
+    const tr=document.createElement("tr");
+    const td=document.createElement("td");
+    td.colSpan=3;
+    td.className="empty";
+    td.textContent=error.message;
+    tr.appendChild(td);
+    $("assignmentTable").appendChild(tr);
   }
 }
 
 async function loadStudents(){
-  const selected = $("attendanceClass").value;
-  const date = $("attendanceDate").value;
+  const selected=$("attendanceClass").value;
+  const date=$("attendanceDate").value;
 
   if(!selected){
     showMessage("attendanceMessage","প্রথমে ক্লাস নির্বাচন করুন।","#d04444");
@@ -470,21 +382,19 @@ async function loadStudents(){
     return;
   }
 
-  const [className,section] = selected.split("|");
+  const [className,section]=selected.split("|");
 
   showMessage("attendanceMessage","শিক্ষার্থীদের তথ্য লোড হচ্ছে...");
-
-  $("studentList").innerHTML = "";
-  $("attendanceActions").style.display = "none";
+  $("studentList").innerHTML="";
+  $("attendanceActions").style.display="none";
 
   try{
-    const data = await api(
-      "/api/admin/teacher-attendance?class="+
-      encodeURIComponent(className)+
+    const data=await api(
+      "/api/admin/teacher-attendance?class="+encodeURIComponent(className)+
       "&date="+encodeURIComponent(date)
     );
 
-    students = Array.isArray(data.students) ? data.students : [];
+    students=Array.isArray(data.students) ? data.students : [];
 
     if(!students.length){
       showMessage("attendanceMessage","এই ক্লাসে কোনো শিক্ষার্থী পাওয়া যায়নি।","#d04444");
@@ -492,7 +402,7 @@ async function loadStudents(){
     }
 
     renderStudents();
-    $("attendanceActions").style.display = "flex";
+    $("attendanceActions").style.display="flex";
     showMessage("attendanceMessage",students.length+" জন শিক্ষার্থী পাওয়া গেছে।","#11976b");
 
   }catch(error){
@@ -501,26 +411,26 @@ async function loadStudents(){
 }
 
 function renderStudents(){
-  const list = $("studentList");
-  list.innerHTML = "";
+  const list=$("studentList");
+  list.innerHTML="";
 
   students.forEach((student,index)=>{
-    const row = document.createElement("div");
-    row.className = "student-row";
+    const row=document.createElement("div");
+    row.className="student-row";
 
-    const info = document.createElement("div");
-    const name = document.createElement("div");
-    name.className = "student-name";
-    name.textContent = student.student_name || "নাম পাওয়া যায়নি";
+    const info=document.createElement("div");
+    const name=document.createElement("div");
+    name.className="student-name";
+    name.textContent=student.student_name || "নাম পাওয়া যায়নি";
 
-    const roll = document.createElement("div");
-    roll.className = "student-roll";
-    roll.textContent = "রোল: "+(student.roll_no || "—");
+    const roll=document.createElement("div");
+    roll.className="student-roll";
+    roll.textContent="রোল: "+(student.roll_no || "—");
 
     info.append(name,roll);
 
-    const select = document.createElement("select");
-    select.dataset.index = index;
+    const select=document.createElement("select");
+    select.dataset.index=index;
 
     [
       ["present","উপস্থিত"],
@@ -528,14 +438,13 @@ function renderStudents(){
       ["late","বিলম্বে"],
       ["leave","ছুটি"]
     ].forEach(([value,label])=>{
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
+      const option=document.createElement("option");
+      option.value=value;
+      option.textContent=label;
       select.appendChild(option);
     });
 
-    select.value = student.attendance_status || "present";
-
+    select.value=student.attendance_status || "present";
     row.append(info,select);
     list.appendChild(row);
   });
@@ -543,28 +452,28 @@ function renderStudents(){
 
 function markAllPresent(){
   document.querySelectorAll("#studentList select").forEach(select=>{
-    select.value = "present";
+    select.value="present";
   });
 }
 
 async function saveAttendance(){
-  const selected = $("attendanceClass").value;
-  const date = $("attendanceDate").value;
+  const selected=$("attendanceClass").value;
+  const date=$("attendanceDate").value;
 
   if(!selected || !date || !students.length){
     showMessage("attendanceMessage","প্রথমে শিক্ষার্থীদের তালিকা লোড করুন।","#d04444");
     return;
   }
 
-  const [className,section] = selected.split("|");
+  const [className,section]=selected.split("|");
 
-  const records = [...document.querySelectorAll("#studentList select")].map(select=>({
+  const records=[...document.querySelectorAll("#studentList select")].map(select=>({
     student_id:students[Number(select.dataset.index)].id,
     status:select.value
   }));
 
   try{
-    const data = await api("/api/admin/teacher-attendance",{
+    const data=await api("/api/admin/teacher-attendance",{
       method:"POST",
       body:JSON.stringify({
         class_name:className,
@@ -575,19 +484,105 @@ async function saveAttendance(){
       })
     });
 
-    showMessage(
-      "attendanceMessage",
-      data.message || "উপস্থিতি সফলভাবে সংরক্ষণ হয়েছে।",
-      "#11976b"
-    );
+    showMessage("attendanceMessage",data.message || "উপস্থিতি সফলভাবে সংরক্ষণ হয়েছে।","#11976b");
 
   }catch(error){
     showMessage("attendanceMessage",error.message,"#d04444");
   }
 }
 
+/* Notice Board */
+
+async function loadNotices(){
+  const list=$("noticeList");
+  const ticker=$("noticeTicker");
+
+  try{
+    const data=await api("/api/portal/notices");
+
+    schoolNotices=Array.isArray(data.notices) ? data.notices : [];
+
+    ticker.textContent=schoolNotices.length
+      ? schoolNotices.map(n=>
+          (Number(n.is_urgent)===1 ? "🚨 জরুরি: " : "📢 ")+(n.title || "")
+        ).join("  ◆  ")
+      : "বর্তমানে কোনো প্রকাশিত নোটিশ নেই।";
+
+    list.innerHTML="";
+
+    if(!schoolNotices.length){
+      list.innerHTML='<div class="empty">বর্তমানে কোনো নোটিশ প্রকাশ করা হয়নি।</div>';
+      return;
+    }
+
+    schoolNotices.forEach((notice,index)=>{
+      const item=document.createElement("div");
+      item.className="notice-item"+(Number(notice.is_urgent)===1 ? " urgent" : "");
+
+      const tag=document.createElement("span");
+      tag.className="notice-tag";
+      tag.textContent=Number(notice.is_urgent)===1 ? "🚨 জরুরি নোটিশ" : "প্রাতিষ্ঠানিক নোটিশ";
+
+      const title=document.createElement("h3");
+      title.textContent=notice.title || "নোটিশ";
+
+      const message=document.createElement("p");
+      const fullMessage=notice.message || "";
+      message.textContent=fullMessage.slice(0,130)+(fullMessage.length>130 ? "..." : "");
+
+      const date=document.createElement("div");
+      date.className="notice-meta";
+      date.textContent=notice.created_at || "";
+
+      item.append(tag,title,message,date);
+      item.addEventListener("click",()=>openNotice(index));
+      list.appendChild(item);
+    });
+
+  }catch(error){
+    ticker.textContent="নোটিশ লোড করা যায়নি।";
+    list.innerHTML="";
+    const message=document.createElement("div");
+    message.className="empty";
+    message.textContent=error.message;
+    list.appendChild(message);
+  }
+}
+
+function openNotice(index){
+  const notice=schoolNotices[index];
+  if(!notice)return;
+
+  $("detailTitle").textContent=
+    (Number(notice.is_urgent)===1 ? "🚨 " : "")+(notice.title || "নোটিশ");
+
+  $("detailDate").textContent=notice.created_at || "";
+  $("detailMessage").textContent=notice.message || "";
+
+  const attachment=$("detailAttachment");
+  attachment.style.display="none";
+  attachment.removeAttribute("href");
+
+  if(notice.attachment_url){
+    try{
+      const url=new URL(notice.attachment_url);
+      if(url.protocol==="https:"){
+        attachment.href=url.href;
+        attachment.style.display="inline-block";
+      }
+    }catch(error){}
+  }
+
+  $("noticeDetail").style.display="flex";
+}
+
+function closeNotice(event){
+  if(event && event.target!==$("noticeDetail"))return;
+  $("noticeDetail").style.display="none";
+}
+
 async function logout(){
-  if(!confirm("আপনি কি লগআউট করতে চান?")) return;
+  if(!confirm("আপনি কি লগআউট করতে চান?"))return;
 
   try{
     await fetch("/api/admin/logout",{
@@ -599,8 +594,8 @@ async function logout(){
   location.href="/admin.html";
 }
 
-const today = new Date();
-$("attendanceDate").value =
+const today=new Date();
+$("attendanceDate").value=
   today.getFullYear()+"-"+
   String(today.getMonth()+1).padStart(2,"0")+"-"+
   String(today.getDate()).padStart(2,"0");
