@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -87,6 +88,21 @@ body{font-family:'Hind Siliguri',sans-serif;background:#f3f6fb;color:#17243a}
 .modal-message{font-size:14px;line-height:1.9;color:#42536a;white-space:pre-wrap;overflow-wrap:anywhere}
 .modal-date{font-size:12px;color:#8995a6;margin-bottom:14px}
 .attachment-link{display:inline-block;margin-top:17px;background:#1768b5;color:white;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:13px}
+
+/* School Media */
+.media-section{margin-bottom:17px}
+.media-groups{display:grid;gap:18px}
+.media-group-title{font-size:16px;font-weight:700;color:#174b91;margin-bottom:10px}
+.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.media-card{border:1px solid #e7edf5;border-radius:13px;overflow:hidden;background:#fff;min-width:0}
+.media-card img{width:100%;height:155px;object-fit:cover;display:block;background:#edf2f8}
+.media-card-body{padding:11px}
+.media-card h3{font-size:14px;color:#173966;margin-bottom:5px;overflow-wrap:anywhere}
+.media-card p{font-size:12px;color:#718096;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.media-date{display:block;margin-top:7px;font-size:11px;color:#8995a6}
+.media-empty,.media-loading{padding:18px;text-align:center;background:#f7f9fc;border-radius:10px;color:#7b8798;font-size:13px}
+.media-error{padding:15px;text-align:center;background:#fff7f7;border-radius:10px;color:#a33;font-size:13px}
+
 footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 
 @media(max-width:600px){
@@ -99,6 +115,12 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 .school-details{grid-template-columns:1fr}
 .school-detail.full{grid-column:auto}
 .welcome h1{font-size:22px}
+.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.media-card img{height:125px}
+}
+@media(max-width:360px){
+.media-grid{grid-template-columns:1fr}
+.media-card img{height:190px}
 }
 </style>
 </head>
@@ -151,19 +173,28 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 </div>
 </section>
 
-<!-- Student Notice Board -->
+<!-- Notice Board -->
 <section class="card notice-board">
 <h2 class="section-title">📢 স্কুল নোটিশ বোর্ড</h2>
-
 <div class="notice-ticker">
 <div class="ticker-label">নোটিশ</div>
 <div class="ticker-window">
 <div class="ticker-track" id="noticeTicker">স্কুলের নতুন নোটিশ এখানে দেখা যাবে</div>
 </div>
 </div>
-
 <div id="noticeList">
 <div class="loading-notice">নোটিশ লোড হচ্ছে...</div>
+</div>
+</section>
+
+<!-- School Media Gallery -->
+<section class="card media-section">
+<h2 class="section-title">🏫 আমাদের বিদ্যালয়</h2>
+<p style="font-size:13px;color:#718096;margin-top:-7px;margin-bottom:15px">
+বিদ্যালয়ের প্রকাশিত ছবি, খেলাধুলা, অর্জন ও বিভিন্ন কার্যক্রম।
+</p>
+<div id="schoolMediaList">
+<div class="media-loading">বিদ্যালয়ের তথ্য লোড হচ্ছে...</div>
 </div>
 </section>
 
@@ -259,6 +290,7 @@ year:"numeric",month:"long",day:"numeric"
 });
 }
 
+/* Notice Board */
 let allNotices = [];
 
 async function loadNotices(){
@@ -286,29 +318,24 @@ ticker.textContent="এই মুহূর্তে কোনো নতুন �
 return;
 }
 
-const tickerText = allNotices.map(n=>{
-return (Number(n.is_urgent) === 1 ? "🚨 জরুরি: " : "📢 ")
-+(n.title || "নোটিশ");
+ticker.textContent=allNotices.map(n=>{
+return (Number(n.is_urgent)===1?"🚨 জরুরি: ":"📢 ")+(n.title||"নোটিশ");
 }).join("　　 • 　　 ");
-
-ticker.textContent=tickerText;
 
 list.innerHTML="";
 
 allNotices.forEach((notice,index)=>{
 const item=document.createElement("div");
 const urgent=Number(notice.is_urgent)===1;
-const type=notice.notice_type || "general";
+const type=notice.notice_type||"general";
 
-item.className="notice-item"
-+(urgent?" urgent":"")
-+(type==="exam"?" exam":"");
+item.className="notice-item"+(urgent?" urgent":"")+(type==="exam"?" exam":"");
 
 const title=document.createElement("h3");
-title.textContent=(urgent?"🚨 ":"📢 ")+(notice.title || "নোটিশ");
+title.textContent=(urgent?"🚨 ":"📢 ")+(notice.title||"নোটিশ");
 
 const message=document.createElement("p");
-message.textContent=notice.message || "";
+message.textContent=notice.message||"";
 
 const meta=document.createElement("div");
 meta.className="notice-meta";
@@ -323,7 +350,6 @@ tag.textContent=urgent?"জরুরি নোটিশ":getNoticeType(type);
 
 meta.append(date,tag);
 item.append(title,message,meta);
-
 item.addEventListener("click",()=>showNotice(index));
 list.appendChild(item);
 });
@@ -344,18 +370,16 @@ holiday:"ছুটি",
 urgent:"জরুরি",
 event:"অনুষ্ঠান"
 };
-return names[type] || "নোটিশ";
+return names[type]||"নোটিশ";
 }
 
 function showNotice(index){
 const notice=allNotices[index];
-if(!notice) return;
+if(!notice)return;
 
-$("modalTitle").textContent=notice.title || "নোটিশ";
-$("modalDate").textContent=
-"প্রকাশের তারিখ: "+(formatDate(notice.created_at) || "উল্লেখ নেই");
-
-$("modalMessage").textContent=notice.message || "";
+$("modalTitle").textContent=notice.title||"নোটিশ";
+$("modalDate").textContent="প্রকাশের তারিখ: "+(formatDate(notice.created_at)||"উল্লেখ নেই");
+$("modalMessage").textContent=notice.message||"";
 
 const attachment=$("modalAttachment");
 attachment.innerHTML="";
@@ -380,36 +404,140 @@ $("noticeModal").classList.remove("show");
 }
 
 function closeNoticeOutside(event){
-if(event.target === $("noticeModal")){
-closeNotice();
-}
+if(event.target===$("noticeModal"))closeNotice();
 }
 
-async function loadStudentDashboard(){
+/* School Media */
+const mediaTypeNames={
+gallery:"📸 ফটো গ্যালারি",
+sports:"⚽ খেলাধুলা",
+activity:"🎭 সহশিক্ষা কার্যক্রম",
+achievement:"🏆 বিদ্যালয়ের অর্জন",
+event:"🎉 অনুষ্ঠান ও ইভেন্ট",
+facility:"🏫 বিদ্যালয়ের সুযোগ-সুবিধা"
+};
+
+async function loadSchoolMedia(){
+const container=$("schoolMediaList");
+
 try{
-const response = await fetch("/api/admin/verify",{
+const response=await fetch("/api/portal/school-media",{
 method:"GET",
 credentials:"same-origin",
 cache:"no-store"
 });
 
-const data = await response.json();
+const data=await response.json();
 
-if(!response.ok || !data.success){
-throw new Error(data.message || "লগইন যাচাই করা যায়নি");
+if(!response.ok||!data.success){
+throw new Error(data.message||"বিদ্যালয়ের তথ্য লোড করা যায়নি");
 }
 
-if(data.role !== "student"){
+const media=Array.isArray(data.media)?data.media:[];
+
+if(!media.length){
+container.innerHTML='<div class="media-empty">এখনো বিদ্যালয়ের কোনো ছবি বা কার্যক্রম প্রকাশ করা হয়নি।</div>';
+return;
+}
+
+container.innerHTML="";
+
+const groups={};
+
+media.forEach(item=>{
+const type=item.media_type||"gallery";
+if(!groups[type])groups[type]=[];
+groups[type].push(item);
+});
+
+Object.keys(mediaTypeNames).forEach(type=>{
+if(!groups[type]||!groups[type].length)return;
+
+const group=document.createElement("div");
+group.className="media-group";
+
+const heading=document.createElement("h3");
+heading.className="media-group-title";
+heading.textContent=mediaTypeNames[type];
+
+const grid=document.createElement("div");
+grid.className="media-grid";
+
+groups[type].forEach(item=>{
+const card=document.createElement("article");
+card.className="media-card";
+
+const imageUrl=safeHttpsUrl(item.image_url);
+
+if(imageUrl){
+const img=document.createElement("img");
+img.src=imageUrl;
+img.alt=item.title||"বিদ্যালয়ের ছবি";
+img.loading="lazy";
+img.onerror=()=>img.style.display="none";
+card.appendChild(img);
+}
+
+const body=document.createElement("div");
+body.className="media-card-body";
+
+const title=document.createElement("h3");
+title.textContent=item.title||"বিদ্যালয়ের ছবি";
+body.appendChild(title);
+
+if(item.description){
+const description=document.createElement("p");
+description.textContent=item.description;
+body.appendChild(description);
+}
+
+if(item.event_date){
+const date=document.createElement("span");
+date.className="media-date";
+date.textContent="তারিখ: "+formatDate(item.event_date);
+body.appendChild(date);
+}
+
+card.appendChild(body);
+grid.appendChild(card);
+});
+
+group.append(heading,grid);
+container.appendChild(group);
+});
+
+}catch(error){
+container.innerHTML='<div class="media-error">বিদ্যালয়ের ছবি ও কার্যক্রম লোড করা যায়নি। পরে আবার চেষ্টা করো।</div>';
+console.error("School media error:",error);
+}
+}
+
+/* Student Dashboard */
+async function loadStudentDashboard(){
+try{
+const response=await fetch("/api/admin/verify",{
+method:"GET",
+credentials:"same-origin",
+cache:"no-store"
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.message||"লগইন যাচাই করা যায়নি");
+}
+
+if(data.role!=="student"){
 location.href="/student-login.html";
 return;
 }
 
-const p = data.profile || {};
+const p=data.profile||{};
 
 setText("studentName",p.student_name);
-setText("studentClass","শ্রেণি: "+(p.class || "—"));
+setText("studentClass","শ্রেণি: "+(p.class||"—"));
 
-const uid = p.student_uid || data.username || "—";
+const uid=p.student_uid||data.username||"—";
 
 setText("studentUID",uid);
 setText("uidStat",uid);
@@ -422,14 +550,13 @@ setText("schoolTitle",data.school_name);
 setText("schoolInfoName",data.school_name);
 setText("schoolAddress",data.address);
 setText("schoolInfoEiin",data.eiin);
-
 setText("schoolPhone",data.contact_mobile);
 setText("schoolEmail",data.email);
 
 if(data.logo_url){
 const logoUrl=safeHttpsUrl(data.logo_url);
 if(logoUrl){
-const logo = document.createElement("img");
+const logo=document.createElement("img");
 logo.src=logoUrl;
 logo.alt="School Logo";
 logo.onerror=()=>{
@@ -443,7 +570,6 @@ $("schoolLogo").appendChild(logo);
 
 setText("classStat",p.class);
 setText("regStat",p.registration_no);
-
 setText("infoName",p.student_name);
 setText("fatherName",p.father_name);
 setText("motherName",p.mother_name);
@@ -453,18 +579,22 @@ setText("infoRoll",p.roll_no);
 setText("infoReg",p.registration_no);
 setText("username",data.username);
 
-$("avatar").textContent=(p.student_name || "শি").trim().charAt(0) || "শি";
+$("avatar").textContent=(p.student_name||"শি").trim().charAt(0)||"শি";
 
-await loadNotices();
+/* Load notices and school media independently */
+await Promise.all([
+loadNotices(),
+loadSchoolMedia()
+]);
 
 }catch(error){
-alert(error.message || "তথ্য লোড করা যায়নি। আবার লগইন করুন।");
+alert(error.message||"তথ্য লোড করা যায়নি। আবার লগইন করুন।");
 location.href="/student-login.html";
 }
 }
 
 async function logout(){
-if(!confirm("তুমি কি লগআউট করতে চাও?")) return;
+if(!confirm("তুমি কি লগআউট করতে চাও?"))return;
 
 try{
 await fetch("/api/admin/logout",{
