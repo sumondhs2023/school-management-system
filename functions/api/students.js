@@ -191,8 +191,14 @@ async function getStudent(env, schoolId, id) {
   `).bind(id, schoolId).first();
 }
 
+function isArchived(student) {
+  return !!student.archived_at || student.status === "archived";
+}
+
 // ======================================
-// GET STUDENTS - ARCHIVED HIDDEN
+// GET STUDENTS
+// Normal: /api/admin/students
+// Archived: /api/admin/students?archived=1
 // ======================================
 
 export async function onRequestGet({ request, env }) {
@@ -202,6 +208,12 @@ export async function onRequestGet({ request, env }) {
     }
 
     const admin = await getSchoolAdmin(request, env);
+    const url = new URL(request.url);
+    const archived = url.searchParams.get("archived") === "1";
+
+    const filter = archived
+      ? "(s.archived_at IS NOT NULL OR s.status = 'archived')"
+      : "(s.archived_at IS NULL AND s.status != 'archived')";
 
     const result = await env.DB.prepare(`
       SELECT
@@ -218,6 +230,7 @@ export async function onRequestGet({ request, env }) {
         s.roll_no,
         s.registration_no,
         s.status,
+        s.archived_at,
         COALESCE(s.student_uid, p.username) AS username
 
       FROM students s
@@ -228,7 +241,7 @@ export async function onRequestGet({ request, env }) {
         AND p.role = 'student'
 
       WHERE s.school_id = ?
-        AND s.status != 'archived'
+        AND ${filter}
 
       ORDER BY s.id DESC
       LIMIT 1000
@@ -236,6 +249,7 @@ export async function onRequestGet({ request, env }) {
 
     return Response.json({
       success: true,
+      archived,
       students: result.results || []
     });
 
@@ -287,9 +301,9 @@ export async function onRequestPost({ request, env }) {
             school_id, student_uid, student_name,
             father_name, mother_name, date_of_birth,
             class, group_name, mobile, address,
-            roll_no, registration_no, status
+            roll_no, registration_no, status, archived_at
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NULL)
         `).bind(
           schoolId,
           uid,
@@ -391,7 +405,7 @@ export async function onRequestPut({ request, env }) {
 
     if (!existing) return fail("শিক্ষার্থী পাওয়া যায়নি।", 404);
 
-    if (existing.status === "archived") {
+    if (isArchived(existing)) {
       return fail("Archived শিক্ষার্থীর তথ্য পরিবর্তন করা যাবে না।");
     }
 
@@ -414,6 +428,7 @@ export async function onRequestPut({ request, env }) {
         registration_no = ?
       WHERE id = ?
         AND school_id = ?
+        AND archived_at IS NULL
     `).bind(
       s.student_name,
       s.father_name,
@@ -441,7 +456,7 @@ export async function onRequestPut({ request, env }) {
 }
 
 // ======================================
-// CHANGE STATUS / RESET PASSWORD
+// PATCH: STATUS / RESET / RESTORE
 // ======================================
 
 export async function onRequestPatch({ request, env }) {
@@ -456,8 +471,59 @@ export async function onRequestPatch({ request, env }) {
 
     const student = await getStudent(env, admin.school_id, id);
 
-    if (!student) return fail("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    if (!student) {
+      return fail("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
 
+    // RESTORE STUDENT
+    if (body.action === "restore") {
+      if (!isArchived(student)) {
+        return fail("শিক্ষার্থী ইতোমধ্যে Active তালিকায় আছে।");
+      }
+
+      const account = await env.DB.prepare(`
+        SELECT id
+        FROM portal_accounts
+        WHERE student_id = ?
+          AND school_id = ?
+          AND role = 'student'
+        LIMIT 1
+      `).bind(id, admin.school_id).first();
+
+      if (!account) {
+        return fail("Student Login Account পাওয়া যায়নি।");
+      }
+
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE students
+          SET archived_at = NULL,
+              status = 'active'
+          WHERE id = ? AND school_id = ?
+        `).bind(id, admin.school_id),
+
+        env.DB.prepare(`
+          UPDATE portal_accounts
+          SET status = 'active'
+          WHERE student_id = ?
+            AND school_id = ?
+            AND role = 'student'
+        `).bind(id, admin.school_id)
+      ]);
+
+      return Response.json({
+        success: true,
+        message: "শিক্ষার্থী Restore হয়েছে। আগের UID ও Password বহাল আছে।",
+        student_uid: student.student_uid
+      });
+    }
+
+    // OTHER ACTIONS ARE NOT ALLOWED FOR ARCHIVED STUDENTS
+    if (isArchived(student)) {
+      return fail("Archived শিক্ষার্থীকে আগে Restore করুন।");
+    }
+
+    // CHANGE STATUS
     if (body.action === "status") {
       const status = String(body.status || "");
 
@@ -465,23 +531,22 @@ export async function onRequestPatch({ request, env }) {
         return fail("সঠিক Status নির্বাচন করুন।");
       }
 
-      if (student.status === "archived") {
-        return fail("Archived শিক্ষার্থীকে এইভাবে পরিবর্তন করা যাবে না।");
-      }
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE students
+          SET status = ?
+          WHERE id = ? AND school_id = ?
+            AND archived_at IS NULL
+        `).bind(status, id, admin.school_id),
 
-      await env.DB.prepare(`
-        UPDATE students
-        SET status = ?
-        WHERE id = ? AND school_id = ?
-      `).bind(status, id, admin.school_id).run();
-
-      await env.DB.prepare(`
-        UPDATE portal_accounts
-        SET status = ?
-        WHERE student_id = ?
-          AND school_id = ?
-          AND role = 'student'
-      `).bind(status, id, admin.school_id).run();
+        env.DB.prepare(`
+          UPDATE portal_accounts
+          SET status = ?
+          WHERE student_id = ?
+            AND school_id = ?
+            AND role = 'student'
+        `).bind(status, id, admin.school_id)
+      ]);
 
       return Response.json({
         success: true,
@@ -489,11 +554,8 @@ export async function onRequestPatch({ request, env }) {
       });
     }
 
+    // RESET PASSWORD
     if (body.action === "reset_password") {
-      if (student.status === "archived") {
-        return fail("Archived শিক্ষার্থীর Password Reset করা যাবে না।");
-      }
-
       const password =
         String(body.password || "").trim() || generatePassword();
 
@@ -503,17 +565,17 @@ export async function onRequestPatch({ request, env }) {
 
       const passwordHash = await makePasswordHash(password);
 
-      // Preserve existing account status.
       const result = await env.DB.prepare(`
         UPDATE portal_accounts
         SET password_hash = ?
         WHERE student_id = ?
           AND school_id = ?
           AND role = 'student'
+          AND status = 'active'
       `).bind(passwordHash, id, admin.school_id).run();
 
       if (!result.meta.changes) {
-        return fail("Student Login Account পাওয়া যায়নি।");
+        return fail("Active Student Login Account পাওয়া যায়নি।");
       }
 
       return Response.json({
@@ -531,7 +593,9 @@ export async function onRequestPatch({ request, env }) {
 }
 
 // ======================================
-// ARCHIVE STUDENT - NO PERMANENT DELETE
+// ARCHIVE STUDENT
+// DELETE METHOD = ARCHIVE ONLY
+// NO PERMANENT DELETE
 // ======================================
 
 export async function onRequestDelete({ request, env }) {
@@ -546,32 +610,39 @@ export async function onRequestDelete({ request, env }) {
 
     const student = await getStudent(env, admin.school_id, id);
 
-    if (!student) return fail("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    if (!student) {
+      return fail("শিক্ষার্থী পাওয়া যায়নি।", 404);
+    }
 
-    if (student.status === "archived") {
+    if (isArchived(student)) {
       return Response.json({
         success: true,
         message: "শিক্ষার্থী ইতোমধ্যে Archived আছে।"
       });
     }
 
-    await env.DB.prepare(`
-      UPDATE students
-      SET status = 'archived'
-      WHERE id = ? AND school_id = ?
-    `).bind(id, admin.school_id).run();
+    await env.DB.batch([
+      env.DB.prepare(`
+        UPDATE students
+        SET archived_at = CURRENT_TIMESTAMP,
+            status = 'inactive'
+        WHERE id = ?
+          AND school_id = ?
+          AND archived_at IS NULL
+      `).bind(id, admin.school_id),
 
-    await env.DB.prepare(`
-      UPDATE portal_accounts
-      SET status = 'inactive'
-      WHERE student_id = ?
-        AND school_id = ?
-        AND role = 'student'
-    `).bind(id, admin.school_id).run();
+      env.DB.prepare(`
+        UPDATE portal_accounts
+        SET status = 'inactive'
+        WHERE student_id = ?
+          AND school_id = ?
+          AND role = 'student'
+      `).bind(id, admin.school_id)
+    ]);
 
     return Response.json({
       success: true,
-      message: "শিক্ষার্থী Archive করা হয়েছে। UID ও ইতিহাস সংরক্ষিত আছে।",
+      message: "শিক্ষার্থী Archive হয়েছে। Login বন্ধ এবং UID ও ইতিহাস সংরক্ষিত আছে।",
       student_uid: student.student_uid
     });
 
