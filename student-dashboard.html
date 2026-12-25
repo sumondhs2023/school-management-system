@@ -32,7 +32,7 @@ color:white;padding:22px 18px 55px;border-radius:0 0 25px 25px
 .stat{background:white;border-radius:14px;padding:16px 12px;box-shadow:0 5px 22px #18365c0b;border-bottom:3px solid #2874cf}
 .stat:nth-child(2){border-color:#16a477}
 .stat:nth-child(3){border-color:#e6a23c}
-.stat strong{display:block;font-size:23px;color:#173966}
+.stat strong{display:block;font-size:23px;color:#173966;overflow-wrap:anywhere}
 .stat span{font-size:12px;color:#718096}
 .section-title{font-size:18px;font-weight:800;color:#173966;margin-bottom:14px}
 .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -78,7 +78,7 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 @media(max-width:600px){
 .stats{gap:8px}
 .stat{padding:13px 9px}
-.stat strong{font-size:20px}
+.stat strong{font-size:17px}
 .stat span{font-size:11px}
 .info-grid{grid-template-columns:1fr}
 .menu-grid{grid-template-columns:repeat(2,1fr)}
@@ -110,7 +110,7 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 <div>
 <h2 id="studentName">লোড হচ্ছে...</h2>
 <p id="studentClass">শ্রেণি: —</p>
-<p id="studentRoll">রোল: —</p>
+<p>Unique Student ID: <strong id="studentUID">লোড হচ্ছে...</strong></p>
 </div>
 </div>
 <div class="schoolline">
@@ -154,20 +154,30 @@ footer{text-align:center;padding:15px;color:#8a96a7;font-size:12px}
 </section>
 
 <section class="stats">
-<div class="stat"><strong id="classStat">—</strong><span>আমার শ্রেণি</span></div>
-<div class="stat"><strong id="rollStat">—</strong><span>আমার রোল</span></div>
-<div class="stat"><strong id="regStat">—</strong><span>রেজিস্ট্রেশন</span></div>
+<div class="stat">
+<strong id="classStat">—</strong>
+<span>আমার শ্রেণি</span>
+</div>
+<div class="stat">
+<strong id="uidStat">—</strong>
+<span>Unique Student ID</span>
+</div>
+<div class="stat">
+<strong id="regStat">—</strong>
+<span>রেজিস্ট্রেশন</span>
+</div>
 </section>
 
 <section class="card">
 <h2 class="section-title">আমার পরিচিতি</h2>
 <div class="info-grid">
 <div class="info-item"><span>শিক্ষার্থীর নাম</span><strong id="infoName">—</strong></div>
+<div class="info-item"><span>Unique Student ID</span><strong id="infoUID">—</strong></div>
 <div class="info-item"><span>পিতার নাম</span><strong id="fatherName">—</strong></div>
 <div class="info-item"><span>মাতার নাম</span><strong id="motherName">—</strong></div>
 <div class="info-item"><span>মোবাইল নম্বর</span><strong id="mobile">—</strong></div>
 <div class="info-item"><span>শ্রেণি</span><strong id="infoClass">—</strong></div>
-<div class="info-item"><span>রোল নম্বর</span><strong id="infoRoll">—</strong></div>
+<div class="info-item"><span>পুরোনো রোল নম্বর</span><strong id="infoRoll">—</strong></div>
 <div class="info-item"><span>রেজিস্ট্রেশন নম্বর</span><strong id="infoReg">—</strong></div>
 <div class="info-item"><span>ইউজারনেম</span><strong id="username">—</strong></div>
 </div>
@@ -273,7 +283,12 @@ const p = data.profile || {};
 
 setText("studentName",p.student_name);
 setText("studentClass","শ্রেণি: "+(p.class || "—"));
-setText("studentRoll","রোল: "+(p.roll_no || "—"));
+
+const uid = p.student_uid || data.username || "—";
+
+setText("studentUID",uid);
+setText("uidStat",uid);
+setText("infoUID",uid);
 
 setText("schoolName",data.school_name);
 setText("schoolEiin",data.eiin);
@@ -299,7 +314,6 @@ $("schoolLogo").appendChild(logo);
 }
 
 setText("classStat",p.class);
-setText("rollStat",p.roll_no);
 setText("regStat",p.registration_no);
 
 setText("infoName",p.student_name);
