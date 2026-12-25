@@ -1,16 +1,16 @@
 
-function decode(value) {
+function base64urlToBytes(value) {
   let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   base64 += "=".repeat((4 - base64.length % 4) % 4);
   const binary = atob(base64);
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
-async function getSchoolAdmin(request, env) {
+async function getSession(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match) throw new Error("Login required");
+  if (!match) throw new Error("Session missing");
 
   const parts = match[1].split(".");
   if (parts.length !== 2) throw new Error("Invalid session");
@@ -28,117 +28,134 @@ async function getSchoolAdmin(request, env) {
   const valid = await crypto.subtle.verify(
     "HMAC",
     key,
-    decode(signature),
+    base64urlToBytes(signature),
     new TextEncoder().encode(payload)
   );
 
   if (!valid) throw new Error("Invalid signature");
 
-  const session = JSON.parse(
-    new TextDecoder().decode(decode(payload))
+  const data = JSON.parse(
+    new TextDecoder().decode(base64urlToBytes(payload))
   );
 
-  if (!session.username || !Number.isFinite(session.exp) ||
-      session.exp < Date.now()) {
-    throw new Error("Session expired");
+  if (!data.username ||
+      !Number.isFinite(data.exp) ||
+      data.exp < Date.now()) {
+    throw new Error("Expired session");
   }
 
-  const admin = await env.DB.prepare(`
-    SELECT id, username, role, school_id
-    FROM admins
-    WHERE username = ?
-    LIMIT 1
-  `).bind(session.username).first();
-
-  if (!admin || admin.role !== "school_admin" || !admin.school_id) {
-    throw new Error("School admin only");
-  }
-
-  if (session.role && session.role !== admin.role) {
-    throw new Error("Role mismatch");
-  }
-
-  const school = await env.DB.prepare(`
-    SELECT id FROM schools
-    WHERE id = ? AND status = 'approved'
-    LIMIT 1
-  `).bind(admin.school_id).first();
-
-  if (!school) throw new Error("School not approved");
-
-  return admin;
+  return data;
 }
 
-function fail(message, status = 400) {
+function response(message, status = 400) {
   return Response.json(
     { success: false, message },
     { status }
   );
 }
 
-function validDate(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-
-  const d = new Date(date + "T00:00:00Z");
-
-  return !Number.isNaN(d.getTime()) &&
-    d.toISOString().slice(0, 10) === date;
+function validDate(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value || "");
 }
 
-// হাজিরার রিপোর্ট দেখা
+async function getSchoolAdmin(request, env) {
+  if (!env.DB || !env.SESSION_SECRET) {
+    throw new Error("Server configuration missing");
+  }
+
+  const session = await getSession(request, env);
+
+  const admin = await env.DB.prepare(`
+    SELECT id, username, role, school_id, status
+    FROM admins
+    WHERE username = ?
+    LIMIT 1
+  `).bind(session.username).first();
+
+  if (!admin || admin.status !== "active") {
+    throw new Error("Admin account inactive");
+  }
+
+  if ((admin.role || "school_admin") !== "school_admin") {
+    throw new Error("School Admin only");
+  }
+
+  if (session.role && session.role !== "school_admin") {
+    throw new Error("Session role mismatch");
+  }
+
+  if (admin.school_id === null ||
+      admin.school_id === undefined) {
+    throw new Error("School not assigned");
+  }
+
+  const school = await env.DB.prepare(`
+    SELECT id, school_name, eiin, status
+    FROM schools
+    WHERE id = ?
+    LIMIT 1
+  `).bind(admin.school_id).first();
+
+  if (!school || school.status !== "approved") {
+    throw new Error("School not approved");
+  }
+
+  return {
+    admin,
+    school
+  };
+}
+
 export async function onRequestGet({ request, env }) {
   try {
-    const admin = await getSchoolAdmin(request, env);
+    const { admin, school } =
+      await getSchoolAdmin(request, env);
+
     const url = new URL(request.url);
 
     const date = url.searchParams.get("date") || "";
     const className = url.searchParams.get("class") || "";
-    const batchId = Number(url.searchParams.get("batch_id") || 0);
+    const section = url.searchParams.get("section") || "";
+    const group = url.searchParams.get("group") || "";
+    const session = url.searchParams.get("session") || "";
 
-    if (!validDate(date)) {
-      return fail("সঠিক তারিখ নির্বাচন করুন।");
+    if (date && !validDate(date)) {
+      return response("তারিখ সঠিক নয়।", 400);
     }
 
-    // নির্দিষ্ট ব্যাচের শিক্ষার্থীদের তালিকা
-    if (batchId > 0) {
-      const batch = await env.DB.prepare(`
-        SELECT *
-        FROM student_attendance_batches
-        WHERE id = ? AND school_id = ?
-        LIMIT 1
-      `).bind(batchId, admin.school_id).first();
-
-      if (!batch) return fail("হাজিরার তথ্য পাওয়া যায়নি।", 404);
-
-      const result = await env.DB.prepare(`
-        SELECT
-          r.id AS record_id,
-          r.student_id,
-          r.student_uid,
-          r.status,
-          r.remarks,
-          s.student_name,
-          s.class,
-          s.section,
-          s.group_name
-        FROM student_attendance_records r
-        JOIN students s
-          ON s.id = r.student_id
-         AND s.school_id = r.school_id
-        WHERE r.batch_id = ?
-          AND r.school_id = ?
-        ORDER BY s.student_name
-      `).bind(batchId, admin.school_id).all();
-
-      return Response.json({
-        success: true,
-        batch,
-        records: result.results || []
-      });
+    if (session && !["first", "second"].includes(session)) {
+      return response("সেশনের তথ্য সঠিক নয়।", 400);
     }
 
-    // তারিখ অনুযায়ী সব ক্লাসের রিপোর্ট
-    let query = `
+    let where = ["b.school_id = ?"];
+    let values = [admin.school_id];
+
+    if (date) {
+      where.push("b.attendance_date = ?");
+      values.push(date);
+    }
+
+    if (className) {
+      where.push("b.class_name = ?");
+      values.push(className);
+    }
+
+    if (section) {
+      where.push("b.section = ?");
+      values.push(section);
+    }
+
+    if (group) {
+      where.push("b.group_name = ?");
+      values.push(group);
+    }
+
+    if (session) {
+      where.push("b.session = ?");
+      values.push(session);
+    }
+
+    const report = await env.DB.prepare(`
       SELECT
         b.id AS batch_id,
         b.class_name,
@@ -147,108 +164,275 @@ export async function onRequestGet({ request, env }) {
         b.attendance_date,
         b.session,
         b.submitted_at,
-        b.submitted_by_teacher_id,
-        t.teacher_name,
+        b.updated_at AS batch_updated_at,
 
-        COUNT(r.id) AS total,
-        SUM(CASE WHEN r.status = 'present' THEN 1 ELSE 0 END) AS present,
-        SUM(CASE WHEN r.status = 'absent' THEN 1 ELSE 0 END) AS absent,
-        SUM(CASE WHEN r.status = 'leave' THEN 1 ELSE 0 END) AS leave_count
+        t.teacher_name AS submitted_by,
+
+        r.id AS record_id,
+        r.student_id,
+        r.student_uid,
+        r.status AS attendance_status,
+        r.remarks,
+
+        s.student_name,
+        s.roll_no
 
       FROM student_attendance_batches b
 
-      LEFT JOIN student_attendance_records r
-        ON r.batch_id = b.id
-       AND r.school_id = b.school_id
-
       LEFT JOIN teachers t
         ON t.id = b.submitted_by_teacher_id
-       AND t.school_id = b.school_id
+        AND t.school_id = b.school_id
 
-      WHERE b.school_id = ?
-        AND b.attendance_date = ?
-    `;
+      LEFT JOIN student_attendance_records r
+        ON r.batch_id = b.id
+        AND r.school_id = b.school_id
 
-    const params = [admin.school_id, date];
+      LEFT JOIN students s
+        ON s.id = r.student_id
+        AND s.school_id = b.school_id
 
-    if (className) {
-      query += ` AND b.class_name = ?`;
-      params.push(className);
+      WHERE ${where.join(" AND ")}
+
+      ORDER BY
+        b.attendance_date DESC,
+        b.class_name,
+        b.section,
+        b.session,
+        s.student_name
+    `).bind(...values).all();
+
+    const batches = new Map();
+
+    for (const row of report.results || []) {
+      if (!batches.has(row.batch_id)) {
+        batches.set(row.batch_id, {
+          batch_id: row.batch_id,
+          class_name: row.class_name,
+          section: row.section,
+          group_name: row.group_name,
+          attendance_date: row.attendance_date,
+          session: row.session,
+          submitted_at: row.submitted_at,
+          updated_at: row.batch_updated_at,
+          submitted_by: row.submitted_by || "অজানা",
+          total: 0,
+          present: 0,
+          absent: 0,
+          leave: 0,
+          students: []
+        });
+      }
+
+      const batch = batches.get(row.batch_id);
+
+      if (row.record_id) {
+        batch.total++;
+
+        if (row.attendance_status === "present") {
+          batch.present++;
+        } else if (row.attendance_status === "absent") {
+          batch.absent++;
+        } else if (row.attendance_status === "leave") {
+          batch.leave++;
+        }
+
+        batch.students.push({
+          record_id: row.record_id,
+          student_id: row.student_id,
+          student_uid: row.student_uid,
+          student_name: row.student_name,
+          roll_no: row.roll_no,
+          status: row.attendance_status,
+          remarks: row.remarks || ""
+        });
+      }
     }
 
-    query += `
-      GROUP BY b.id
-      ORDER BY b.class_name, b.section, b.group_name, b.session
-    `;
+    const classesResult = await env.DB.prepare(`
+      SELECT DISTINCT
+        class,
+        COALESCE(section, '') AS section,
+        COALESCE(group_name, '') AS group_name
+      FROM students
+      WHERE school_id = ?
+        AND archived_at IS NULL
+        AND status = 'active'
+      ORDER BY class, section, group_name
+    `).bind(admin.school_id).all();
 
-    const result = await env.DB.prepare(query)
-      .bind(...params)
-      .all();
+    const submittedResult = await env.DB.prepare(`
+      SELECT
+        class_name,
+        section,
+        group_name,
+        session
+      FROM student_attendance_batches
+      WHERE school_id = ?
+      ${date ? "AND attendance_date = ?" : ""}
+    `).bind(
+      ...(date ? [admin.school_id, date] : [admin.school_id])
+    ).all();
+
+    const submittedSet = new Set(
+      (submittedResult.results || []).map(item =>
+        [
+          item.class_name,
+          item.section || "",
+          item.group_name || "",
+          item.session
+        ].join("|")
+      )
+    );
+
+    const classStatus = [];
+
+    for (const item of classesResult.results || []) {
+      for (const currentSession of ["first", "second"]) {
+        if (session && session !== currentSession) continue;
+
+        const key = [
+          item.class,
+          item.section,
+          item.group_name,
+          currentSession
+        ].join("|");
+
+        classStatus.push({
+          class_name: item.class,
+          section: item.section,
+          group_name: item.group_name,
+          session: currentSession,
+          submitted: submittedSet.has(key)
+        });
+      }
+    }
+
+    const settings = await env.DB.prepare(`
+      SELECT school_start_time, half_time, late_after_minutes
+      FROM school_attendance_settings
+      WHERE school_id = ?
+      LIMIT 1
+    `).bind(admin.school_id).first();
 
     return Response.json({
       success: true,
-      date,
-      batches: result.results || []
+      school: {
+        school_id: admin.school_id,
+        school_name: school.school_name,
+        eiin: school.eiin
+      },
+      filters: {
+        date,
+        class: className,
+        section,
+        group,
+        session
+      },
+      summary: {
+        total_batches: batches.size,
+        total_students: [...batches.values()]
+          .reduce((sum, batch) => sum + batch.total, 0),
+        present: [...batches.values()]
+          .reduce((sum, batch) => sum + batch.present, 0),
+        absent: [...batches.values()]
+          .reduce((sum, batch) => sum + batch.absent, 0),
+        leave: [...batches.values()]
+          .reduce((sum, batch) => sum + batch.leave, 0)
+      },
+      batches: [...batches.values()],
+      class_status: classStatus,
+      attendance_settings: settings || {
+        school_start_time: "09:00",
+        half_time: "12:00",
+        late_after_minutes: 15
+      }
     });
 
   } catch (error) {
-    return fail("রিপোর্ট লোড করা যায়নি। আবার লগইন করুন।", 401);
+    return response(
+      "হাজিরার রিপোর্ট লোড করা যায়নি। আবার লগইন করে চেষ্টা করুন।",
+      401
+    );
   }
 }
 
-// ভুল হাজিরা সংশোধন
-export async function onRequestPut({ request, env }) {
+export async function onRequestPost({ request, env }) {
   try {
-    const admin = await getSchoolAdmin(request, env);
+    const { admin } = await getSchoolAdmin(request, env);
+
     const body = await request.json();
 
     const recordId = Number(body.record_id);
-    const status = String(body.status || "").trim();
-    const remarks = String(body.remarks || "").trim();
+    const status = body.status;
+    const remarks = String(body.remarks || "").slice(0, 500);
 
-    if (!Number.isInteger(recordId) || recordId <= 0) {
-      return fail("সঠিক শিক্ষার্থী নির্বাচন করুন।");
+    if (!Number.isInteger(recordId) || recordId < 1) {
+      return response("শিক্ষার্থীর রেকর্ড সঠিক নয়।", 400);
     }
 
     if (!["present", "absent", "leave"].includes(status)) {
-      return fail("সঠিক হাজিরার অবস্থা নির্বাচন করুন।");
+      return response("হাজিরার অবস্থা সঠিক নয়।", 400);
     }
 
     const record = await env.DB.prepare(`
-      SELECT r.id
+      SELECT
+        r.id,
+        r.batch_id,
+        b.school_id
       FROM student_attendance_records r
-      JOIN student_attendance_batches b
+      INNER JOIN student_attendance_batches b
         ON b.id = r.batch_id
-       AND b.school_id = r.school_id
       WHERE r.id = ?
         AND r.school_id = ?
+        AND b.school_id = ?
       LIMIT 1
-    `).bind(recordId, admin.school_id).first();
+    `).bind(
+      recordId,
+      admin.school_id,
+      admin.school_id
+    ).first();
 
     if (!record) {
-      return fail("এই হাজিরার তথ্য পাওয়া যায়নি।", 404);
+      return response(
+        "এই শিক্ষার্থীর হাজিরার রেকর্ড পাওয়া যায়নি।",
+        404
+      );
     }
 
     await env.DB.prepare(`
       UPDATE student_attendance_records
-      SET status = ?,
-          remarks = ?,
-          updated_at = CURRENT_TIMESTAMP
+      SET
+        status = ?,
+        remarks = ?,
+        updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
         AND school_id = ?
     `).bind(
       status,
-      remarks.slice(0, 500),
+      remarks,
       recordId,
+      admin.school_id
+    ).run();
+
+    await env.DB.prepare(`
+      UPDATE student_attendance_batches
+      SET updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND school_id = ?
+    `).bind(
+      record.batch_id,
       admin.school_id
     ).run();
 
     return Response.json({
       success: true,
-      message: "হাজিরার তথ্য সংশোধন হয়েছে।"
+      message: "শিক্ষার্থীর হাজিরা সংশোধন করা হয়েছে।"
     });
 
   } catch (error) {
-    return fail("হাজিরা সংশোধন করা যায়নি। আবার লগইন করুন।", 401);
+    return response(
+      "হাজিরা সংশোধন করা যায়নি। আবার লগইন করে চেষ্টা করুন।",
+      401
+    );
   }
 }
