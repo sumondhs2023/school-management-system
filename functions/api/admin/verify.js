@@ -38,11 +38,9 @@ async function getSession(request, env) {
     new TextDecoder().decode(base64urlToBytes(payload))
   );
 
-  if (
-    !data.username ||
-    !Number.isFinite(data.exp) ||
-    data.exp < Date.now()
-  ) {
+  if (!data.username ||
+      !Number.isFinite(data.exp) ||
+      data.exp < Date.now()) {
     throw new Error("Expired session");
   }
 
@@ -65,7 +63,7 @@ export async function onRequestGet({ request, env }) {
     const data = await getSession(request, env);
 
     const admin = await env.DB.prepare(`
-      SELECT id, username, role, school_id
+      SELECT id, username, role, school_id, status
       FROM admins
       WHERE username = ?
       LIMIT 1
@@ -73,6 +71,14 @@ export async function onRequestGet({ request, env }) {
 
     if (admin) {
       const role = admin.role || "school_admin";
+
+      // Admin suspended হলে পুরোনো Session-ও বন্ধ
+      if (admin.status !== "active") {
+        return fail(
+          "আপনার Admin অ্যাকাউন্ট স্থগিত রয়েছে। Super Admin-এর সঙ্গে যোগাযোগ করুন।",
+          403
+        );
+      }
 
       if (data.role && data.role !== role) {
         return fail(
@@ -98,10 +104,8 @@ export async function onRequestGet({ request, env }) {
         });
       }
 
-      if (
-        admin.school_id === null ||
-        admin.school_id === undefined
-      ) {
+      if (admin.school_id === null ||
+          admin.school_id === undefined) {
         return fail(
           "এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।",
           403
@@ -160,6 +164,7 @@ export async function onRequestGet({ request, env }) {
       });
     }
 
+    // Teacher / Student Verification
     const account = await env.DB.prepare(`
       SELECT id, username, role, school_id,
              teacher_id, student_id, status
@@ -172,10 +177,8 @@ export async function onRequestGet({ request, env }) {
       return fail("অ্যাকাউন্ট পাওয়া যায়নি।", 401);
     }
 
-    if (
-      !["teacher", "student"].includes(account.role) ||
-      data.role !== account.role
-    ) {
+    if (!["teacher", "student"].includes(account.role) ||
+        data.role !== account.role) {
       return fail("অ্যাকাউন্টের অনুমতি সঠিক নয়।", 403);
     }
 
