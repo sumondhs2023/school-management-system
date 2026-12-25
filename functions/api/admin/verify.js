@@ -226,7 +226,8 @@ export async function onRequestGet({ request, env }) {
 
     if (account.role === "student") {
       profile = await env.DB.prepare(`
-        SELECT id, student_name, father_name, mother_name,
+        SELECT id, student_uid, student_name,
+               father_name, mother_name,
                class, group_name, mobile, roll_no,
                registration_no, status
         FROM students
