@@ -86,6 +86,18 @@ th{background:#12345a;color:white}
 .notice-published{background:#dcfce7;color:#166534;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:bold}
 .notice-draft{background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:bold}
 .notice-attachment{display:inline-block;margin-top:8px;color:#1769aa;overflow-wrap:anywhere}
+
+/* SCHOOL MEDIA DESIGN */
+.media-form{max-width:700px;background:#f8fafc;padding:17px;border-radius:12px;margin:15px 0}
+.media-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0;background:white}
+.media-card img{width:100%;max-height:230px;object-fit:cover;border-radius:9px;margin:8px 0}
+.media-card h3{margin:5px 0;color:#12345a}
+.media-meta{font-size:12px;color:#64748b}
+.media-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.media-actions button{font-size:12px;padding:7px 10px}
+.media-draft{background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:5px}
+.media-live{background:#dcfce7;color:#166534;padding:4px 8px;border-radius:5px}
+.media-preview{width:100%;max-width:400px;max-height:220px;object-fit:cover;border-radius:10px;display:none;margin:8px 0}
 @media(max-width:600px){
  .container{padding:11px}
  .welcome,.card,.section{padding:15px}
@@ -125,6 +137,7 @@ th{background:#12345a;color:white}
  <div class="card"><div class="card-icon">💰</div><h3>ফি ও পেমেন্ট</h3><p>শিক্ষার্থীদের ফি ব্যবস্থাপনা।</p><button onclick="openPage('fees')">খুলুন</button></div>
  <div class="card"><div class="card-icon">📢</div><h3>নোটিশ</h3><p>স্কুলের নোটিশ প্রকাশ ও পরিচালনা।</p><button onclick="openPage('notices')">খুলুন</button></div>
  <div class="card"><div class="card-icon">🏫</div><h3>স্কুল প্রোফাইল</h3><p>স্কুলের নাম, ঠিকানা, লোগো ও ব্যানার।</p><button onclick="openPage('profile')">খুলুন</button></div>
+ <div class="card"><div class="card-icon">🖼️</div><h3>স্কুল গ্যালারি ও কার্যক্রম</h3><p>ছবি, খেলাধুলা, সহশিক্ষা কার্যক্রম, অর্জন ও অনুষ্ঠান পরিচালনা করুন।</p><button onclick="openPage('media')">পরিচালনা করুন</button></div>
 </div>
 
 <!-- ADMISSION -->
@@ -286,42 +299,26 @@ th{background:#12345a;color:white}
   <p>নতুন নোটিশ প্রথমে Draft হিসেবে সংরক্ষিত হবে। Publish করলে একই স্কুলের Teacher ও Student Portal-এ দেখা যাবে।</p>
  </div>
  <div class="message" id="noticeMessage"></div>
-
  <form id="noticeForm" class="notice-form">
   <h3 id="noticeFormTitle">নতুন নোটিশ তৈরি করুন</h3>
   <input type="hidden" id="noticeId">
-
   <label>নোটিশের শিরোনাম</label>
   <input id="noticeTitle" maxlength="200" required placeholder="নোটিশের শিরোনাম লিখুন">
-
   <label>নোটিশের বিবরণ</label>
   <textarea id="noticeText" rows="6" maxlength="10000" required placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
-
   <label>নোটিশের ধরন</label>
   <select id="noticeType">
-   <option value="general">সাধারণ নোটিশ</option>
-   <option value="exam">পরীক্ষা সংক্রান্ত</option>
-   <option value="admission">ভর্তি সংক্রান্ত</option>
-   <option value="holiday">ছুটির নোটিশ</option>
-   <option value="event">অনুষ্ঠান / কার্যক্রম</option>
-   <option value="urgent">জরুরি নোটিশ</option>
+   <option value="general">সাধারণ নোটিশ</option><option value="exam">পরীক্ষা সংক্রান্ত</option>
+   <option value="admission">ভর্তি সংক্রান্ত</option><option value="holiday">ছুটির নোটিশ</option>
+   <option value="event">অনুষ্ঠান / কার্যক্রম</option><option value="urgent">জরুরি নোটিশ</option>
   </select>
-
   <label>PDF / Document Attachment URL (ঐচ্ছিক)</label>
   <input id="noticeAttachment" type="url" placeholder="https://example.com/notice.pdf">
   <small>এখানে PDF বা ডকুমেন্টের সরাসরি HTTPS লিংক দিতে পারবেন।</small>
-
-  <p>
-   <label style="display:flex;align-items:center;gap:8px">
-    <input type="checkbox" id="noticeUrgent" style="width:18px;margin:0">
-    জরুরি নোটিশ হিসেবে চিহ্নিত করুন
-   </label>
-  </p>
-
+  <p><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="noticeUrgent" style="width:18px;margin:0">জরুরি নোটিশ হিসেবে চিহ্নিত করুন</label></p>
   <button type="submit" class="save" id="noticeSaveButton">নোটিশ সংরক্ষণ করুন</button>
   <button type="button" class="back" onclick="resetNoticeForm()">ফর্ম পরিষ্কার করুন</button>
  </form>
-
  <h3>প্রকাশিত ও Draft নোটিশের তালিকা</h3>
  <div class="stats">
   <div class="stat"><small>মোট নোটিশ</small><strong id="noticeTotal">0</strong></div>
@@ -330,6 +327,57 @@ th{background:#12345a;color:white}
   <div class="stat"><small>জরুরি</small><strong id="noticeUrgentCount">0</strong></div>
  </div>
  <div id="noticeList"></div>
+</div>
+
+<!-- SCHOOL MEDIA MANAGEMENT -->
+<div class="section" id="mediaBox">
+ <button class="back" onclick="goHome()">← Dashboard</button>
+ <button class="refresh" onclick="loadMedia()">আবার লোড করুন</button>
+ <h2>🖼️ স্কুল গ্যালারি ও কার্যক্রম</h2>
+ <p>স্কুলের ছবি, খেলাধুলা, সহশিক্ষা কার্যক্রম, অর্জন, অনুষ্ঠান ও সুযোগ-সুবিধা পরিচালনা করুন।</p>
+ <div class="notice">
+  নতুন তথ্য প্রথমে Draft হিসেবে সংরক্ষিত হবে। Publish করলে তা প্রকাশিত হিসেবে চিহ্নিত হবে।
+ </div>
+ <div class="message" id="mediaMessage"></div>
+
+ <form id="mediaForm" class="media-form">
+  <h3 id="mediaFormTitle">নতুন তথ্য যোগ করুন</h3>
+  <input type="hidden" id="mediaId">
+
+  <label>ক্যাটাগরি</label>
+  <select id="mediaType" required>
+   <option value="gallery">Photo Gallery</option>
+   <option value="sports">খেলাধুলা</option>
+   <option value="activity">সহশিক্ষা কার্যক্রম</option>
+   <option value="achievement">স্কুলের অর্জন</option>
+   <option value="event">অনুষ্ঠান ও ইভেন্ট</option>
+   <option value="facility">স্কুলের সুযোগ-সুবিধা</option>
+  </select>
+
+  <label>শিরোনাম</label>
+  <input id="mediaTitle" maxlength="200" required placeholder="শিরোনাম লিখুন">
+
+  <label>বিস্তারিত বিবরণ</label>
+  <textarea id="mediaDescription" rows="4" maxlength="3000" placeholder="বিস্তারিত লিখুন"></textarea>
+
+  <label>ছবির HTTPS URL</label>
+  <input id="mediaImage" type="url" required placeholder="https://example.com/photo.jpg">
+  <img id="mediaPreview" class="media-preview" alt="ছবির Preview">
+
+  <label>অনুষ্ঠান / কার্যক্রমের তারিখ (ঐচ্ছিক)</label>
+  <input id="mediaDate" type="date">
+
+  <button type="submit" class="save" id="mediaSaveButton">তথ্য সংরক্ষণ করুন</button>
+  <button type="button" class="back" onclick="resetMediaForm()">ফর্ম পরিষ্কার করুন</button>
+ </form>
+
+ <h3>সংরক্ষিত তথ্য</h3>
+ <div class="stats">
+  <div class="stat"><small>মোট তথ্য</small><strong id="mediaTotal">0</strong></div>
+  <div class="stat"><small>প্রকাশিত</small><strong id="mediaPublished">0</strong></div>
+  <div class="stat"><small>Draft</small><strong id="mediaDraft">0</strong></div>
+ </div>
+ <div id="mediaList"></div>
 </div>
 
 <!-- OTHER MODULES -->
@@ -350,6 +398,7 @@ let archivedStudents=[];
 let promotionStudents=[];
 let studentViewRequest=0;
 let schoolNotices=[];
+let schoolMedia=[];
 
 async function api(url,options={}){
  const response=await fetch(url,{
@@ -382,7 +431,7 @@ function hideAll(){
  [
   'dashboard','admissionBox','feeBox','studentsBox',
   'promotionBox','teacherInfoBox','profileBox',
-  'noticesBox','futureBox'
+  'noticesBox','mediaBox','futureBox'
  ].forEach(id=>$(id).style.display='none');
 }
 
@@ -395,38 +444,28 @@ function openPage(page){
  hideAll();
 
  if(page==='admission'){
-  $('admissionBox').style.display='block';
-  loadAdmissions();
-  return;
+  $('admissionBox').style.display='block';loadAdmissions();return;
  }
  if(page==='admissionFees'){
-  $('feeBox').style.display='block';
-  loadAdmissionFees();
-  return;
+  $('feeBox').style.display='block';loadAdmissionFees();return;
  }
  if(page==='students'){
-  $('studentsBox').style.display='block';
-  loadStudents();
-  return;
+  $('studentsBox').style.display='block';loadStudents();return;
  }
  if(page==='promotion'){
-  $('promotionBox').style.display='block';
-  resetPromotionView();
-  return;
+  $('promotionBox').style.display='block';resetPromotionView();return;
  }
  if(page==='teachers'){
-  $('teacherInfoBox').style.display='block';
-  return;
+  $('teacherInfoBox').style.display='block';return;
  }
  if(page==='profile'){
-  $('profileBox').style.display='block';
-  loadProfile();
-  return;
+  $('profileBox').style.display='block';loadProfile();return;
  }
  if(page==='notices'){
-  $('noticesBox').style.display='block';
-  loadNotices();
-  return;
+  $('noticesBox').style.display='block';loadNotices();return;
+ }
+ if(page==='media'){
+  $('mediaBox').style.display='block';loadMedia();return;
  }
 
  const names={
@@ -453,9 +492,7 @@ async function loadAdmissions(){
   $('paidAmount').textContent='৳'+Number(data.paid_amount||0).toLocaleString('en-IN');
   $('admissionSchool').textContent=(data.school_name||'')+' | EIIN: '+(data.eiin||'');
   renderAdmissionRows();
- }catch(e){
-  $('admissionMessage').textContent=e.message;
- }
+ }catch(e){$('admissionMessage').textContent=e.message;}
 }
 
 function setAdmissionFilter(filter){
@@ -467,24 +504,21 @@ function setAdmissionFilter(filter){
 }
 
 function renderAdmissionRows(){
- const table=$('admissionTable');
- table.innerHTML='';
+ const table=$('admissionTable');table.innerHTML='';
  const rows=currentApplications.map((app,index)=>({app,index})).filter(x=>
   admissionFilter==='all'||
   String(x.app.payment_status||'unpaid').toLowerCase()===admissionFilter
  );
  if(!rows.length){
   $('admissionMessage').textContent='কোনো আবেদন পাওয়া যায়নি।';
-  updateBulkControls();
-  return;
+  updateBulkControls();return;
  }
  $('admissionMessage').textContent=rows.length+'টি আবেদন পাওয়া গেছে।';
  rows.forEach(({app,index})=>{
   const tr=document.createElement('tr');
   const paid=String(app.payment_status||'unpaid').toLowerCase()==='paid';
   const check=document.createElement('input');
-  check.type='checkbox';
-  check.disabled=paid;
+  check.type='checkbox';check.disabled=paid;
   check.checked=selectedApplicationIds.has(Number(app.id));
   check.onchange=()=>{
    check.checked?selectedApplicationIds.add(Number(app.id)):selectedApplicationIds.delete(Number(app.id));
@@ -568,8 +602,7 @@ function showDetails(index){
  const app=currentApplications[index];if(!app)return;
  let info={};
  try{info=typeof app.application_data==='string'?JSON.parse(app.application_data):(app.application_data||{});}catch(e){}
- const box=$('applicationDetails');
- box.innerHTML='<h3>আবেদনকারীর বিস্তারিত</h3>';
+ const box=$('applicationDetails');box.innerHTML='<h3>আবেদনকারীর বিস্তারিত</h3>';
  const fields=[
   ['আবেদন নম্বর',app.application_id],['শিক্ষার্থীর নাম',app.student_name],
   ['বাংলা নাম',info.student_name_bn],['ইংরেজি নাম',info.student_name_en],
@@ -630,8 +663,7 @@ function renderFeeTable(fees){
 }
 
 $('feeForm').onsubmit=async e=>{
- e.preventDefault();
- let btn=$('feeSaveButton');btn.disabled=true;
+ e.preventDefault();let btn=$('feeSaveButton');btn.disabled=true;
  let cls=$('feeClass').value;
  let group=(cls==='9'||cls==='10')?$('feeGroup').value:'';
  if((cls==='9'||cls==='10')&&!group){
@@ -995,84 +1027,45 @@ function renderNotices(){
  $('noticeUrgentCount').textContent=urgent;
 
  if(!schoolNotices.length){
-  list.innerHTML='<div class="notice">এখনো কোনো নোটিশ তৈরি করা হয়নি।</div>';
-  return;
+  list.innerHTML='<div class="notice">এখনো কোনো নোটিশ তৈরি করা হয়নি।</div>';return;
  }
 
- const typeNames={
-  general:'সাধারণ',exam:'পরীক্ষা',admission:'ভর্তি',
-  holiday:'ছুটি',event:'অনুষ্ঠান',urgent:'জরুরি'
- };
-
+ const typeNames={general:'সাধারণ',exam:'পরীক্ষা',admission:'ভর্তি',holiday:'ছুটি',event:'অনুষ্ঠান',urgent:'জরুরি'};
  schoolNotices.forEach(n=>{
   const card=document.createElement('div');
   card.className='notice-card'+(Number(n.is_urgent)===1?' urgent':'');
-  const title=document.createElement('h3');
-  title.textContent=n.title||'শিরোনাম নেই';
-  card.append(title);
-
-  const meta=document.createElement('div');
-  meta.className='notice-meta';
-  meta.textContent='ধরন: '+(typeNames[n.notice_type]||n.notice_type||'সাধারণ')+
-   ' | তারিখ: '+(n.created_at||'');
+  const title=document.createElement('h3');title.textContent=n.title||'শিরোনাম নেই';card.append(title);
+  const meta=document.createElement('div');meta.className='notice-meta';
+  meta.textContent='ধরন: '+(typeNames[n.notice_type]||n.notice_type||'সাধারণ')+' | তারিখ: '+(n.created_at||'');
   card.append(meta);
-
   if(Number(n.is_urgent)===1){
-   const urgentTag=document.createElement('span');
-   urgentTag.className='notice-urgent';
-   urgentTag.textContent='জরুরি নোটিশ';
-   card.append(urgentTag);
+   const urgentTag=document.createElement('span');urgentTag.className='notice-urgent';
+   urgentTag.textContent='জরুরি নোটিশ';card.append(urgentTag);
   }
-
   const status=document.createElement('span');
   status.className=Number(n.is_published)===1?'notice-published':'notice-draft';
-  status.textContent=Number(n.is_published)===1?'প্রকাশিত':'Draft';
-  card.append(status);
-
-  const message=document.createElement('p');
-  message.textContent=n.message||'';
-  card.append(message);
-
+  status.textContent=Number(n.is_published)===1?'প্রকাশিত':'Draft';card.append(status);
+  const message=document.createElement('p');message.textContent=n.message||'';card.append(message);
   if(n.attachment_url){
-   const link=document.createElement('a');
-   link.className='notice-attachment';
-   link.href=n.attachment_url;
-   link.target='_blank';
-   link.rel='noopener noreferrer';
-   link.textContent='📎 সংযুক্ত PDF / Document দেখুন';
-   card.append(link);
+   const link=document.createElement('a');link.className='notice-attachment';
+   link.href=n.attachment_url;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent='📎 সংযুক্ত PDF / Document দেখুন';card.append(link);
   }
-
-  const actions=document.createElement('div');
-  actions.className='notice-actions';
-
-  const edit=document.createElement('button');
-  edit.textContent='✏️ Edit';
-  edit.onclick=()=>editNotice(n);
-  actions.append(edit);
-
+  const actions=document.createElement('div');actions.className='notice-actions';
+  const edit=document.createElement('button');edit.textContent='✏️ Edit';edit.onclick=()=>editNotice(n);actions.append(edit);
   const publish=document.createElement('button');
   publish.className=Number(n.is_published)===1?'back':'save';
   publish.textContent=Number(n.is_published)===1?'Unpublish':'Publish';
-  publish.onclick=()=>changeNoticeStatus(n);
-  actions.append(publish);
-
-  const del=document.createElement('button');
-  del.className='danger';
-  del.textContent='Delete';
-  del.onclick=()=>deleteNotice(n.id);
-  actions.append(del);
-
-  card.append(actions);
-  list.append(card);
+  publish.onclick=()=>changeNoticeStatus(n);actions.append(publish);
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';
+  del.onclick=()=>deleteNotice(n.id);actions.append(del);
+  card.append(actions);list.append(card);
  });
 }
 
 function editNotice(n){
- $('noticeId').value=n.id;
- $('noticeTitle').value=n.title||'';
- $('noticeText').value=n.message||'';
- $('noticeType').value=n.notice_type||'general';
+ $('noticeId').value=n.id;$('noticeTitle').value=n.title||'';
+ $('noticeText').value=n.message||'';$('noticeType').value=n.notice_type||'general';
  $('noticeAttachment').value=n.attachment_url||'';
  $('noticeUrgent').checked=Number(n.is_urgent)===1;
  $('noticeFormTitle').textContent='নোটিশ সম্পাদনা করুন';
@@ -1086,84 +1079,246 @@ $('noticeForm').onsubmit=async e=>{
  const title=$('noticeTitle').value.trim();
  const message=$('noticeText').value.trim();
  const attachment=$('noticeAttachment').value.trim();
-
- if(!title||!message){
-  $('noticeMessage').textContent='শিরোনাম ও বিবরণ লিখুন।';
-  return;
- }
-
+ if(!title||!message){$('noticeMessage').textContent='শিরোনাম ও বিবরণ লিখুন।';return;}
  if(attachment){
-  try{
-   const u=new URL(attachment);
-   if(u.protocol!=='https:')throw new Error();
-  }catch(e){
-   $('noticeMessage').textContent='Attachment URL অবশ্যই সঠিক HTTPS লিংক হতে হবে।';
-   return;
-  }
+  try{const u=new URL(attachment);if(u.protocol!=='https:')throw new Error();}
+  catch(e){$('noticeMessage').textContent='Attachment URL অবশ্যই সঠিক HTTPS লিংক হতে হবে।';return;}
  }
-
  const body={
-  title,
-  message,
-  notice_type:$('noticeType').value,
-  attachment_url:attachment,
-  is_urgent:$('noticeUrgent').checked?1:0
+  title,message,notice_type:$('noticeType').value,
+  attachment_url:attachment,is_urgent:$('noticeUrgent').checked?1:0
  };
-
- const btn=$('noticeSaveButton');
- btn.disabled=true;
- btn.textContent='সংরক্ষণ হচ্ছে...';
-
+ const btn=$('noticeSaveButton');btn.disabled=true;btn.textContent='সংরক্ষণ হচ্ছে...';
  try{
   await api('/api/admin/school-notices',{
-   method:id?'PUT':'POST',
-   headers:{'Content-Type':'application/json'},
+   method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(id?{...body,id:Number(id)}:body)
   });
-
   $('noticeMessage').textContent=id?'নোটিশ পরিবর্তন হয়েছে।':'নতুন নোটিশ Draft হিসেবে সংরক্ষণ হয়েছে।';
-  resetNoticeForm();
-  await loadNotices();
-
- }catch(e){
-  $('noticeMessage').textContent='নোটিশ সংরক্ষণ হয়নি: '+e.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent='নোটিশ সংরক্ষণ করুন';
- }
+  resetNoticeForm();await loadNotices();
+ }catch(e){$('noticeMessage').textContent='নোটিশ সংরক্ষণ হয়নি: '+e.message;}
+ finally{btn.disabled=false;btn.textContent='নোটিশ সংরক্ষণ করুন';}
 };
 
 async function changeNoticeStatus(n){
  const published=Number(n.is_published)===1;
  const action=published?'unpublish':'publish';
-
  if(!confirm(published?'এই নোটিশ Unpublish করবেন?':'এই নোটিশ Publish করবেন?'))return;
-
  try{
-  await api('/api/admin/school-notices',{
-   method:'PUT',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({id:Number(n.id),action})
-  });
+  await api('/api/admin/school-notices',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Number(n.id),action})});
   $('noticeMessage').textContent=published?'নোটিশ Unpublish হয়েছে।':'নোটিশ Publish হয়েছে।';
   await loadNotices();
- }catch(e){
-  $('noticeMessage').textContent='পরিবর্তন হয়নি: '+e.message;
- }
+ }catch(e){$('noticeMessage').textContent='পরিবর্তন হয়নি: '+e.message;}
 }
 
 async function deleteNotice(id){
  if(!confirm('এই নোটিশ স্থায়ীভাবে Delete করবেন?'))return;
  try{
-  await api('/api/admin/school-notices',{
+  await api('/api/admin/school-notices',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Number(id)})});
+  $('noticeMessage').textContent='নোটিশ Delete হয়েছে।';await loadNotices();
+ }catch(e){$('noticeMessage').textContent='Delete হয়নি: '+e.message;}
+}
+
+// SCHOOL MEDIA MANAGEMENT
+const mediaTypes={
+ gallery:'Photo Gallery',
+ sports:'খেলাধুলা',
+ activity:'সহশিক্ষা কার্যক্রম',
+ achievement:'স্কুলের অর্জন',
+ event:'অনুষ্ঠান ও ইভেন্ট',
+ facility:'স্কুলের সুযোগ-সুবিধা'
+};
+
+function resetMediaForm(){
+ $('mediaForm').reset();
+ $('mediaId').value='';
+ $('mediaFormTitle').textContent='নতুন তথ্য যোগ করুন';
+ $('mediaSaveButton').textContent='তথ্য সংরক্ষণ করুন';
+ $('mediaSaveButton').disabled=false;
+ $('mediaPreview').style.display='none';
+ $('mediaPreview').removeAttribute('src');
+}
+
+$('mediaImage').oninput=()=>{
+ const url=$('mediaImage').value.trim();
+ const img=$('mediaPreview');
+ try{
+  const parsed=new URL(url);
+  if(parsed.protocol==='https:'){
+   img.src=url;img.style.display='block';
+  }else{
+   img.style.display='none';
+  }
+ }catch(e){img.style.display='none';}
+};
+
+async function loadMedia(){
+ $('mediaMessage').textContent='তথ্য লোড হচ্ছে...';
+ $('mediaList').innerHTML='';
+ try{
+  const data=await api('/api/admin/school-media');
+  schoolMedia=data.media||[];
+  renderMedia();
+  $('mediaMessage').textContent='তথ্য লোড হয়েছে।';
+ }catch(e){
+  $('mediaMessage').textContent='তথ্য লোড হয়নি: '+e.message;
+ }
+}
+
+function renderMedia(){
+ const list=$('mediaList');list.innerHTML='';
+ const published=schoolMedia.filter(m=>Number(m.is_published)===1).length;
+ $('mediaTotal').textContent=schoolMedia.length;
+ $('mediaPublished').textContent=published;
+ $('mediaDraft').textContent=schoolMedia.length-published;
+
+ if(!schoolMedia.length){
+  list.innerHTML='<div class="notice">এখনো কোনো তথ্য যোগ করা হয়নি।</div>';
+  return;
+ }
+
+ schoolMedia.forEach(m=>{
+  const card=document.createElement('div');card.className='media-card';
+
+  const title=document.createElement('h3');
+  title.textContent=m.title||'শিরোনাম নেই';
+  card.append(title);
+
+  const meta=document.createElement('div');
+  meta.className='media-meta';
+  meta.textContent=(mediaTypes[m.media_type]||m.media_type)+' | '+(m.event_date||'তারিখ নেই');
+  card.append(meta);
+
+  if(m.image_url){
+   const img=document.createElement('img');
+   img.src=m.image_url;img.alt=m.title||'School Media';
+   img.loading='lazy';
+   img.onerror=()=>{img.style.display='none';};
+   card.append(img);
+  }
+
+  const description=document.createElement('p');
+  description.textContent=m.description||'';
+  card.append(description);
+
+  const status=document.createElement('span');
+  status.className=Number(m.is_published)===1?'media-live':'media-draft';
+  status.textContent=Number(m.is_published)===1?'প্রকাশিত':'Draft';
+  card.append(status);
+
+  const actions=document.createElement('div');
+  actions.className='media-actions';
+
+  const edit=document.createElement('button');
+  edit.textContent='✏️ Edit';
+  edit.onclick=()=>editMedia(m);
+  actions.append(edit);
+
+  const publish=document.createElement('button');
+  publish.className=Number(m.is_published)===1?'back':'save';
+  publish.textContent=Number(m.is_published)===1?'Unpublish':'Publish';
+  publish.onclick=()=>changeMediaStatus(m);
+  actions.append(publish);
+
+  const del=document.createElement('button');
+  del.className='danger';
+  del.textContent='Delete';
+  del.onclick=()=>deleteMedia(m.id);
+  actions.append(del);
+
+  card.append(actions);
+  list.append(card);
+ });
+}
+
+function editMedia(m){
+ $('mediaId').value=m.id;
+ $('mediaType').value=m.media_type||'gallery';
+ $('mediaTitle').value=m.title||'';
+ $('mediaDescription').value=m.description||'';
+ $('mediaImage').value=m.image_url||'';
+ $('mediaDate').value=m.event_date||'';
+ $('mediaFormTitle').textContent='তথ্য সম্পাদনা করুন';
+ $('mediaSaveButton').textContent='পরিবর্তন সংরক্ষণ করুন';
+ $('mediaPreview').src=m.image_url||'';
+ $('mediaPreview').style.display=m.image_url?'block':'none';
+ $('mediaForm').scrollIntoView({behavior:'smooth'});
+}
+
+$('mediaForm').onsubmit=async e=>{
+ e.preventDefault();
+ const id=$('mediaId').value;
+ const image=$('mediaImage').value.trim();
+
+ try{
+  const url=new URL(image);
+  if(url.protocol!=='https:')throw new Error('ছবির URL অবশ্যই HTTPS হতে হবে।');
+ }catch(e){
+  $('mediaMessage').textContent=e.message||'সঠিক ছবির URL দিন।';
+  return;
+ }
+
+ const body={
+  media_type:$('mediaType').value,
+  title:$('mediaTitle').value.trim(),
+  description:$('mediaDescription').value.trim(),
+  image_url:image,
+  event_date:$('mediaDate').value
+ };
+
+ const btn=$('mediaSaveButton');
+ btn.disabled=true;
+ btn.textContent='সংরক্ষণ হচ্ছে...';
+
+ try{
+  await api('/api/admin/school-media',{
+   method:id?'PUT':'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(id?{...body,id:Number(id)}:body)
+  });
+
+  $('mediaMessage').textContent=id?'তথ্য আপডেট হয়েছে।':'নতুন তথ্য Draft হিসেবে সংরক্ষণ হয়েছে।';
+  resetMediaForm();
+  await loadMedia();
+ }catch(e){
+  $('mediaMessage').textContent='সংরক্ষণ হয়নি: '+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent='তথ্য সংরক্ষণ করুন';
+ }
+};
+
+async function changeMediaStatus(m){
+ const published=Number(m.is_published)===1;
+ const action=published?'unpublish':'publish';
+
+ if(!confirm(published?'এই তথ্য Unpublish করবেন?':'এই তথ্য Publish করবেন?'))return;
+
+ try{
+  await api('/api/admin/school-media',{
+   method:'PUT',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:Number(m.id),action})
+  });
+  $('mediaMessage').textContent=published?'তথ্য Unpublish হয়েছে।':'তথ্য Publish হয়েছে।';
+  await loadMedia();
+ }catch(e){
+  $('mediaMessage').textContent='পরিবর্তন হয়নি: '+e.message;
+ }
+}
+
+async function deleteMedia(id){
+ if(!confirm('এই তথ্য স্থায়ীভাবে Delete করবেন?'))return;
+ try{
+  await api('/api/admin/school-media',{
    method:'DELETE',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({id:Number(id)})
   });
-  $('noticeMessage').textContent='নোটিশ Delete হয়েছে।';
-  await loadNotices();
+  $('mediaMessage').textContent='তথ্য Delete হয়েছে।';
+  await loadMedia();
  }catch(e){
-  $('noticeMessage').textContent='Delete হয়নি: '+e.message;
+  $('mediaMessage').textContent='Delete হয়নি: '+e.message;
  }
 }
 
