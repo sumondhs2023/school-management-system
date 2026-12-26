@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env }) {
     const studentClass = url.searchParams.get("class") || "";
     const groupName = url.searchParams.get("group") || "";
 
-    if (!Number.isInteger(schoolId) || schoolId < 1) {
+    if (!Number.isSafeInteger(schoolId) || schoolId < 1) {
       return json({
         success: false,
         message: "সঠিক স্কুল নির্বাচন করুন"
@@ -53,20 +53,16 @@ export async function onRequestGet({ request, env }) {
       "Vocational"
     ];
 
-    if (
-      ["9", "10"].includes(studentClass) &&
-      !groups.includes(groupName)
-    ) {
+    const isGroupedClass = ["9", "10"].includes(studentClass);
+
+    if (isGroupedClass && !groups.includes(groupName)) {
       return json({
         success: false,
         message: "বিভাগ নির্বাচন করুন"
       }, 400);
     }
 
-    if (
-      ["6", "7", "8"].includes(studentClass) &&
-      groupName !== ""
-    ) {
+    if (!isGroupedClass && groupName !== "") {
       return json({
         success: false,
         message: "৬ষ্ঠ থেকে ৮ম শ্রেণিতে বিভাগ প্রযোজ্য নয়"
@@ -100,12 +96,16 @@ export async function onRequestGet({ request, env }) {
       schoolId,
       academicYear,
       studentClass,
-      ["9", "10"].includes(studentClass)
-        ? groupName
-        : ""
+      isGroupedClass ? groupName : ""
     ).first();
 
-    if (!fee || Number(fee.amount) <= 0) {
+    const amount = Number(fee?.amount);
+
+    if (
+      !fee ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    ) {
       return json({
         success: false,
         configured: false,
@@ -121,17 +121,14 @@ export async function onRequestGet({ request, env }) {
       eiin: school.eiin,
       academic_year: academicYear,
       class: studentClass,
-      group: ["9", "10"].includes(studentClass)
-        ? groupName
-        : "",
-      admission_fee: Number(fee.amount)
+      group: isGroupedClass ? groupName : "",
+      admission_fee: amount
     });
 
   } catch (error) {
     return json({
       success: false,
-      message: "ভর্তি ফির তথ্য পাওয়া যায়নি।",
-      error: error.message
+      message: "ভর্তি ফির তথ্য পাওয়া যায়নি। সার্ভার সমস্যা হয়েছে।"
     }, 500);
   }
 }
