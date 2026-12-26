@@ -1,4 +1,3 @@
-
 function json(data, status = 200) {
   return Response.json(data, {
     status,
@@ -27,7 +26,9 @@ async function authorize(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match || !env.SESSION_SECRET) return null;
+  if (!match || !env.SESSION_SECRET || !env.DB) {
+    return null;
+  }
 
   try {
     const parts = match[1].split(".");
@@ -40,7 +41,10 @@ async function authorize(request, env) {
     const key = await crypto.subtle.importKey(
       "raw",
       new TextEncoder().encode(env.SESSION_SECRET),
-      { name: "HMAC", hash: "SHA-256" },
+      {
+        name: "HMAC",
+        hash: "SHA-256"
+      },
       false,
       ["verify"]
     );
@@ -94,7 +98,7 @@ async function authorize(request, env) {
 
     return admin;
 
-  } catch {
+  } catch (error) {
     return null;
   }
 }
@@ -137,23 +141,35 @@ export async function onRequestGet({ request, env }) {
       }, 400);
     }
 
-    // Validate pagination
-    const limitValue = url.searchParams.get("limit");
-    const offsetValue = url.searchParams.get("offset");
+    const rawLimit = url.searchParams.get("limit");
+    const rawOffset = url.searchParams.get("offset");
 
-    const requestedLimit = Number(limitValue ?? 100);
-    const requestedOffset = Number(offsetValue ?? 0);
+    const requestedLimit = rawLimit === null
+      ? 100
+      : Number(rawLimit);
+
+    const requestedOffset = rawOffset === null
+      ? 0
+      : Number(rawOffset);
 
     if (
       !Number.isInteger(requestedLimit) ||
       requestedLimit < 1 ||
-      requestedLimit > 200 ||
+      requestedLimit > 200
+    ) {
+      return json({
+        success: false,
+        message: "Limit ১ থেকে ২০০-এর মধ্যে হতে হবে।"
+      }, 400);
+    }
+
+    if (
       !Number.isInteger(requestedOffset) ||
       requestedOffset < 0
     ) {
       return json({
         success: false,
-        message: "সঠিক Limit ও Offset দিন।"
+        message: "সঠিক Offset দিন।"
       }, 400);
     }
 
@@ -215,6 +231,7 @@ export async function onRequestGet({ request, env }) {
         END,
         p.created_at DESC,
         p.id DESC
+
       LIMIT ? OFFSET ?
     `;
 
@@ -224,13 +241,25 @@ export async function onRequestGet({ request, env }) {
       .bind(...bindings)
       .all();
 
-    // School-wise payment summary
     const countResult = await env.DB.prepare(`
       SELECT
         COUNT(*) AS total,
-        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
-        SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,
-        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected
+
+        SUM(
+          CASE WHEN status = 'pending'
+          THEN 1 ELSE 0 END
+        ) AS pending,
+
+        SUM(
+          CASE WHEN status = 'paid'
+          THEN 1 ELSE 0 END
+        ) AS paid,
+
+        SUM(
+          CASE WHEN status = 'rejected'
+          THEN 1 ELSE 0 END
+        ) AS rejected
+
       FROM payments
       WHERE school_id = ?
     `).bind(admin.school_id).first();
