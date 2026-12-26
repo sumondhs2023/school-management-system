@@ -13,6 +13,11 @@ function clean(value) {
   return String(value ?? "").trim();
 }
 
+function makeApplicationId() {
+  return "ADM-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") +
+    "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) {
@@ -22,194 +27,300 @@ export async function onRequestPost({ request, env }) {
       }, 500);
     }
 
-    const data = await request.json();
+    const form = await request.formData();
 
-    const applicationId = clean(data.application_id);
-    const accountId = Number(data.payment_account_id);
-    const provider = clean(data.provider).toLowerCase();
-    const transactionId = clean(data.transaction_id).toUpperCase();
+    // Basic information
+    const schoolId = Number(form.get("school_id"));
+    const eiin = clean(form.get("eiin"));
+    const academicYear = clean(form.get("academic_year"));
+    const className = clean(form.get("class"));
+    const groupName = clean(form.get("group_name"));
 
-    if (!applicationId || !Number.isInteger(accountId) ||
-        accountId <= 0 || !transactionId) {
+    const studentName = clean(form.get("student_name_bn"));
+    const birthCertificateNo = clean(form.get("birth_certificate_no"));
+
+    if (
+      !Number.isInteger(schoolId) ||
+      schoolId <= 0 ||
+      !/^\d{6}$/.test(eiin)
+    ) {
       return json({
         success: false,
-        message: "সব তথ্য সঠিকভাবে পূরণ করুন।"
+        message: "স্কুলের তথ্য সঠিক নয়।"
       }, 400);
     }
 
-    if (!["bkash", "nagad", "rocket"].includes(provider)) {
+    if (!["2027", "2028"].includes(academicYear)) {
       return json({
         success: false,
-        message: "Payment provider সঠিক নয়।"
+        message: "শিক্ষাবর্ষ সঠিক নয়।"
       }, 400);
     }
 
-    if (!/^[A-Z0-9-]{6,60}$/.test(transactionId)) {
+    if (!["6", "7", "8", "9", "10"].includes(className)) {
       return json({
         success: false,
-        message: "Transaction ID সঠিক নয়।"
+        message: "শ্রেণি সঠিক নয়।"
       }, 400);
     }
 
-    // Application যাচাই
-    const admission = await env.DB.prepare(`
-      SELECT
-        application_id,
-        school_id,
-        payment_status,
-        payment_amount
-      FROM admissions
-      WHERE application_id = ?
-      LIMIT 1
-    `).bind(applicationId).first();
+    const groupedClasses = ["9", "10"];
+    const validGroups = [
+      "Science",
+      "Humanities",
+      "Commerce",
+      "Vocational"
+    ];
 
-    if (!admission) {
+    if (groupedClasses.includes(className)) {
+      if (!validGroups.includes(groupName)) {
+        return json({
+          success: false,
+          message: "সঠিক বিভাগ নির্বাচন করুন।"
+        }, 400);
+      }
+    } else if (groupName) {
       return json({
         success: false,
-        message: "আবেদনটি পাওয়া যায়নি।"
-      }, 404);
-    }
-
-    if (!admission.school_id) {
-      return json({
-        success: false,
-        message: "আবেদনের স্কুল তথ্য পাওয়া যায়নি।"
+        message: "এই শ্রেণিতে বিভাগ নির্বাচন করা যাবে না।"
       }, 400);
     }
 
-    if (admission.payment_status === "paid") {
+    if (!studentName || !birthCertificateNo) {
       return json({
         success: false,
-        message: "এই আবেদনের পেমেন্ট ইতোমধ্যে সম্পন্ন হয়েছে।"
-      }, 409);
-    }
-
-    const amount = Number(admission.payment_amount);
-
-    if (!Number.isSafeInteger(amount) || amount <= 0) {
-      return json({
-        success: false,
-        message: "আবেদনের পেমেন্টের পরিমাণ সঠিক নয়।"
+        message: "শিক্ষার্থীর নাম ও জন্ম নিবন্ধন নম্বর দিতে হবে।"
       }, 400);
     }
 
-    // School payment account যাচাই
-    const account = await env.DB.prepare(`
-      SELECT id, school_id, provider, account_number
-      FROM school_payment_accounts
+    // Approved school and EIIN verification
+    const school = await env.DB.prepare(`
+      SELECT id, school_name, eiin
+      FROM schools
       WHERE id = ?
-        AND school_id = ?
-        AND is_active = 1
+        AND eiin = ?
+        AND status = 'approved'
       LIMIT 1
-    `).bind(accountId, admission.school_id).first();
+    `).bind(schoolId, eiin).first();
 
-    if (!account) {
+    if (!school) {
       return json({
         success: false,
-        message: "নির্বাচিত পেমেন্ট নম্বরটি সক্রিয় নয়।"
+        message: "স্কুলটি অনুমোদিত নয় অথবা EIIN সঠিক নয়।"
+      }, 403);
+    }
+
+    // Required form fields
+    const requiredFields = [
+      "dob",
+      "gender",
+      "father_name",
+      "father_phone",
+      "mother_name",
+      "present_address",
+      "permanent_address",
+      "previous_school",
+      "previous_class"
+    ];
+
+    for (const field of requiredFields) {
+      if (!clean(form.get(field))) {
+        return json({
+          success: false,
+          message: "সব প্রয়োজনীয় তথ্য পূরণ করুন। Missing: " + field
+        }, 400);
+      }
+    }
+
+    if (
+      clean(form.get("information_correct")) !== "yes" ||
+      clean(form.get("guardian_consent")) !== "yes"
+    ) {
+      return json({
+        success: false,
+        message: "ঘোষণা ও অভিভাবকের সম্মতি দিতে হবে।"
       }, 400);
     }
 
-    if (account.provider !== provider) {
-      return json({
-        success: false,
-        message: "Payment provider এবং নম্বর মিলছে না।"
-      }, 400);
+    // Required documents
+    const requiredFiles = [
+      "student_photo",
+      "birth_certificate_file",
+      "last_marksheet"
+    ];
+
+    const fileNames = {};
+
+    for (const field of requiredFiles) {
+      const file = form.get(field);
+
+      if (!(file instanceof File) || file.size <= 0) {
+        return json({
+          success: false,
+          message: "প্রয়োজনীয় ডকুমেন্ট আপলোড করুন: " + field
+        }, 400);
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        return json({
+          success: false,
+          message: "প্রতিটি ফাইল সর্বোচ্চ 5 MB হতে পারবে।"
+        }, 400);
+      }
+
+      fileNames[field] = file.name;
     }
 
-    // আগের Pending payment থাকলে নতুন submission বন্ধ
-    const previous = await env.DB.prepare(`
-      SELECT id, status
-      FROM payments
-      WHERE application_id = ?
-      ORDER BY id DESC
-      LIMIT 1
-    `).bind(applicationId).first();
+    // Optional documents
+    const optionalFields = [
+      "exam_certificate",
+      "transfer_certificate"
+    ];
 
-    if (previous && previous.status !== "rejected") {
-      return json({
-        success: false,
-        message: "আপনার পেমেন্ট ইতোমধ্যে জমা হয়েছে। যাচাইয়ের জন্য অপেক্ষা করুন।"
-      }, 409);
+    for (const field of optionalFields) {
+      const file = form.get(field);
+
+      if (file instanceof File && file.size > 0) {
+        if (file.size > 5 * 1024 * 1024) {
+          return json({
+            success: false,
+            message: "প্রতিটি ফাইল সর্বোচ্চ 5 MB হতে পারবে।"
+          }, 400);
+        }
+
+        fileNames[field] = file.name;
+      }
     }
 
-    // Duplicate Transaction ID যাচাই
+    const otherFiles = form.getAll("other_certificates");
+    fileNames.other_certificates = [];
+
+    for (const file of otherFiles) {
+      if (file instanceof File && file.size > 0) {
+        if (file.size > 5 * 1024 * 1024) {
+          return json({
+            success: false,
+            message: "প্রতিটি ফাইল সর্বোচ্চ 5 MB হতে পারবে।"
+          }, 400);
+        }
+
+        fileNames.other_certificates.push(file.name);
+      }
+    }
+
+    // Duplicate birth certificate check within the same school
     const duplicate = await env.DB.prepare(`
-      SELECT id
-      FROM payments
-      WHERE transaction_id = ?
+      SELECT application_id
+      FROM admissions
+      WHERE school_id = ?
+        AND birth_certificate_no = ?
       LIMIT 1
-    `).bind(transactionId).first();
+    `).bind(schoolId, birthCertificateNo).first();
 
     if (duplicate) {
       return json({
         success: false,
-        message: "এই Transaction ID আগে ব্যবহার করা হয়েছে।"
+        message: "এই জন্ম নিবন্ধন নম্বর দিয়ে আগে আবেদন করা হয়েছে।"
       }, 409);
     }
 
-    // Payment জমা: কখনোই Paid করা হবে না
-    await env.DB.prepare(`
-      INSERT INTO payments (
-        application_id,
-        provider,
-        transaction_id,
-        amount,
-        currency,
-        status,
-        payment_account_id,
-        school_id,
-        submitted_by
-      )
-      VALUES (?, ?, ?, ?, 'BDT', 'pending', ?, ?, ?)
+    // School-specific admission fee
+    const fee = await env.DB.prepare(`
+      SELECT amount
+      FROM admission_fees
+      WHERE school_id = ?
+        AND academic_year = ?
+        AND class = ?
+        AND group_name = ?
+      LIMIT 1
     `).bind(
-      applicationId,
-      provider,
-      transactionId,
-      amount,
-      accountId,
-      admission.school_id,
-      applicationId
-    ).run();
+      schoolId,
+      academicYear,
+      className,
+      groupedClasses.includes(className) ? groupName : ""
+    ).first();
 
-    // Admission payment status Pending
+    if (!fee || Number(fee.amount) <= 0) {
+      return json({
+        success: false,
+        message: "এই শ্রেণি ও শিক্ষাবর্ষের Admission Fee স্কুল কর্তৃপক্ষ এখনো নির্ধারণ করেনি।"
+      }, 400);
+    }
+
+    const amount = Number(fee.amount);
+
+    // Save application data
+    const applicationData = {};
+
+    for (const [key, value] of form.entries()) {
+      if (
+        value instanceof File ||
+        key === "information_correct" ||
+        key === "guardian_consent"
+      ) {
+        continue;
+      }
+
+      applicationData[key] = clean(value);
+    }
+
+    applicationData.school_name = school.school_name;
+    applicationData.eiin = school.eiin;
+
+    const applicationId = makeApplicationId();
+
+    // Save admission
     await env.DB.prepare(`
-      UPDATE admissions
-      SET payment_status = 'pending'
-      WHERE application_id = ?
-        AND school_id = ?
-        AND payment_status != 'paid'
+      INSERT INTO admissions (
+        application_id,
+        academic_year,
+        class,
+        group_name,
+        student_name,
+        application_data,
+        documents,
+        status,
+        school_id,
+        birth_certificate_no,
+        payment_status,
+        payment_amount
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, 'unpaid', ?)
     `).bind(
       applicationId,
-      admission.school_id
+      academicYear,
+      className,
+      groupedClasses.includes(className) ? groupName : null,
+      studentName,
+      JSON.stringify(applicationData),
+      JSON.stringify(fileNames),
+      schoolId,
+      birthCertificateNo,
+      amount
     ).run();
 
     return json({
       success: true,
-      message: "পেমেন্ট তথ্য সফলভাবে জমা হয়েছে। স্কুল কর্তৃপক্ষ যাচাই করবেন।",
-      payment: {
-        application_id: applicationId,
-        provider,
-        transaction_id: transactionId,
-        amount,
-        status: "pending"
-      }
+      message: "ভর্তির আবেদন সফলভাবে জমা হয়েছে।",
+      application_id: applicationId,
+      school_id: schoolId,
+      school_name: school.school_name,
+      admission_fee: amount,
+      payment_status: "unpaid",
+      notice: "এটি চূড়ান্ত ভর্তি নিশ্চিতকরণ নয়।"
     });
 
   } catch (error) {
-    if (
-      error.message &&
-      error.message.toLowerCase().includes("unique")
-    ) {
+    if (error.message && error.message.toLowerCase().includes("unique")) {
       return json({
         success: false,
-        message: "এই Transaction ID আগে ব্যবহার করা হয়েছে।"
+        message: "এই আবেদনটি আগে জমা হয়েছে।"
       }, 409);
     }
 
     return json({
       success: false,
-      message: "পেমেন্ট জমা দেওয়া যায়নি। আবার চেষ্টা করুন।"
+      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।"
     }, 500);
   }
 }
