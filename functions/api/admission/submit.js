@@ -14,8 +14,12 @@ function clean(value) {
 }
 
 function makeApplicationId() {
-  return "ADM-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") +
-    "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+  return (
+    "ADM-" +
+    new Date().toISOString().slice(0, 10).replace(/-/g, "") +
+    "-" +
+    crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
+  );
 }
 
 export async function onRequestPost({ request, env }) {
@@ -29,7 +33,6 @@ export async function onRequestPost({ request, env }) {
 
     const form = await request.formData();
 
-    // Basic information
     const schoolId = Number(form.get("school_id"));
     const eiin = clean(form.get("eiin"));
     const academicYear = clean(form.get("academic_year"));
@@ -37,8 +40,11 @@ export async function onRequestPost({ request, env }) {
     const groupName = clean(form.get("group_name"));
 
     const studentName = clean(form.get("student_name_bn"));
-    const birthCertificateNo = clean(form.get("birth_certificate_no"));
+    const birthCertificateNo = clean(
+      form.get("birth_certificate_no")
+    );
 
+    // School validation
     if (
       !Number.isInteger(schoolId) ||
       schoolId <= 0 ||
@@ -50,6 +56,7 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    // Academic year validation
     if (!["2027", "2028"].includes(academicYear)) {
       return json({
         success: false,
@@ -57,6 +64,7 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    // Class validation
     if (!["6", "7", "8", "9", "10"].includes(className)) {
       return json({
         success: false,
@@ -64,7 +72,9 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    // Group validation
     const groupedClasses = ["9", "10"];
+
     const validGroups = [
       "Science",
       "Humanities",
@@ -79,7 +89,7 @@ export async function onRequestPost({ request, env }) {
           message: "সঠিক বিভাগ নির্বাচন করুন।"
         }, 400);
       }
-    } else if (groupName) {
+    } else if (groupName !== "") {
       return json({
         success: false,
         message: "এই শ্রেণিতে বিভাগ নির্বাচন করা যাবে না।"
@@ -110,7 +120,7 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
-    // Required form fields
+    // Required fields
     const requiredFields = [
       "dob",
       "gender",
@@ -132,6 +142,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
+    // Consent validation
     if (
       clean(form.get("information_correct")) !== "yes" ||
       clean(form.get("guardian_consent")) !== "yes"
@@ -168,7 +179,11 @@ export async function onRequestPost({ request, env }) {
         }, 400);
       }
 
-      fileNames[field] = file.name;
+      fileNames[field] = {
+        name: file.name,
+        type: file.type,
+        size: file.size
+      };
     }
 
     // Optional documents
@@ -188,11 +203,17 @@ export async function onRequestPost({ request, env }) {
           }, 400);
         }
 
-        fileNames[field] = file.name;
+        fileNames[field] = {
+          name: file.name,
+          type: file.type,
+          size: file.size
+        };
       }
     }
 
+    // Multiple optional documents
     const otherFiles = form.getAll("other_certificates");
+
     fileNames.other_certificates = [];
 
     for (const file of otherFiles) {
@@ -204,23 +225,46 @@ export async function onRequestPost({ request, env }) {
           }, 400);
         }
 
-        fileNames.other_certificates.push(file.name);
+        fileNames.other_certificates.push({
+          name: file.name,
+          type: file.type,
+          size: file.size
+        });
       }
     }
 
-    // Duplicate birth certificate check within the same school
+    // Duplicate check:
+    // Same school + same birth certificate + same academic year
     const duplicate = await env.DB.prepare(`
-      SELECT application_id
+      SELECT application_id, payment_status
       FROM admissions
       WHERE school_id = ?
         AND birth_certificate_no = ?
+        AND academic_year = ?
       LIMIT 1
-    `).bind(schoolId, birthCertificateNo).first();
+    `).bind(
+      schoolId,
+      birthCertificateNo,
+      academicYear
+    ).first();
 
     if (duplicate) {
+      const paymentStatus = clean(
+        duplicate.payment_status || "unpaid"
+      ).toLowerCase();
+
+      if (paymentStatus === "paid") {
+        return json({
+          success: false,
+          message: "এই শিক্ষাবর্ষে এই জন্মনিবন্ধন নম্বর দিয়ে পেমেন্ট সম্পন্ন হয়েছে। নতুন আবেদন করা যাবে না।",
+          application_id: duplicate.application_id
+        }, 409);
+      }
+
       return json({
         success: false,
-        message: "এই জন্ম নিবন্ধন নম্বর দিয়ে আগে আবেদন করা হয়েছে।"
+        message: "এই শিক্ষাবর্ষে এই জন্মনিবন্ধন নম্বর দিয়ে ইতোমধ্যে আবেদন করা হয়েছে।",
+        application_id: duplicate.application_id
       }, 409);
     }
 
@@ -240,10 +284,10 @@ export async function onRequestPost({ request, env }) {
       groupedClasses.includes(className) ? groupName : ""
     ).first();
 
-    if (!fee || Number(fee.amount) <= 0) {
+    if (!fee || !Number.isFinite(Number(fee.amount)) || Number(fee.amount) <= 0) {
       return json({
         success: false,
-        message: "এই শ্রেণি ও শিক্ষাবর্ষের Admission Fee স্কুল কর্তৃপক্ষ এখনো নির্ধারণ করেনি।"
+        message: "এই শ্রেণি ও শিক্ষাবর্ষের ভর্তি ফি স্কুল কর্তৃপক্ষ এখনো নির্ধারণ করেনি।"
       }, 400);
     }
 
@@ -305,13 +349,20 @@ export async function onRequestPost({ request, env }) {
       application_id: applicationId,
       school_id: schoolId,
       school_name: school.school_name,
+      eiin: school.eiin,
+      academic_year: academicYear,
+      class: className,
+      group: groupedClasses.includes(className) ? groupName : "",
       admission_fee: amount,
       payment_status: "unpaid",
       notice: "এটি চূড়ান্ত ভর্তি নিশ্চিতকরণ নয়।"
-    });
+    }, 201);
 
   } catch (error) {
-    if (error.message && error.message.toLowerCase().includes("unique")) {
+    if (
+      error.message &&
+      error.message.toLowerCase().includes("unique")
+    ) {
       return json({
         success: false,
         message: "এই আবেদনটি আগে জমা হয়েছে।"
@@ -320,7 +371,8 @@ export async function onRequestPost({ request, env }) {
 
     return json({
       success: false,
-      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।"
+      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
+      error: error.message
     }, 500);
   }
 }
