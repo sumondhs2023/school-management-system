@@ -31,6 +31,7 @@ async function authorize(request, env) {
 
   try {
     const parts = match[1].split(".");
+
     if (parts.length !== 2) return null;
 
     const payloadBytes = base64urlToBytes(parts[0]);
@@ -117,28 +118,49 @@ export async function onRequestGet({ request, env }) {
     }
 
     const url = new URL(request.url);
+
     const status = String(
       url.searchParams.get("status") || "all"
     ).trim().toLowerCase();
 
-    if (!["all", "pending", "paid", "rejected"].includes(status)) {
+    const allowedStatuses = [
+      "all",
+      "pending",
+      "paid",
+      "rejected"
+    ];
+
+    if (!allowedStatuses.includes(status)) {
       return json({
         success: false,
         message: "সঠিক Payment Status নির্বাচন করুন।"
       }, 400);
     }
 
-    const conditions = ["p.school_id = ?"];
-    const values = [admin.school_id];
+    // Validate pagination
+    const limitValue = url.searchParams.get("limit");
+    const offsetValue = url.searchParams.get("offset");
 
-    if (status !== "all") {
-      conditions.push("p.status = ?");
-      values.push(status);
+    const requestedLimit = Number(limitValue ?? 100);
+    const requestedOffset = Number(offsetValue ?? 0);
+
+    if (
+      !Number.isInteger(requestedLimit) ||
+      requestedLimit < 1 ||
+      requestedLimit > 200 ||
+      !Number.isInteger(requestedOffset) ||
+      requestedOffset < 0
+    ) {
+      return json({
+        success: false,
+        message: "সঠিক Limit ও Offset দিন।"
+      }, 400);
     }
 
-    const where = conditions.join(" AND ");
+    const limit = requestedLimit;
+    const offset = requestedOffset;
 
-    const result = await env.DB.prepare(`
+    let query = `
       SELECT
         p.id AS payment_id,
         p.application_id,
@@ -146,34 +168,44 @@ export async function onRequestGet({ request, env }) {
         p.transaction_id,
         p.amount,
         p.currency,
-        p.status,
-        p.created_at,
+        p.status AS payment_status,
+        p.created_at AS submitted_at,
         p.verified_at,
-        p.verified_by,
         p.rejection_reason,
+        p.payment_account_id,
 
         a.student_name,
+        a.academic_year,
         a.class,
         a.group_name,
-        a.academic_year,
-        a.payment_status,
+        a.status AS admission_status,
+        a.payment_status AS admission_payment_status,
         a.payment_amount,
 
-        pa.account_name,
-        pa.account_number
+        spa.account_name,
+        spa.account_number
 
       FROM payments p
 
       INNER JOIN admissions a
         ON a.application_id = p.application_id
-       AND a.school_id = p.school_id
+        AND a.school_id = p.school_id
 
-      LEFT JOIN school_payment_accounts pa
-        ON pa.id = p.payment_account_id
-       AND pa.school_id = p.school_id
+      LEFT JOIN school_payment_accounts spa
+        ON spa.id = p.payment_account_id
+        AND spa.school_id = p.school_id
 
-      WHERE ${where}
+      WHERE p.school_id = ?
+    `;
 
+    const bindings = [admin.school_id];
+
+    if (status !== "all") {
+      query += ` AND p.status = ?`;
+      bindings.push(status);
+    }
+
+    query += `
       ORDER BY
         CASE p.status
           WHEN 'pending' THEN 1
@@ -181,61 +213,54 @@ export async function onRequestGet({ request, env }) {
           WHEN 'rejected' THEN 3
           ELSE 4
         END,
-        p.created_at DESC
+        p.created_at DESC,
+        p.id DESC
+      LIMIT ? OFFSET ?
+    `;
 
-      LIMIT 300
-    `).bind(...values).all();
+    bindings.push(limit, offset);
 
-    const stats = await env.DB.prepare(`
+    const result = await env.DB.prepare(query)
+      .bind(...bindings)
+      .all();
+
+    // School-wise payment summary
+    const countResult = await env.DB.prepare(`
       SELECT
-        COUNT(*) AS total_payments,
-
-        SUM(
-          CASE WHEN status = 'pending'
-          THEN 1 ELSE 0 END
-        ) AS pending_count,
-
-        SUM(
-          CASE WHEN status = 'paid'
-          THEN 1 ELSE 0 END
-        ) AS paid_count,
-
-        SUM(
-          CASE WHEN status = 'rejected'
-          THEN 1 ELSE 0 END
-        ) AS rejected_count,
-
-        COALESCE(
-          SUM(
-            CASE WHEN status = 'paid'
-            THEN amount ELSE 0 END
-          ),
-          0
-        ) AS paid_amount
-
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+        SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,
+        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected
       FROM payments
       WHERE school_id = ?
     `).bind(admin.school_id).first();
 
     return json({
       success: true,
+      message: "Payment List পাওয়া গেছে।",
+
       school_id: admin.school_id,
-      filter: status,
-      total: result.results?.length || 0,
-      stats: {
-        total_payments: Number(stats?.total_payments || 0),
-        pending_count: Number(stats?.pending_count || 0),
-        paid_count: Number(stats?.paid_count || 0),
-        rejected_count: Number(stats?.rejected_count || 0),
-        paid_amount: Number(stats?.paid_amount || 0)
+
+      summary: {
+        total: Number(countResult?.total || 0),
+        pending: Number(countResult?.pending || 0),
+        paid: Number(countResult?.paid || 0),
+        rejected: Number(countResult?.rejected || 0)
       },
+
+      pagination: {
+        limit,
+        offset,
+        returned: result.results?.length || 0
+      },
+
       payments: result.results || []
     });
 
   } catch (error) {
     return json({
       success: false,
-      message: "পেমেন্ট তালিকা লোড করতে সমস্যা হয়েছে।"
+      message: "Payment List লোড করতে সমস্যা হয়েছে।"
     }, 500);
   }
 }
