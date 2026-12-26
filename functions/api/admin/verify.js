@@ -27,9 +27,7 @@ async function authorize(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match || !env.SESSION_SECRET) {
-    return null;
-  }
+  if (!match || !env.SESSION_SECRET) return null;
 
   try {
     const parts = match[1].split(".");
@@ -119,7 +117,16 @@ export async function onRequestPost({ request, env }) {
       }, 401);
     }
 
-    const data = await request.json();
+    let data;
+
+    try {
+      data = await request.json();
+    } catch {
+      return json({
+        success: false,
+        message: "সঠিক JSON তথ্য পাঠান।"
+      }, 400);
+    }
 
     const paymentId = Number(data.payment_id);
     const action = String(data.action || "").trim().toLowerCase();
@@ -148,13 +155,23 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    if (rejectionReason.length > 500) {
+      return json({
+        success: false,
+        message: "Reject করার কারণ সর্বোচ্চ ৫০০ অক্ষরের হতে পারবে।"
+      }, 400);
+    }
+
     const payment = await env.DB.prepare(`
       SELECT
         p.id,
         p.application_id,
         p.status,
+        p.amount,
         p.school_id,
-        a.school_id AS admission_school_id
+        a.school_id AS admission_school_id,
+        a.payment_amount,
+        a.payment_status
       FROM payments p
       INNER JOIN admissions a
         ON a.application_id = p.application_id
@@ -182,6 +199,41 @@ export async function onRequestPost({ request, env }) {
       }, 409);
     }
 
+    const submittedAmount = Number(payment.amount);
+    const requiredAmount = Number(payment.payment_amount);
+
+    if (
+      !Number.isFinite(submittedAmount) ||
+      !Number.isFinite(requiredAmount) ||
+      submittedAmount <= 0 ||
+      requiredAmount <= 0
+    ) {
+      return json({
+        success: false,
+        message: "পেমেন্টের টাকার পরিমাণ সঠিক নয়।"
+      }, 400);
+    }
+
+    if (submittedAmount !== requiredAmount) {
+      return json({
+        success: false,
+        message: "জমা দেওয়া টাকার পরিমাণ Admission Fee-এর সঙ্গে মিলছে না। পেমেন্ট Paid করা যাবে না।",
+        submitted_amount: submittedAmount,
+        required_amount: requiredAmount
+      }, 409);
+    }
+
+    if (
+      !["pending", "unpaid"].includes(
+        String(payment.payment_status || "").toLowerCase()
+      )
+    ) {
+      return json({
+        success: false,
+        message: "ভর্তির Payment Status যাচাইয়ের উপযোগী নয়।"
+      }, 409);
+    }
+
     const results = await env.DB.batch([
       env.DB.prepare(`
         UPDATE payments
@@ -193,12 +245,14 @@ export async function onRequestPost({ request, env }) {
         WHERE id = ?
           AND school_id = ?
           AND status = 'pending'
+          AND amount = ?
       `).bind(
         action,
         admin.username,
         action === "rejected" ? rejectionReason : null,
         paymentId,
-        admin.school_id
+        admin.school_id,
+        requiredAmount
       ),
 
       env.DB.prepare(`
@@ -206,28 +260,39 @@ export async function onRequestPost({ request, env }) {
         SET payment_status = ?
         WHERE application_id = ?
           AND school_id = ?
+          AND payment_amount = ?
           AND EXISTS (
             SELECT 1
             FROM payments
             WHERE id = ?
+              AND application_id = ?
+              AND school_id = ?
               AND status = ?
               AND verified_by = ?
+              AND amount = ?
           )
       `).bind(
         action,
         payment.application_id,
         admin.school_id,
+        requiredAmount,
         paymentId,
+        payment.application_id,
+        admin.school_id,
         action,
-        admin.username
+        admin.username,
+        requiredAmount
       )
     ]);
 
     if (
       !results ||
       !results[0] ||
+      !results[1] ||
       !results[0].meta ||
-      results[0].meta.changes !== 1
+      !results[1].meta ||
+      results[0].meta.changes !== 1 ||
+      results[1].meta.changes !== 1
     ) {
       return json({
         success: false,
@@ -243,6 +308,7 @@ export async function onRequestPost({ request, env }) {
       payment: {
         payment_id: paymentId,
         application_id: payment.application_id,
+        amount: submittedAmount,
         status: action
       }
     });
