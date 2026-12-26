@@ -42,6 +42,11 @@ button{width:100%;padding:15px;background:linear-gradient(100deg,#087a57,#126b49
 button:disabled{opacity:.5;cursor:not-allowed}
 footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 .file-note{font-size:12px;color:#8492a6;margin-top:4px}
+.application-id{font-size:22px;font-weight:800;color:#087a57;word-break:break-all}
+.payment-account{background:#f0faf5;border:1px solid #bce3cd;border-radius:10px;padding:13px;margin:10px 0}
+.payment-account strong{color:#126b49}
+.success-message{background:#e8f8ef;border:1px solid #a9dfbd;color:#126b49;padding:13px;border-radius:10px;margin-top:14px}
+.error-message{background:#fff0f0;border:1px solid #f2bcbc;color:#b42318;padding:13px;border-radius:10px;margin-top:14px}
 @media(max-width:600px){
  header{padding:29px 12px 43px}
  header h1{font-size:24px}
@@ -67,7 +72,7 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
  <p class="note">সঠিক স্কুল নির্বাচন করে প্রয়োজনীয় তথ্য পূরণ করুন। ছবি ও সনদপত্র পরিষ্কারভাবে আপলোড করুন। আবেদন জমা দেওয়া মানেই চূড়ান্ত ভর্তি নিশ্চিত নয়।</p>
 </div>
 
-<form id="admissionForm" action="/api/admission/submit" method="POST" enctype="multipart/form-data">
+<form id="admissionForm" method="POST" enctype="multipart/form-data">
 
 <div class="card">
 <h3><span class="step">১</span>স্কুল ও ভর্তি সংক্রান্ত তথ্য</h3>
@@ -124,7 +129,6 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
  <div class="fee-amount" id="feeAmount">৳ ০.০০</div>
  <div class="fee-status" id="feeStatus">স্কুল, শিক্ষাবর্ষ ও শ্রেণি নির্বাচন করুন।</div>
 </div>
-
 </div>
 
 <div class="card">
@@ -288,9 +292,42 @@ footer{text-align:center;color:#718096;padding:22px;font-size:13px}
 <p class="note">আবেদন জমা দেওয়ার পর আবেদন নম্বর দেওয়া হবে। এটি চূড়ান্ত ভর্তি নিশ্চয়তা নয়।</p>
 
 <button type="submit" id="submitButton" disabled>ভর্তি ফি যাচাই করুন</button>
+<p id="applicationMessage" class="status"></p>
 </div>
 
 </form>
+
+<!-- PAYMENT SECTION -->
+<div class="card" id="paymentSection" hidden>
+<h3>💳 ভর্তি আবেদন পেমেন্ট</h3>
+
+<div class="school-box">
+<p><strong>আপনার Application ID:</strong></p>
+<div class="application-id" id="applicationId"></div>
+<p class="note">এই আবেদন নম্বরটি সংরক্ষণ করুন।</p>
+</div>
+
+<div class="fee-box">
+<div class="fee-title">পরিশোধযোগ্য ভর্তি ফি</div>
+<div class="fee-amount" id="paymentAmount">৳ ০</div>
+<p class="note">নির্বাচিত স্কুলের নির্ধারিত ফি।</p>
+</div>
+
+<label>পেমেন্ট মাধ্যম ও নম্বর নির্বাচন করুন <span class="required">*</span></label>
+<select id="paymentAccount">
+<option value="">পেমেন্ট নম্বর লোড হচ্ছে...</option>
+</select>
+
+<div id="accountDetails"></div>
+
+<label>Transaction ID <span class="required">*</span></label>
+<input id="transactionId" type="text" maxlength="100" placeholder="Transaction ID লিখুন">
+
+<button type="button" id="paymentSubmit">পেমেন্ট তথ্য জমা দিন</button>
+
+<div id="paymentMessage"></div>
+</div>
+
 </div>
 
 <footer>© 2026 | School Management System | সকল স্বত্ব সংরক্ষিত</footer>
@@ -310,9 +347,23 @@ const groupSelect = document.getElementById("groupSelect");
 const feeAmount = document.getElementById("feeAmount");
 const feeStatus = document.getElementById("feeStatus");
 
+const admissionForm = document.getElementById("admissionForm");
+const paymentSection = document.getElementById("paymentSection");
+const applicationIdBox = document.getElementById("applicationId");
+const paymentAccount = document.getElementById("paymentAccount");
+const accountDetails = document.getElementById("accountDetails");
+const transactionId = document.getElementById("transactionId");
+const paymentSubmit = document.getElementById("paymentSubmit");
+const paymentMessage = document.getElementById("paymentMessage");
+
 let schools = [];
 let feeLoaded = false;
 let feeRequestNumber = 0;
+let currentApplicationId = "";
+let currentSchoolId = "";
+let currentFee = 0;
+let paymentAccounts = [];
+let paymentAlreadySubmitted = false;
 
 function resetFee(message){
  feeLoaded = false;
@@ -325,7 +376,6 @@ function resetFee(message){
 async function loadSchools(){
  try{
   const response = await fetch("/api/admission/schools",{
-   method:"GET",
    headers:{"Accept":"application/json"},
    cache:"no-store"
   });
@@ -337,7 +387,6 @@ async function loadSchools(){
   }
 
   schools = data.schools;
-
   schoolSelect.innerHTML =
    '<option value="">আপনার পছন্দের স্কুল নির্বাচন করুন</option>';
 
@@ -356,22 +405,16 @@ async function loadSchools(){
    return;
   }
 
-  schoolStatus.textContent =
-   "অনুমোদিত স্কুলের তালিকা থেকে আপনার স্কুল নির্বাচন করুন।";
+  schoolStatus.textContent = "অনুমোদিত স্কুল থেকে আপনার স্কুল নির্বাচন করুন।";
 
  }catch(error){
-  schoolSelect.innerHTML =
-   '<option value="">স্কুলের তালিকা লোড হয়নি</option>';
-
-  schoolStatus.textContent =
-   "স্কুলের তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
+  schoolSelect.innerHTML = '<option value="">স্কুলের তালিকা লোড হয়নি</option>';
+  schoolStatus.textContent = error.message || "স্কুলের তালিকা লোড করা যায়নি।";
  }
 }
 
 async function loadAdmissionFee(){
-
  const requestNumber = ++feeRequestNumber;
-
  const schoolId = schoolSelect.value;
  const year = academicYear.value;
  const classValue = classSelect.value;
@@ -392,11 +435,9 @@ async function loadAdmissionFee(){
 
  feeStatus.textContent = "ভর্তি ফি যাচাই করা হচ্ছে...";
  feeAmount.textContent = "অপেক্ষা করুন...";
-
  submitButton.textContent = "ভর্তি ফি যাচাই হচ্ছে...";
 
  try{
-
   const params = new URLSearchParams({
    school_id: schoolId,
    academic_year: year,
@@ -404,14 +445,10 @@ async function loadAdmissionFee(){
    group: classValue === "9" ? groupValue : ""
   });
 
-  const response = await fetch(
-   "/api/admission/fee?" + params.toString(),
-   {
-    method:"GET",
-    headers:{"Accept":"application/json"},
-    cache:"no-store"
-   }
-  );
+  const response = await fetch("/api/admission/fee?" + params,{
+   headers:{"Accept":"application/json"},
+   cache:"no-store"
+  });
 
   const data = await response.json();
 
@@ -427,36 +464,27 @@ async function loadAdmissionFee(){
    throw new Error("সঠিক ভর্তি ফি পাওয়া যায়নি।");
   }
 
-  feeAmount.textContent =
-   "৳ " + data.admission_fee.toLocaleString("en-BD");
-
-  feeStatus.textContent =
-   "নির্বাচিত স্কুলের নির্ধারিত ভর্তি ফি।";
+  currentFee = data.admission_fee;
+  feeAmount.textContent = "৳ " + currentFee.toLocaleString("en-BD");
+  feeStatus.textContent = "নির্বাচিত স্কুলের নির্ধারিত ভর্তি ফি।";
 
   feeLoaded = true;
-
   submitButton.disabled = false;
   submitButton.textContent = "আবেদন জমা দিন";
 
  }catch(error){
-
   if(requestNumber !== feeRequestNumber) return;
 
   feeLoaded = false;
   feeAmount.textContent = "৳ ০.০০";
-  feeStatus.textContent =
-   error.message || "ভর্তি ফি পাওয়া যায়নি।";
-
+  feeStatus.textContent = error.message;
   submitButton.disabled = true;
   submitButton.textContent = "ভর্তি ফি নির্ধারিত হয়নি";
  }
 }
 
 schoolSelect.addEventListener("change",function(){
-
- const selected = schools.find(
-  s => String(s.id) === this.value
- );
+ const selected = schools.find(s => String(s.id) === this.value);
 
  if(!selected){
   schoolName.textContent = "এখনো নির্বাচন করা হয়নি";
@@ -469,50 +497,243 @@ schoolSelect.addEventListener("change",function(){
  schoolName.textContent = selected.school_name;
  schoolEiin.textContent = selected.eiin;
  eiinInput.value = selected.eiin;
-
  loadAdmissionFee();
 });
 
 academicYear.addEventListener("change",loadAdmissionFee);
+
 classSelect.addEventListener("change",function(){
-
  const isNine = this.value === "9";
-
  groupBox.hidden = !isNine;
  groupSelect.required = isNine;
 
- if(!isNine){
-  groupSelect.value = "";
- }
-
+ if(!isNine) groupSelect.value = "";
  loadAdmissionFee();
 });
 
 groupSelect.addEventListener("change",loadAdmissionFee);
 
-document.getElementById("admissionForm").addEventListener("submit",function(e){
+/* APPLICATION SUBMISSION */
+admissionForm.addEventListener("submit",async function(e){
+ e.preventDefault();
 
- if(!schoolSelect.value ||
-    !/^\d{6}$/.test(eiinInput.value)){
-  e.preventDefault();
+ if(!schoolSelect.value || !/^\d{6}$/.test(eiinInput.value)){
   alert("প্রথমে একটি সঠিক স্কুল নির্বাচন করুন।");
   return;
  }
 
  if(!feeLoaded){
-  e.preventDefault();
   alert("আগে ভর্তি ফি যাচাই করুন।");
   return;
  }
 
- if(!this.checkValidity()){
-  e.preventDefault();
-  this.reportValidity();
+ if(!admissionForm.checkValidity()){
+  admissionForm.reportValidity();
   return;
  }
 
  submitButton.disabled = true;
  submitButton.textContent = "আবেদন জমা হচ্ছে...";
+
+ const message = document.getElementById("applicationMessage");
+ message.textContent = "অনুগ্রহ করে অপেক্ষা করুন...";
+
+ try{
+  const formData = new FormData(admissionForm);
+
+  const response = await fetch("/api/admission/submit",{
+   method:"POST",
+   body:formData,
+   headers:{"Accept":"application/json"}
+  });
+
+  const raw = await response.text();
+  let data;
+
+  try{
+   data = JSON.parse(raw);
+  }catch{
+   throw new Error("সার্ভার JSON উত্তর দেয়নি। Admission API পরীক্ষা করতে হবে।");
+  }
+
+  if(!response.ok || !data.success){
+   throw new Error(data.message || "আবেদন জমা দেওয়া যায়নি।");
+  }
+
+  const appId = data.application_id || data.applicationId || data.admission?.application_id;
+
+  if(!appId){
+   throw new Error("আবেদন জমা হয়েছে, কিন্তু Application ID পাওয়া যায়নি। সার্ভার Response পরীক্ষা করতে হবে।");
+  }
+
+  currentApplicationId = String(appId);
+  currentSchoolId = schoolSelect.value;
+
+  applicationIdBox.textContent = currentApplicationId;
+  document.getElementById("paymentAmount").textContent =
+   "৳ " + currentFee.toLocaleString("en-BD");
+
+  admissionForm.hidden = true;
+  paymentSection.hidden = false;
+
+  await loadPaymentAccounts(currentSchoolId);
+
+  paymentSection.scrollIntoView({behavior:"smooth"});
+
+ }catch(error){
+  message.textContent = error.message;
+  message.className = "error-message";
+  submitButton.disabled = false;
+  submitButton.textContent = "আবার আবেদন জমা দিন";
+ }
+});
+
+/* LOAD SCHOOL PAYMENT ACCOUNTS */
+async function loadPaymentAccounts(schoolId){
+ paymentAccount.innerHTML = '<option value="">পেমেন্ট নম্বর লোড হচ্ছে...</option>';
+ accountDetails.innerHTML = "";
+
+ try{
+  const response = await fetch(
+   "/api/payment/accounts-public?school_id=" + encodeURIComponent(schoolId),
+   {
+    headers:{"Accept":"application/json"},
+    cache:"no-store"
+   }
+  );
+
+  const data = await response.json();
+
+  if(!response.ok || !data.success || !Array.isArray(data.accounts)){
+   throw new Error(data.message || "পেমেন্ট নম্বর পাওয়া যায়নি।");
+  }
+
+  paymentAccounts = data.accounts.filter(a =>
+   Number(a.is_active) === 1
+  );
+
+  paymentAccount.innerHTML = '<option value="">পেমেন্ট নম্বর নির্বাচন করুন</option>';
+
+  paymentAccounts.forEach(account=>{
+   const option = document.createElement("option");
+   option.value = account.id;
+   option.textContent =
+    account.provider.toUpperCase() + " - " + account.account_number;
+   paymentAccount.appendChild(option);
+  });
+
+  if(paymentAccounts.length === 0){
+   paymentAccount.innerHTML = '<option value="">এখনো কোনো Active পেমেন্ট নম্বর নেই</option>';
+  }
+
+ }catch(error){
+  paymentAccount.innerHTML = '<option value="">পেমেন্ট নম্বর লোড হয়নি</option>';
+  paymentMessage.textContent = error.message;
+  paymentMessage.className = "error-message";
+ }
+}
+
+paymentAccount.addEventListener("change",function(){
+ const account = paymentAccounts.find(a => String(a.id) === this.value);
+
+ if(!account){
+  accountDetails.innerHTML = "";
+  return;
+ }
+
+ accountDetails.innerHTML = "";
+
+ const box = document.createElement("div");
+ box.className = "payment-account";
+
+ const title = document.createElement("strong");
+ title.textContent = account.provider.toUpperCase();
+
+ const number = document.createElement("p");
+ number.textContent = "টাকা পাঠানোর নম্বর: " + account.account_number;
+
+ const name = document.createElement("p");
+ name.textContent = "অ্যাকাউন্টের নাম: " + (account.account_name || "উল্লেখ নেই");
+
+ const instruction = document.createElement("p");
+ instruction.className = "note";
+ instruction.textContent = "নির্বাচিত নম্বরে নির্ধারিত ভর্তি ফি পাঠিয়ে Transaction ID লিখুন।";
+
+ box.append(title,number,name,instruction);
+ accountDetails.appendChild(box);
+});
+
+/* PAYMENT SUBMISSION */
+paymentSubmit.addEventListener("click",async function(){
+ if(paymentAlreadySubmitted) return;
+
+ const accountId = paymentAccount.value;
+ const transaction = transactionId.value.trim();
+
+ if(!currentApplicationId){
+  alert("Application ID পাওয়া যায়নি।");
+  return;
+ }
+
+ if(!accountId){
+  alert("পেমেন্ট নম্বর নির্বাচন করুন।");
+  return;
+ }
+
+ if(!transaction){
+  alert("Transaction ID লিখুন।");
+  transactionId.focus();
+  return;
+ }
+
+ const account = paymentAccounts.find(a => String(a.id) === accountId);
+
+ if(!account){
+  alert("সঠিক পেমেন্ট নম্বর নির্বাচন করুন।");
+  return;
+ }
+
+ paymentSubmit.disabled = true;
+ paymentSubmit.textContent = "পেমেন্ট তথ্য জমা হচ্ছে...";
+ paymentMessage.textContent = "";
+
+ try{
+  const response = await fetch("/api/payment/submit",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"application/json"
+   },
+   body:JSON.stringify({
+    application_id:currentApplicationId,
+    payment_account_id:Number(accountId),
+    provider:account.provider,
+    transaction_id:transaction
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok || !data.success){
+   throw new Error(data.message || "পেমেন্ট তথ্য জমা দেওয়া যায়নি।");
+  }
+
+  paymentAlreadySubmitted = true;
+  paymentSubmit.disabled = true;
+  paymentAccount.disabled = true;
+  transactionId.disabled = true;
+  paymentSubmit.textContent = "পেমেন্ট তথ্য জমা হয়েছে";
+
+  paymentMessage.className = "success-message";
+  paymentMessage.textContent =
+   "আপনার পেমেন্ট তথ্য সফলভাবে জমা হয়েছে। পেমেন্টের অবস্থা Pending। স্কুল কর্তৃপক্ষ যাচাই করার পর ফলাফল জানানো হবে।";
+
+ }catch(error){
+  paymentSubmit.disabled = false;
+  paymentSubmit.textContent = "আবার জমা দিন";
+  paymentMessage.className = "error-message";
+  paymentMessage.textContent = error.message;
+ }
 });
 
 loadSchools();
