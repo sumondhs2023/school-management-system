@@ -22,6 +22,40 @@ function makeApplicationId() {
   );
 }
 
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const date = new Date(value + "T00:00:00Z");
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+}
+
+function validFile(file, field) {
+  if (!(file instanceof File) || file.size <= 0) return false;
+
+  if (file.size > 5 * 1024 * 1024) return false;
+
+  const imageTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  const documentTypes = [
+    ...imageTypes,
+    "application/pdf"
+  ];
+
+  if (field === "student_photo") {
+    return imageTypes.includes(file.type);
+  }
+
+  return documentTypes.includes(file.type);
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) {
@@ -31,9 +65,20 @@ export async function onRequestPost({ request, env }) {
       }, 500);
     }
 
-    const form = await request.formData();
+    let form;
 
-    const schoolId = Number(form.get("school_id"));
+    try {
+      form = await request.formData();
+    } catch {
+      return json({
+        success: false,
+        message: "সঠিক আবেদন ফর্ম পাঠান।"
+      }, 400);
+    }
+
+    const schoolIdValue = clean(form.get("school_id"));
+    const schoolId = Number(schoolIdValue);
+
     const eiin = clean(form.get("eiin"));
     const academicYear = clean(form.get("academic_year"));
     const className = clean(form.get("class"));
@@ -46,8 +91,8 @@ export async function onRequestPost({ request, env }) {
 
     // School validation
     if (
-      !Number.isInteger(schoolId) ||
-      schoolId <= 0 ||
+      !/^[1-9]\d*$/.test(schoolIdValue) ||
+      !Number.isSafeInteger(schoolId) ||
       !/^\d{6}$/.test(eiin)
     ) {
       return json({
@@ -96,10 +141,21 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    if (!studentName || !birthCertificateNo) {
+    // Student information validation
+    if (!studentName || studentName.length > 150) {
       return json({
         success: false,
-        message: "শিক্ষার্থীর নাম ও জন্ম নিবন্ধন নম্বর দিতে হবে।"
+        message: "শিক্ষার্থীর সঠিক নাম দিন।"
+      }, 400);
+    }
+
+    if (
+      !birthCertificateNo ||
+      birthCertificateNo.length > 30
+    ) {
+      return json({
+        success: false,
+        message: "সঠিক জন্ম নিবন্ধন নম্বর দিন।"
       }, 400);
     }
 
@@ -142,6 +198,27 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
+    // Date validation
+    const dob = clean(form.get("dob"));
+
+    if (!validDate(dob)) {
+      return json({
+        success: false,
+        message: "জন্মতারিখ সঠিক নয়।"
+      }, 400);
+    }
+
+    // Guardian phone validation
+    const fatherPhone = clean(form.get("father_phone"))
+      .replace(/[\s-]/g, "");
+
+    if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(fatherPhone)) {
+      return json({
+        success: false,
+        message: "সঠিক অভিভাবকের মোবাইল নম্বর দিন।"
+      }, 400);
+    }
+
     // Consent validation
     if (
       clean(form.get("information_correct")) !== "yes" ||
@@ -165,17 +242,13 @@ export async function onRequestPost({ request, env }) {
     for (const field of requiredFiles) {
       const file = form.get(field);
 
-      if (!(file instanceof File) || file.size <= 0) {
+      if (!validFile(file, field)) {
         return json({
           success: false,
-          message: "প্রয়োজনীয় ডকুমেন্ট আপলোড করুন: " + field
-        }, 400);
-      }
-
-      if (file.size > 5 * 1024 * 1024) {
-        return json({
-          success: false,
-          message: "প্রতিটি ফাইল সর্বোচ্চ 5 MB হতে পারবে।"
+          message:
+            "সঠিক ফাইল আপলোড করুন: " +
+            field +
+            " (সর্বোচ্চ 5 MB)।"
         }, 400);
       }
 
@@ -196,10 +269,10 @@ export async function onRequestPost({ request, env }) {
       const file = form.get(field);
 
       if (file instanceof File && file.size > 0) {
-        if (file.size > 5 * 1024 * 1024) {
+        if (!validFile(file, field)) {
           return json({
             success: false,
-            message: "প্রতিটি ফাইল সর্বোচ্চ 5 MB হতে পারবে।"
+            message: "সঠিক ফাইল আপলোড করুন: " + field
           }, 400);
         }
 
@@ -218,10 +291,10 @@ export async function onRequestPost({ request, env }) {
 
     for (const file of otherFiles) {
       if (file instanceof File && file.size > 0) {
-        if (file.size > 5 * 1024 * 1024) {
+        if (!validFile(file, "other_certificates")) {
           return json({
             success: false,
-            message: "প্রতিটি ফাইল সর্বোচ্চ 5 MB হতে পারবে।"
+            message: "অতিরিক্ত ডকুমেন্টের ফাইল সঠিক নয়।"
           }, 400);
         }
 
@@ -233,8 +306,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    // Duplicate check:
-    // Same school + same birth certificate + same academic year
+    // Duplicate application check
     const duplicate = await env.DB.prepare(`
       SELECT application_id, payment_status
       FROM admissions
@@ -284,7 +356,11 @@ export async function onRequestPost({ request, env }) {
       groupedClasses.includes(className) ? groupName : ""
     ).first();
 
-    if (!fee || !Number.isFinite(Number(fee.amount)) || Number(fee.amount) <= 0) {
+    if (
+      !fee ||
+      !Number.isSafeInteger(Number(fee.amount)) ||
+      Number(fee.amount) <= 0
+    ) {
       return json({
         success: false,
         message: "এই শ্রেণি ও শিক্ষাবর্ষের ভর্তি ফি স্কুল কর্তৃপক্ষ এখনো নির্ধারণ করেনি।"
@@ -314,7 +390,7 @@ export async function onRequestPost({ request, env }) {
     const applicationId = makeApplicationId();
 
     // Save admission
-    await env.DB.prepare(`
+    const result = await env.DB.prepare(`
       INSERT INTO admissions (
         application_id,
         academic_year,
@@ -329,7 +405,15 @@ export async function onRequestPost({ request, env }) {
         payment_status,
         payment_amount
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, 'unpaid', ?)
+      SELECT
+        ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, 'unpaid', ?
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM admissions
+        WHERE school_id = ?
+          AND birth_certificate_no = ?
+          AND academic_year = ?
+      )
     `).bind(
       applicationId,
       academicYear,
@@ -340,8 +424,18 @@ export async function onRequestPost({ request, env }) {
       JSON.stringify(fileNames),
       schoolId,
       birthCertificateNo,
-      amount
+      amount,
+      schoolId,
+      birthCertificateNo,
+      academicYear
     ).run();
+
+    if (!result.meta || result.meta.changes !== 1) {
+      return json({
+        success: false,
+        message: "এই শিক্ষাবর্ষে এই জন্মনিবন্ধন নম্বর দিয়ে ইতোমধ্যে আবেদন করা হয়েছে।"
+      }, 409);
+    }
 
     return json({
       success: true,
@@ -359,20 +453,9 @@ export async function onRequestPost({ request, env }) {
     }, 201);
 
   } catch (error) {
-    if (
-      error.message &&
-      error.message.toLowerCase().includes("unique")
-    ) {
-      return json({
-        success: false,
-        message: "এই আবেদনটি আগে জমা হয়েছে।"
-      }, 409);
-    }
-
     return json({
       success: false,
-      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
-      error: error.message
+      message: "আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।"
     }, 500);
   }
 }
