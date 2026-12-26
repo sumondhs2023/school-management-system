@@ -24,10 +24,12 @@ function decode(value) {
 }
 
 async function authorize(request, env) {
+  if (!env.DB || !env.SESSION_SECRET) return null;
+
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match || !env.SESSION_SECRET) return null;
+  if (!match) return null;
 
   try {
     const parts = match[1].split(".");
@@ -107,19 +109,34 @@ export async function onRequestPost({ request, env }) {
       }, 401);
     }
 
-    const data = await request.json();
+    let data;
+
+    try {
+      data = await request.json();
+    } catch {
+      return json({
+        success: false,
+        message: "সঠিক JSON তথ্য পাঠান।"
+      }, 400);
+    }
 
     const accountId = Number(data.account_id);
     const isActive = data.is_active;
 
     if (
-      !Number.isInteger(accountId) ||
-      accountId <= 0 ||
-      ![0, 1, true, false].includes(isActive)
+      !Number.isSafeInteger(accountId) ||
+      accountId <= 0
     ) {
       return json({
         success: false,
-        message: "সঠিক Account ID ও Status দিন।"
+        message: "সঠিক Account ID দিন।"
+      }, 400);
+    }
+
+    if (![0, 1, true, false].includes(isActive)) {
+      return json({
+        success: false,
+        message: "সঠিক Account Status নির্বাচন করুন।"
       }, 400);
     }
 
