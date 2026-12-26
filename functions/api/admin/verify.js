@@ -1,274 +1,256 @@
 
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
 function base64urlToBytes(value) {
   let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   base64 += "=".repeat((4 - base64.length % 4) % 4);
+
   const binary = atob(base64);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
 }
 
-async function getSession(request, env) {
+async function authorize(request, env) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match) throw new Error("Session missing");
-
-  const parts = match[1].split(".");
-  if (parts.length !== 2) throw new Error("Invalid session");
-
-  const [payload, signature] = parts;
-
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(env.SESSION_SECRET),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["verify"]
-  );
-
-  const valid = await crypto.subtle.verify(
-    "HMAC",
-    key,
-    base64urlToBytes(signature),
-    new TextEncoder().encode(payload)
-  );
-
-  if (!valid) throw new Error("Invalid signature");
-
-  const data = JSON.parse(
-    new TextDecoder().decode(base64urlToBytes(payload))
-  );
-
-  if (!data.username ||
-      !Number.isFinite(data.exp) ||
-      data.exp < Date.now()) {
-    throw new Error("Expired session");
+  if (!match || !env.SESSION_SECRET) {
+    return null;
   }
 
-  return data;
-}
-
-function fail(message, status = 401) {
-  return Response.json(
-    { success: false, message },
-    { status }
-  );
-}
-
-export async function onRequestGet({ request, env }) {
   try {
-    if (!env.DB || !env.SESSION_SECRET) {
-      throw new Error("Server configuration missing");
+    const parts = match[1].split(".");
+
+    if (parts.length !== 2) return null;
+
+    const payloadBytes = base64urlToBytes(parts[0]);
+    const signature = base64urlToBytes(parts[1]);
+
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(env.SESSION_SECRET),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      signature,
+      new TextEncoder().encode(parts[0])
+    );
+
+    if (!valid) return null;
+
+    const session = JSON.parse(
+      new TextDecoder().decode(payloadBytes)
+    );
+
+    if (
+      !session.username ||
+      !Number.isFinite(session.exp) ||
+      session.exp <= Date.now()
+    ) {
+      return null;
     }
 
-    const data = await getSession(request, env);
-
     const admin = await env.DB.prepare(`
-      SELECT id, username, role, school_id, status
+      SELECT username, role, school_id
       FROM admins
       WHERE username = ?
       LIMIT 1
-    `).bind(data.username).first();
+    `).bind(session.username).first();
 
-    if (admin) {
-      const role = admin.role || "school_admin";
-
-      // Admin suspended হলে পুরোনো Session-ও বন্ধ
-      if (admin.status !== "active") {
-        return fail(
-          "আপনার Admin অ্যাকাউন্ট স্থগিত রয়েছে। Super Admin-এর সঙ্গে যোগাযোগ করুন।",
-          403
-        );
-      }
-
-      if (data.role && data.role !== role) {
-        return fail(
-          "অ্যাকাউন্টের Role পরিবর্তিত হয়েছে। আবার লগইন করুন।"
-        );
-      }
-
-      if (!["super_admin", "school_admin"].includes(role)) {
-        return fail("এই অ্যাকাউন্টের অনুমতি নেই।", 403);
-      }
-
-      if (role === "super_admin") {
-        if (admin.school_id !== null) {
-          throw new Error("Invalid super admin");
-        }
-
-        return Response.json({
-          success: true,
-          role: "super_admin",
-          school_id: null,
-          username: admin.username,
-          applications: []
-        });
-      }
-
-      if (admin.school_id === null ||
-          admin.school_id === undefined) {
-        return fail(
-          "এই অ্যাডমিনের সঙ্গে কোনো স্কুল যুক্ত নেই।",
-          403
-        );
-      }
-
-      const school = await env.DB.prepare(`
-        SELECT id, eiin, school_name, address, contact_mobile,
-               email, status, logo_url
-        FROM schools
-        WHERE id = ?
-        LIMIT 1
-      `).bind(admin.school_id).first();
-
-      if (!school || school.status !== "approved") {
-        return fail(
-          "আপনার স্কুল বর্তমানে অনুমোদিত নয়।",
-          403
-        );
-      }
-
-      const columns = await env.DB.prepare(
-        "PRAGMA table_info(admissions)"
-      ).all();
-
-      const hasSchoolId = (columns.results || [])
-        .some(column => column.name === "school_id");
-
-      let applications = [];
-
-      if (hasSchoolId) {
-        const result = await env.DB.prepare(`
-          SELECT application_id, academic_year, class,
-                 group_name, student_name, status
-          FROM admissions
-          WHERE school_id = ?
-          ORDER BY rowid DESC
-          LIMIT 200
-        `).bind(admin.school_id).all();
-
-        applications = result.results || [];
-      }
-
-      return Response.json({
-        success: true,
-        role: "school_admin",
-        school_id: admin.school_id,
-        eiin: school.eiin,
-        school_name: school.school_name,
-        address: school.address,
-        contact_mobile: school.contact_mobile,
-        email: school.email,
-        logo_url: school.logo_url,
-        username: admin.username,
-        applications
-      });
-    }
-
-    // Teacher / Student Verification
-    const account = await env.DB.prepare(`
-      SELECT id, username, role, school_id,
-             teacher_id, student_id, status
-      FROM portal_accounts
-      WHERE username = ?
-      LIMIT 1
-    `).bind(data.username).first();
-
-    if (!account) {
-      return fail("অ্যাকাউন্ট পাওয়া যায়নি।", 401);
-    }
-
-    if (!["teacher", "student"].includes(account.role) ||
-        data.role !== account.role) {
-      return fail("অ্যাকাউন্টের অনুমতি সঠিক নয়।", 403);
-    }
-
-    if (account.status !== "active") {
-      return fail(
-        "আপনার অ্যাকাউন্ট বর্তমানে সক্রিয় নয়।",
-        403
-      );
+    if (
+      !admin ||
+      admin.role !== "school_admin" ||
+      !admin.school_id ||
+      (session.role && session.role !== admin.role)
+    ) {
+      return null;
     }
 
     const school = await env.DB.prepare(`
-      SELECT id, eiin, school_name, address, contact_mobile,
-             email, status, logo_url
+      SELECT id
       FROM schools
       WHERE id = ?
+        AND status = 'approved'
       LIMIT 1
-    `).bind(account.school_id).first();
+    `).bind(admin.school_id).first();
 
-    if (!school || school.status !== "approved") {
-      return fail(
-        "আপনার স্কুল বর্তমানে অনুমোদিত নয়।",
-        403
-      );
+    if (!school) return null;
+
+    return admin;
+
+  } catch {
+    return null;
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (!env.DB || !env.SESSION_SECRET) {
+      return json({
+        success: false,
+        message: "Server configuration পাওয়া যায়নি।"
+      }, 500);
     }
 
-    let profile = null;
+    const admin = await authorize(request, env);
 
-    if (account.role === "teacher") {
-      profile = await env.DB.prepare(`
-        SELECT id, teacher_name, mobile, email,
-               designation, qualification, photo_url,
-               joining_date, status
-        FROM teachers
-        WHERE id = ? AND school_id = ?
-        LIMIT 1
+    if (!admin) {
+      return json({
+        success: false,
+        message: "অনুমতি নেই। আবার School Admin হিসেবে লগইন করুন।"
+      }, 401);
+    }
+
+    const data = await request.json();
+
+    const paymentId = Number(data.payment_id);
+    const action = String(data.action || "").trim().toLowerCase();
+    const rejectionReason = String(
+      data.rejection_reason || ""
+    ).trim();
+
+    if (!Number.isInteger(paymentId) || paymentId <= 0) {
+      return json({
+        success: false,
+        message: "সঠিক Payment ID দিন।"
+      }, 400);
+    }
+
+    if (!["paid", "rejected"].includes(action)) {
+      return json({
+        success: false,
+        message: "সঠিক Verification Status নির্বাচন করুন।"
+      }, 400);
+    }
+
+    if (action === "rejected" && !rejectionReason) {
+      return json({
+        success: false,
+        message: "পেমেন্ট Reject করার কারণ লিখুন।"
+      }, 400);
+    }
+
+    const payment = await env.DB.prepare(`
+      SELECT
+        p.id,
+        p.application_id,
+        p.status,
+        p.school_id,
+        a.school_id AS admission_school_id
+      FROM payments p
+      INNER JOIN admissions a
+        ON a.application_id = p.application_id
+      WHERE p.id = ?
+        AND p.school_id = ?
+        AND a.school_id = ?
+      LIMIT 1
+    `).bind(
+      paymentId,
+      admin.school_id,
+      admin.school_id
+    ).first();
+
+    if (!payment) {
+      return json({
+        success: false,
+        message: "এই পেমেন্ট আপনার স্কুলের নয় অথবা পাওয়া যায়নি।"
+      }, 404);
+    }
+
+    if (payment.status !== "pending") {
+      return json({
+        success: false,
+        message: "এই পেমেন্ট ইতোমধ্যে যাচাই করা হয়েছে।"
+      }, 409);
+    }
+
+    const results = await env.DB.batch([
+      env.DB.prepare(`
+        UPDATE payments
+        SET
+          status = ?,
+          verified_at = CURRENT_TIMESTAMP,
+          verified_by = ?,
+          rejection_reason = ?
+        WHERE id = ?
+          AND school_id = ?
+          AND status = 'pending'
       `).bind(
-        account.teacher_id,
-        account.school_id
-      ).first();
+        action,
+        admin.username,
+        action === "rejected" ? rejectionReason : null,
+        paymentId,
+        admin.school_id
+      ),
 
-      if (!profile || profile.status !== "active") {
-        return fail(
-          "শিক্ষকের প্রোফাইল পাওয়া যায়নি অথবা নিষ্ক্রিয়।",
-          403
-        );
-      }
-    }
-
-    if (account.role === "student") {
-      profile = await env.DB.prepare(`
-        SELECT id, student_uid, student_name,
-               father_name, mother_name,
-               class, group_name, mobile, roll_no,
-               registration_no, status
-        FROM students
-        WHERE id = ? AND school_id = ?
-        LIMIT 1
+      env.DB.prepare(`
+        UPDATE admissions
+        SET payment_status = ?
+        WHERE application_id = ?
+          AND school_id = ?
+          AND EXISTS (
+            SELECT 1
+            FROM payments
+            WHERE id = ?
+              AND status = ?
+              AND verified_by = ?
+          )
       `).bind(
-        account.student_id,
-        account.school_id
-      ).first();
+        action,
+        payment.application_id,
+        admin.school_id,
+        paymentId,
+        action,
+        admin.username
+      )
+    ]);
 
-      if (!profile) {
-        return fail(
-          "শিক্ষার্থীর তথ্য পাওয়া যায়নি।",
-          403
-        );
-      }
-
-      profile.group_name = profile.group_name || "";
+    if (
+      !results ||
+      !results[0] ||
+      !results[0].meta ||
+      results[0].meta.changes !== 1
+    ) {
+      return json({
+        success: false,
+        message: "পেমেন্ট আপডেট করা যায়নি। আবার যাচাই করুন।"
+      }, 409);
     }
 
-    return Response.json({
+    return json({
       success: true,
-      role: account.role,
-      username: account.username,
-      school_id: account.school_id,
-      eiin: school.eiin,
-      school_name: school.school_name,
-      address: school.address,
-      contact_mobile: school.contact_mobile,
-      email: school.email,
-      logo_url: school.logo_url,
-      profile
+      message: action === "paid"
+        ? "পেমেন্ট সফলভাবে Paid করা হয়েছে।"
+        : "পেমেন্ট Reject করা হয়েছে।",
+      payment: {
+        payment_id: paymentId,
+        application_id: payment.application_id,
+        status: action
+      }
     });
 
   } catch (error) {
-    return fail(
-      "লগইন সঠিক নয় অথবা Session শেষ হয়েছে। আবার লগইন করুন।",
-      401
-    );
+    return json({
+      success: false,
+      message: "পেমেন্ট যাচাই করতে সমস্যা হয়েছে।"
+    }, 500);
   }
 }
