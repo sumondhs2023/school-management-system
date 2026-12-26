@@ -19,12 +19,24 @@ export async function onRequestGet({ request, env }) {
     }
 
     const url = new URL(request.url);
-    const schoolId = Number(url.searchParams.get("school_id"));
+    const schoolIdValue = url.searchParams.get("school_id");
 
-    if (!Number.isInteger(schoolId) || schoolId <= 0) {
+    if (
+      !schoolIdValue ||
+      !/^[1-9]\d*$/.test(schoolIdValue)
+    ) {
       return json({
         success: false,
         message: "সঠিক School নির্বাচন করুন।"
+      }, 400);
+    }
+
+    const schoolId = Number(schoolIdValue);
+
+    if (!Number.isSafeInteger(schoolId)) {
+      return json({
+        success: false,
+        message: "সঠিক School ID দিন।"
       }, 400);
     }
 
@@ -48,11 +60,20 @@ export async function onRequestGet({ request, env }) {
         id,
         provider,
         account_name,
-        account_number
+        account_number,
+        is_active
       FROM school_payment_accounts
       WHERE school_id = ?
         AND is_active = 1
-      ORDER BY id ASC
+        AND provider IN ('bkash', 'nagad', 'rocket')
+      ORDER BY
+        CASE provider
+          WHEN 'bkash' THEN 1
+          WHEN 'nagad' THEN 2
+          WHEN 'rocket' THEN 3
+          ELSE 4
+        END,
+        id ASC
     `).bind(schoolId).all();
 
     return json({
@@ -62,7 +83,13 @@ export async function onRequestGet({ request, env }) {
         school_name: school.school_name,
         eiin: school.eiin
       },
-      accounts: result.results || []
+      accounts: (result.results || []).map(account => ({
+        id: account.id,
+        provider: account.provider,
+        account_name: account.account_name,
+        account_number: account.account_number,
+        is_active: account.is_active
+      }))
     });
 
   } catch (error) {
