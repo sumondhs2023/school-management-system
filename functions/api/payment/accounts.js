@@ -24,10 +24,12 @@ function base64urlToBytes(value) {
 }
 
 async function authorize(request, env) {
+  if (!env.DB || !env.SESSION_SECRET) return null;
+
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
 
-  if (!match || !env.SESSION_SECRET) return null;
+  if (!match) return null;
 
   try {
     const parts = match[1].split(".");
@@ -75,8 +77,10 @@ async function authorize(request, env) {
     ) return null;
 
     const school = await env.DB.prepare(`
-      SELECT id FROM schools
-      WHERE id = ? AND status = 'approved'
+      SELECT id
+      FROM schools
+      WHERE id = ?
+        AND status = 'approved'
       LIMIT 1
     `).bind(admin.school_id).first();
 
@@ -90,6 +94,13 @@ async function authorize(request, env) {
 // নিজের স্কুলের Payment Account দেখা
 export async function onRequestGet({ request, env }) {
   try {
+    if (!env.DB || !env.SESSION_SECRET) {
+      return json({
+        success: false,
+        message: "Server configuration পাওয়া যায়নি।"
+      }, 500);
+    }
+
     const admin = await authorize(request, env);
 
     if (!admin) {
@@ -117,7 +128,7 @@ export async function onRequestGet({ request, env }) {
       accounts: result.results || []
     });
 
-  } catch {
+  } catch (error) {
     return json({
       success: false,
       message: "Payment Account লোড করা যায়নি।"
@@ -128,6 +139,13 @@ export async function onRequestGet({ request, env }) {
 // নতুন Payment Account যোগ করা
 export async function onRequestPost({ request, env }) {
   try {
+    if (!env.DB || !env.SESSION_SECRET) {
+      return json({
+        success: false,
+        message: "Server configuration পাওয়া যায়নি।"
+      }, 500);
+    }
+
     const admin = await authorize(request, env);
 
     if (!admin) {
@@ -137,10 +155,23 @@ export async function onRequestPost({ request, env }) {
       }, 401);
     }
 
-    const data = await request.json();
+    let data;
 
-    const provider = String(data.provider || "").trim().toLowerCase();
+    try {
+      data = await request.json();
+    } catch {
+      return json({
+        success: false,
+        message: "সঠিক JSON তথ্য পাঠান।"
+      }, 400);
+    }
+
+    const provider = String(data.provider || "")
+      .trim()
+      .toLowerCase();
+
     const accountName = String(data.account_name || "").trim();
+
     const accountNumber = String(data.account_number || "")
       .replace(/[\s-]/g, "");
 
@@ -154,14 +185,14 @@ export async function onRequestPost({ request, env }) {
     if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(accountNumber)) {
       return json({
         success: false,
-        message: "সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।"
+        message: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
       }, 400);
     }
 
     if (accountName.length > 100) {
       return json({
         success: false,
-        message: "Account Name অনেক বড়।"
+        message: "Account Name সর্বোচ্চ ১০০ অক্ষরের হতে পারবে।"
       }, 400);
     }
 
@@ -208,7 +239,10 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    if (error.message && error.message.toLowerCase().includes("unique")) {
+    if (
+      error.message &&
+      error.message.toLowerCase().includes("unique")
+    ) {
       return json({
         success: false,
         message: "এই নম্বরটি আগে যোগ করা হয়েছে।"
