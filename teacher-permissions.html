@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Module Permissions</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:'Hind Siliguri',sans-serif;
+ background:#f3f6fb;
+ color:#172033;
+}
+header{
+ background:linear-gradient(135deg,#102b55,#1764a5);
+ color:white;
+ padding:23px 18px;
+}
+.header-inner{max-width:1050px;margin:auto}
+header h1{font-size:25px;margin:0 0 5px}
+header p{margin:0;color:#dbeafe;font-size:14px}
+.container{max-width:1050px;margin:22px auto;padding:0 14px}
+.topbar{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+ margin-bottom:18px;
+}
+.btn{
+ border:0;border-radius:9px;padding:11px 17px;
+ font-family:inherit;font-size:15px;font-weight:700;
+ cursor:pointer;text-decoration:none;display:inline-block;
+}
+.back{background:#e2e8f0;color:#26364d}
+.save{background:#087a55;color:white}
+.refresh{background:#e0edff;color:#174e91}
+.card{
+ background:white;border:1px solid #e2e8f0;
+ border-radius:15px;padding:18px;margin-bottom:17px;
+ box-shadow:0 4px 15px #17203308;
+}
+.card h2{font-size:19px;margin:0 0 14px}
+select{
+ width:100%;padding:13px;border:1px solid #cbd5e1;
+ border-radius:9px;font-family:inherit;font-size:16px;
+ background:white;
+}
+.message{
+ padding:12px;border-radius:9px;margin:12px 0;
+ display:none;font-size:14px;
+}
+.success{display:block;background:#dcfce7;color:#166534}
+.error{display:block;background:#fee2e2;color:#991b1b}
+.info{display:block;background:#eff6ff;color:#1e40af}
+.module{
+ border:1px solid #e2e8f0;border-radius:12px;
+ padding:15px;margin:12px 0;
+}
+.module h3{font-size:17px;margin:0 0 12px}
+.permissions{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.permission{
+ background:#f8fafc;padding:12px;border-radius:9px;
+ display:flex;align-items:center;gap:9px;
+ font-size:15px;
+}
+.permission input{width:19px;height:19px;accent-color:#087a55}
+.permission.manage{background:#ecfdf5}
+.hint{font-size:13px;color:#64748b;margin-top:12px}
+.footer-actions{
+ display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;
+}
+.loading{text-align:center;padding:25px;color:#64748b}
+.teacher-status{font-size:13px;color:#64748b;margin-top:5px}
+@media(max-width:520px){
+ header h1{font-size:21px}
+ .permissions{grid-template-columns:1fr}
+ .card{padding:14px}
+ .btn{flex:1;text-align:center}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="header-inner">
+  <h1>শিক্ষক Module Permission</h1>
+  <p>প্রতিটি শিক্ষকের কাজের অনুমতি নিয়ন্ত্রণ করুন</p>
+ </div>
+</header>
+
+<main class="container">
+
+ <div class="topbar">
+  <a class="btn back" href="/school-admin.html">← Dashboard</a>
+  <button class="btn refresh" id="refreshBtn" type="button">
+   তালিকা রিফ্রেশ
+  </button>
+ </div>
+
+ <div class="card">
+  <h2>শিক্ষক নির্বাচন করুন</h2>
+  <select id="teacherSelect">
+   <option value="">শিক্ষক তালিকা লোড হচ্ছে...</option>
+  </select>
+  <div class="teacher-status" id="teacherStatus"></div>
+ </div>
+
+ <div id="message" class="message"></div>
+
+ <section class="card">
+  <h2>Module Permission</h2>
+  <p class="hint">
+   View চালু থাকলে শিক্ষক Module দেখতে পারবেন।
+   Manage চালু থাকলে অনুমোদিত ব্যবস্থাপনার কাজ করতে পারবেন।
+  </p>
+
+  <div id="permissionArea">
+   <div class="loading">শিক্ষক তালিকা লোড হচ্ছে...</div>
+  </div>
+
+  <div class="footer-actions">
+   <button class="btn save" id="saveBtn" type="button">
+    Permission সংরক্ষণ করুন
+   </button>
+   <button class="btn back" id="resetBtn" type="button">
+    পরিবর্তন বাতিল
+   </button>
+  </div>
+ </section>
+
+</main>
+
+<script>
+const API = '/api/admin/teacher-module-permissions';
+
+const MODULES = [
+ {
+  key:'students',
+  title:'শিক্ষার্থী ব্যবস্থাপনা',
+  description:'শিক্ষার্থীর তথ্য ও অ্যাকাউন্ট ব্যবস্থাপনা'
+ },
+ {
+  key:'promotion',
+  title:'শ্রেণি উন্নীতকরণ',
+  description:'শিক্ষার্থীকে পরবর্তী শ্রেণিতে উন্নীত করা'
+ },
+ {
+  key:'routine',
+  title:'ক্লাস রুটিন',
+  description:'শ্রেণি ও গ্রুপ অনুযায়ী রুটিন ব্যবস্থাপনা'
+ },
+ {
+  key:'exams_results',
+  title:'পরীক্ষা ও ফলাফল',
+  description:'পরীক্ষা, নম্বর ও ফলাফল ব্যবস্থাপনা'
+ }
+];
+
+let teachers = [];
+let selectedTeacher = null;
+let savedPermissions = {};
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message,type='info'){
+ const box=$('message');
+ box.textContent=message;
+ box.className='message '+type;
+}
+
+function hideMessage(){
+ $('message').className='message';
+}
+
+function defaultPermissions(){
+ const data={};
+ MODULES.forEach(m=>{
+  data[m.key]={can_view:0,can_manage:0};
+ });
+ return data;
+}
+
+async function api(url,options={}){
+ const response=await fetch(url,{
+  credentials:'same-origin',
+  ...options,
+  headers:{
+   'Content-Type':'application/json',
+   ...(options.headers||{})
+  }
+ });
+
+ let data={};
+ try{data=await response.json()}catch(e){}
+
+ if(!response.ok || data.success===false){
+  throw new Error(data.message||'সার্ভার থেকে তথ্য পাওয়া যায়নি।');
+ }
+ return data;
+}
+
+async function loadTeachers(){
+ hideMessage();
+ $('permissionArea').innerHTML=
+  '<div class="loading">তথ্য লোড হচ্ছে...</div>';
+
+ $('teacherSelect').innerHTML=
+  '<option value="">শিক্ষক তালিকা লোড হচ্ছে...</option>';
+
+ try{
+  const data=await api(API);
+  teachers=Array.isArray(data.teachers)?data.teachers:[];
+
+  $('teacherSelect').innerHTML=
+   '<option value="">-- শিক্ষক নির্বাচন করুন --</option>';
+
+  teachers.forEach(t=>{
+   const option=document.createElement('option');
+   option.value=t.teacher_id;
+   option.textContent=t.teacher_name+
+    (t.status==='active'?'':' (নিষ্ক্রিয়)');
+   $('teacherSelect').appendChild(option);
+  });
+
+  if(!teachers.length){
+   $('permissionArea').innerHTML=
+    '<div class="loading">কোনো শিক্ষক পাওয়া যায়নি।</div>';
+   showMessage('এই স্কুলে এখনো শিক্ষক পাওয়া যায়নি।','info');
+   return;
+  }
+
+  $('permissionArea').innerHTML=
+   '<div class="loading">একজন শিক্ষক নির্বাচন করুন।</div>';
+
+  showMessage('শিক্ষক তালিকা লোড হয়েছে।','success');
+
+ }catch(error){
+  $('teacherSelect').innerHTML=
+   '<option value="">তালিকা লোড হয়নি</option>';
+  $('permissionArea').innerHTML=
+   '<div class="loading">Permission তথ্য পাওয়া যায়নি।</div>';
+  showMessage(error.message,'error');
+ }
+}
+
+function renderPermissions(permissions){
+ const area=$('permissionArea');
+ area.innerHTML='';
+
+ MODULES.forEach(module=>{
+  const p=permissions[module.key]||{
+   can_view:0,can_manage:0
+  };
+
+  const box=document.createElement('div');
+  box.className='module';
+
+  const heading=document.createElement('h3');
+  heading.textContent=module.title;
+  box.appendChild(heading);
+
+  const description=document.createElement('p');
+  description.className='hint';
+  description.textContent=module.description;
+  box.appendChild(description);
+
+  const grid=document.createElement('div');
+  grid.className='permissions';
+
+  const viewLabel=document.createElement('label');
+  viewLabel.className='permission';
+
+  const view=document.createElement('input');
+  view.type='checkbox';
+  view.dataset.module=module.key;
+  view.dataset.permission='can_view';
+  view.checked=Number(p.can_view)===1;
+
+  const viewText=document.createElement('span');
+  viewText.textContent='View — দেখতে পারবে';
+
+  viewLabel.append(view,viewText);
+
+  const manageLabel=document.createElement('label');
+  manageLabel.className='permission manage';
+
+  const manage=document.createElement('input');
+  manage.type='checkbox';
+  manage.dataset.module=module.key;
+  manage.dataset.permission='can_manage';
+  manage.checked=Number(p.can_manage)===1;
+
+  const manageText=document.createElement('span');
+  manageText.textContent='Manage — পরিচালনা করতে পারবে';
+
+  manageLabel.append(manage,manageText);
+
+  grid.append(viewLabel,manageLabel);
+  box.appendChild(grid);
+  area.appendChild(box);
+ });
+
+ area.querySelectorAll('input').forEach(input=>{
+  input.addEventListener('change',()=>{
+   const module=input.dataset.module;
+   const permission=input.dataset.permission;
+
+   if(permission==='can_manage' && input.checked){
+    const view=area.querySelector(
+     'input[data-module="'+module+'"][data-permission="can_view"]'
+    );
+    view.checked=true;
+   }
+  });
+ });
+}
+
+function selectTeacher(){
+ const id=Number($('teacherSelect').value);
+ selectedTeacher=teachers.find(t=>Number(t.teacher_id)===id)||null;
+
+ if(!selectedTeacher){
+  $('teacherStatus').textContent='';
+  $('permissionArea').innerHTML=
+   '<div class="loading">একজন শিক্ষক নির্বাচন করুন।</div>';
+  return;
+ }
+
+ savedPermissions=JSON.parse(JSON.stringify(
+  selectedTeacher.permissions||defaultPermissions()
+ ));
+
+ $('teacherStatus').textContent=
+  'শিক্ষক: '+selectedTeacher.teacher_name+
+  ' | অবস্থা: '+(selectedTeacher.status||'অজানা');
+
+ renderPermissions(savedPermissions);
+ hideMessage();
+}
+
+function readPermissions(){
+ const result=[];
+
+ MODULES.forEach(module=>{
+  const view=$('permissionArea').querySelector(
+   'input[data-module="'+module.key+'"][data-permission="can_view"]'
+  );
+  const manage=$('permissionArea').querySelector(
+   'input[data-module="'+module.key+'"][data-permission="can_manage"]'
+  );
+
+  result.push({
+   module_key:module.key,
+   can_view:view.checked||manage.checked?1:0,
+   can_manage:manage.checked?1:0
+  });
+ });
+
+ return result;
+}
+
+async function savePermissions(){
+ if(!selectedTeacher){
+  showMessage('আগে একজন শিক্ষক নির্বাচন করুন।','error');
+  return;
+ }
+
+ const btn=$('saveBtn');
+ btn.disabled=true;
+ btn.textContent='সংরক্ষণ হচ্ছে...';
+ hideMessage();
+
+ try{
+  const permissions=readPermissions();
+
+  const result=await api(API,{
+   method:'PUT',
+   body:JSON.stringify({
+    teacher_id:selectedTeacher.teacher_id,
+    permissions
+   })
+  });
+
+  savedPermissions={};
+  permissions.forEach(p=>{
+   savedPermissions[p.module_key]={
+    can_view:p.can_view,
+    can_manage:p.can_manage
+   };
+  });
+
+  selectedTeacher.permissions=savedPermissions;
+
+  showMessage(
+   result.message||'Permission সফলভাবে সংরক্ষণ হয়েছে।',
+   'success'
+  );
+
+ }catch(error){
+  showMessage(error.message,'error');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='Permission সংরক্ষণ করুন';
+ }
+}
+
+function resetPermissions(){
+ if(!selectedTeacher)return;
+ renderPermissions(savedPermissions);
+ showMessage('আগের সংরক্ষিত Permission ফিরিয়ে আনা হয়েছে।','info');
+}
+
+$('teacherSelect').addEventListener('change',selectTeacher);
+$('refreshBtn').addEventListener('click',loadTeachers);
+$('saveBtn').addEventListener('click',savePermissions);
+$('resetBtn').addEventListener('click',resetPermissions);
+
+loadTeachers();
+</script>
+
+</body>
+</html>
