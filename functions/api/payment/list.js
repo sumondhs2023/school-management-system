@@ -1,3 +1,4 @@
+
 function json(data, status = 200) {
   return Response.json(data, {
     status,
@@ -31,12 +32,15 @@ async function authorize(request, env) {
   }
 
   try {
-    const parts = match[1].split(".");
+    const token = decodeURIComponent(match[1]);
+    const parts = token.split(".");
 
     if (parts.length !== 2) return null;
 
-    const payloadBytes = base64urlToBytes(parts[0]);
-    const signature = base64urlToBytes(parts[1]);
+    const [payload, signature] = parts;
+
+    const payloadBytes = base64urlToBytes(payload);
+    const signatureBytes = base64urlToBytes(signature);
 
     const key = await crypto.subtle.importKey(
       "raw",
@@ -52,8 +56,8 @@ async function authorize(request, env) {
     const valid = await crypto.subtle.verify(
       "HMAC",
       key,
-      signature,
-      new TextEncoder().encode(parts[0])
+      signatureBytes,
+      new TextEncoder().encode(payload)
     );
 
     if (!valid) return null;
@@ -62,10 +66,15 @@ async function authorize(request, env) {
       new TextDecoder().decode(payloadBytes)
     );
 
+    const expiry = Number(session.exp);
+    const expiryMs = expiry < 1000000000000
+      ? expiry * 1000
+      : expiry;
+
     if (
-      !session.username ||
-      !Number.isFinite(session.exp) ||
-      session.exp <= Date.now()
+      !cleanUsername(session.username) ||
+      !Number.isFinite(expiryMs) ||
+      expiryMs <= Date.now()
     ) {
       return null;
     }
@@ -75,7 +84,7 @@ async function authorize(request, env) {
       FROM admins
       WHERE username = ?
       LIMIT 1
-    `).bind(session.username).first();
+    `).bind(String(session.username).trim()).first();
 
     if (
       !admin ||
@@ -98,9 +107,13 @@ async function authorize(request, env) {
 
     return admin;
 
-  } catch (error) {
+  } catch {
     return null;
   }
+}
+
+function cleanUsername(value) {
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 export async function onRequestGet({ request, env }) {
@@ -266,7 +279,7 @@ export async function onRequestGet({ request, env }) {
 
     return json({
       success: true,
-      message: "Payment List পাওয়া গেছে।",
+      message: "Payment List পাওয়া গেছে.",
 
       school_id: admin.school_id,
 
