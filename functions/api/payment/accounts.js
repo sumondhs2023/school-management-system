@@ -1,4 +1,4 @@
-```javascript
+
 function json(data, status = 200) {
   return Response.json(data, {
     status,
@@ -56,18 +56,21 @@ async function authorize(request, env) {
       new TextDecoder().decode(base64urlToBytes(parts[0]))
     );
 
+    // Session expiry Unix seconds অথবা milliseconds হতে পারে
+    const expiry = Number(session.exp);
+    const expiryMs = expiry < 1000000000000
+      ? expiry * 1000
+      : expiry;
+
     if (
       !session.username ||
-      !Number.isFinite(session.exp) ||
-      session.exp <= Date.now()
+      !Number.isFinite(expiry) ||
+      expiryMs <= Date.now()
     ) return null;
 
-    const admin = await env.DB.prepare(`
-      SELECT username, role, school_id
-      FROM admins
-      WHERE username = ?
-      LIMIT 1
-    `).bind(session.username).first();
+    const admin = await env.DB.prepare(
+      "SELECT username, role, school_id FROM admins WHERE username = ? LIMIT 1"
+    ).bind(session.username).first();
 
     if (
       !admin ||
@@ -76,22 +79,17 @@ async function authorize(request, env) {
       (session.role && session.role !== admin.role)
     ) return null;
 
-    const school = await env.DB.prepare(`
-      SELECT id
-      FROM schools
-      WHERE id = ?
-        AND status = 'approved'
-      LIMIT 1
-    `).bind(admin.school_id).first();
+    const school = await env.DB.prepare(
+      "SELECT id FROM schools WHERE id = ? AND status = 'approved' LIMIT 1"
+    ).bind(admin.school_id).first();
 
     return school ? admin : null;
 
-  } catch {
+  } catch (error) {
     return null;
   }
 }
 
-// নিজের স্কুলের Payment Account দেখা
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
@@ -110,18 +108,9 @@ export async function onRequestGet({ request, env }) {
       }, 401);
     }
 
-    const result = await env.DB.prepare(`
-      SELECT
-        id,
-        provider,
-        account_name,
-        account_number,
-        is_active,
-        created_at
-      FROM school_payment_accounts
-      WHERE school_id = ?
-      ORDER BY id DESC
-    `).bind(admin.school_id).all();
+    const result = await env.DB.prepare(
+      "SELECT id, provider, account_name, account_number, is_active, created_at FROM school_payment_accounts WHERE school_id = ? ORDER BY id DESC"
+    ).bind(admin.school_id).all();
 
     return json({
       success: true,
@@ -136,7 +125,6 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// নতুন Account যোগ অথবা পুরোনো Account পরিবর্তন
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
@@ -166,15 +154,9 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    const provider = String(data.provider || "")
-      .trim()
-      .toLowerCase();
-
+    const provider = String(data.provider || "").trim().toLowerCase();
     const accountName = String(data.account_name || "").trim();
-
-    const accountNumber = String(data.account_number || "")
-      .replace(/[\s-]/g, "");
-
+    const accountNumber = String(data.account_number || "").replace(/[\s-]/g, "");
     const accountId = Number(data.account_id || 0);
 
     if (!["bkash", "nagad", "rocket"].includes(provider)) {
@@ -198,19 +180,17 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    // পুরোনো Account পরিবর্তন
-    if (accountId > 0) {
+    if (!Number.isSafeInteger(accountId) || accountId < 0) {
+      return json({
+        success: false,
+        message: "সঠিক Account ID দিন।"
+      }, 400);
+    }
 
-      const oldAccount = await env.DB.prepare(`
-        SELECT id
-        FROM school_payment_accounts
-        WHERE id = ?
-          AND school_id = ?
-        LIMIT 1
-      `).bind(
-        accountId,
-        admin.school_id
-      ).first();
+    if (accountId > 0) {
+      const oldAccount = await env.DB.prepare(
+        "SELECT id FROM school_payment_accounts WHERE id = ? AND school_id = ? LIMIT 1"
+      ).bind(accountId, admin.school_id).first();
 
       if (!oldAccount) {
         return json({
@@ -219,15 +199,9 @@ export async function onRequestPost({ request, env }) {
         }, 404);
       }
 
-      const duplicate = await env.DB.prepare(`
-        SELECT id
-        FROM school_payment_accounts
-        WHERE school_id = ?
-          AND provider = ?
-          AND account_number = ?
-          AND id != ?
-        LIMIT 1
-      `).bind(
+      const duplicate = await env.DB.prepare(
+        "SELECT id FROM school_payment_accounts WHERE school_id = ? AND provider = ? AND account_number = ? AND id != ? LIMIT 1"
+      ).bind(
         admin.school_id,
         provider,
         accountNumber,
@@ -241,15 +215,9 @@ export async function onRequestPost({ request, env }) {
         }, 409);
       }
 
-      await env.DB.prepare(`
-        UPDATE school_payment_accounts
-        SET
-          provider = ?,
-          account_name = ?,
-          account_number = ?
-        WHERE id = ?
-          AND school_id = ?
-      `).bind(
+      await env.DB.prepare(
+        "UPDATE school_payment_accounts SET provider = ?, account_name = ?, account_number = ? WHERE id = ? AND school_id = ?"
+      ).bind(
         provider,
         accountName || null,
         accountNumber,
@@ -264,15 +232,9 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    // নতুন Account যোগ
-    const existing = await env.DB.prepare(`
-      SELECT id
-      FROM school_payment_accounts
-      WHERE school_id = ?
-        AND provider = ?
-        AND account_number = ?
-      LIMIT 1
-    `).bind(
+    const existing = await env.DB.prepare(
+      "SELECT id FROM school_payment_accounts WHERE school_id = ? AND provider = ? AND account_number = ? LIMIT 1"
+    ).bind(
       admin.school_id,
       provider,
       accountNumber
@@ -285,16 +247,9 @@ export async function onRequestPost({ request, env }) {
       }, 409);
     }
 
-    const result = await env.DB.prepare(`
-      INSERT INTO school_payment_accounts (
-        school_id,
-        provider,
-        account_name,
-        account_number,
-        is_active
-      )
-      VALUES (?, ?, ?, ?, 1)
-    `).bind(
+    const result = await env.DB.prepare(
+      "INSERT INTO school_payment_accounts (school_id, provider, account_name, account_number, is_active) VALUES (?, ?, ?, ?, 1)"
+    ).bind(
       admin.school_id,
       provider,
       accountName || null,
@@ -308,10 +263,7 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    if (
-      error.message &&
-      error.message.toLowerCase().includes("unique")
-    ) {
+    if (error.message && error.message.toLowerCase().includes("unique")) {
       return json({
         success: false,
         message: "এই নম্বরটি আগে যোগ করা হয়েছে।"
@@ -324,4 +276,3 @@ export async function onRequestPost({ request, env }) {
     }, 500);
   }
 }
-```
