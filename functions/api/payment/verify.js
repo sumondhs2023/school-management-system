@@ -33,14 +33,14 @@ async function verifySession(request, env) {
 
   if (!match || !env.SESSION_SECRET) return null;
 
-  const token = decodeURIComponent(match[1]);
-  const parts = token.split(".");
-
-  if (parts.length !== 2) return null;
-
-  const [payload, signature] = parts;
-
   try {
+    const token = decodeURIComponent(match[1]);
+    const parts = token.split(".");
+
+    if (parts.length !== 2) return null;
+
+    const [payload, signature] = parts;
+
     const key = await crypto.subtle.importKey(
       "raw",
       new TextEncoder().encode(env.SESSION_SECRET),
@@ -62,9 +62,16 @@ async function verifySession(request, env) {
       new TextDecoder().decode(base64urlToBytes(payload))
     );
 
-    if (!decoded.exp || decoded.exp <= Math.floor(Date.now() / 1000)) {
+    const expiry = Number(decoded.exp);
+    const expiryMs = expiry < 1000000000000
+      ? expiry * 1000
+      : expiry;
+
+    if (!Number.isFinite(expiryMs) || expiryMs <= Date.now()) {
       return null;
     }
+
+    if (!clean(decoded.username)) return null;
 
     return decoded;
   } catch {
@@ -90,21 +97,12 @@ export async function onRequestPost({ request, env }) {
       }, 401);
     }
 
-    const adminId = session.admin_id || session.id;
-
-    if (!adminId) {
-      return json({
-        success: false,
-        message: "Admin session সঠিক নয়।"
-      }, 401);
-    }
-
     const admin = await env.DB.prepare(`
-      SELECT id, role, school_id
+      SELECT id, username, role, school_id
       FROM admins
-      WHERE id = ?
+      WHERE username = ?
       LIMIT 1
-    `).bind(adminId).first();
+    `).bind(clean(session.username)).first();
 
     if (!admin || admin.role !== "school_admin" || !admin.school_id) {
       return json({
