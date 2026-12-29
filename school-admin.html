@@ -557,49 +557,48 @@ function goHome(){
 function openPage(page){
  hideAll();
 
- const pages = {
-  admission: {
-   id:'admissionBox',
-   load:loadAdmissions
-  },
-  admissionFees: {
-   id:'feeBox',
-   load:loadAdmissionFees
-  },
-  students: {
-   id:'studentsBox',
-   load:loadStudents
-  },
-  promotion: {
-   id:'promotionBox',
-   load:resetPromotionView
-  },
-  teachers: {
-   id:'teacherInfoBox'
-  },
-  profile: {
-   id:'profileBox',
-   load:loadProfile
-  },
-  notices: {
-   id:'noticesBox',
-   load:loadNotices
-  },
-  media: {
-   id:'mediaBox',
-   load:loadMedia
  
-fees: {
- id:'paymentAccountsBox',
- load:loadPaymentAccountsAdmin
-},
-paymentVerification: {
- id:'paymentVerificationBox',
- load:loadPaymentVerification
-}
-
-
- const selected = pages[page];
+const pages = {
+ admission: {
+  id:'admissionBox',
+  load:loadAdmissions
+ },
+ admissionFees: {
+  id:'feeBox',
+  load:loadAdmissionFees
+ },
+ students: {
+  id:'studentsBox',
+  load:loadStudents
+ },
+ promotion: {
+  id:'promotionBox',
+  load:resetPromotionView
+ },
+ teachers: {
+  id:'teacherInfoBox'
+ },
+ profile: {
+  id:'profileBox',
+  load:loadProfile
+ },
+ notices: {
+  id:'noticesBox',
+  load:loadNotices
+ },
+ media: {
+  id:'mediaBox',
+  load:loadMedia
+ },
+ fees: {
+  id:'paymentAccountsBox',
+  load:loadPaymentAccountsAdmin
+ },
+ paymentVerification: {
+  id:'paymentVerificationBox',
+  load:loadPaymentVerification
+ }
+};
 
  if(selected){
   const section = document.getElementById(selected.id);
