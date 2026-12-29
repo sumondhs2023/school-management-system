@@ -554,51 +554,54 @@ function goHome(){
  }
 }
 
+
+
 function openPage(page){
  hideAll();
 
- 
-const pages = {
- admission: {
-  id:'admissionBox',
-  load:loadAdmissions
- },
- admissionFees: {
-  id:'feeBox',
-  load:loadAdmissionFees
- },
- students: {
-  id:'studentsBox',
-  load:loadStudents
- },
- promotion: {
-  id:'promotionBox',
-  load:resetPromotionView
- },
- teachers: {
-  id:'teacherInfoBox'
- },
- profile: {
-  id:'profileBox',
-  load:loadProfile
- },
- notices: {
-  id:'noticesBox',
-  load:loadNotices
- },
- media: {
-  id:'mediaBox',
-  load:loadMedia
- },
- fees: {
-  id:'paymentAccountsBox',
-  load:loadPaymentAccountsAdmin
- },
- paymentVerification: {
-  id:'paymentVerificationBox',
-  load:loadPaymentVerification
- }
-};
+ const pages = {
+  admission: {
+   id:'admissionBox',
+   load:loadAdmissions
+  },
+  admissionFees: {
+   id:'feeBox',
+   load:loadAdmissionFees
+  },
+  students: {
+   id:'studentsBox',
+   load:loadStudents
+  },
+  promotion: {
+   id:'promotionBox',
+   load:resetPromotionView
+  },
+  teachers: {
+   id:'teacherInfoBox'
+  },
+  profile: {
+   id:'profileBox',
+   load:loadProfile
+  },
+  notices: {
+   id:'noticesBox',
+   load:loadNotices
+  },
+  media: {
+   id:'mediaBox',
+   load:loadMedia
+  },
+  fees: {
+   id:'paymentAccountsBox',
+   load:loadPaymentAccountsAdmin
+  },
+  paymentVerification: {
+   id:'paymentVerificationBox',
+   load:loadPaymentVerification
+  }
+ };
+
+ const selected = pages[page];
 
  if(selected){
   const section = document.getElementById(selected.id);
@@ -625,8 +628,7 @@ const pages = {
 
  const names = {
   attendance:'হাজিরা ব্যবস্থাপনা',
-  exams:'পরীক্ষা ও ফলাফল',
-  fees:'ফি ও পেমেন্ট'
+  exams:'পরীক্ষা ও ফলাফল'
  };
 
  const title = document.getElementById('futureTitle');
@@ -635,10 +637,12 @@ const pages = {
 
  if(futureBox){
   if(title) title.textContent = names[page] || 'মডিউল';
+
   if(message){
    message.textContent =
     'এই মডিউলের API ও ডাটাবেস সংযোগ এখনো তৈরি করা হয়নি।';
   }
+
   futureBox.style.display = 'block';
   window.scrollTo({top:0,behavior:'smooth'});
  }
