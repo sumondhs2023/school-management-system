@@ -140,6 +140,13 @@ th{background:#12345a;color:white}
  <div class="card"><div class="card-icon">🖼️</div><h3>স্কুল গ্যালারি ও কার্যক্রম</h3><p>ছবি, খেলাধুলা, সহশিক্ষা কার্যক্রম, অর্জন ও অনুষ্ঠান পরিচালনা করুন।</p><button onclick="openPage('media')">পরিচালনা করুন</button></div>
 </div>
 
+<div class="card">
+ <div class="card-icon">✅</div>
+ <h3>ভর্তি পেমেন্ট যাচাই</h3>
+ <p>আবেদনকারীর Transaction ID যাচাই করে Paid অথবা Reject করুন।</p>
+ <button onclick="openPage('paymentVerification')">পেমেন্ট যাচাই করুন</button>
+</div>
+
 <!-- ADMISSION -->
 <div class="section" id="admissionBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
@@ -418,6 +425,53 @@ th{background:#12345a;color:white}
   </table>
  </div>
 </div>
+ 
+<!-- ADMISSION PAYMENT VERIFICATION -->
+<div class="section" id="paymentVerificationBox">
+ <button class="back" type="button" onclick="goHome()">← Dashboard</button>
+ <button class="refresh" type="button" onclick="loadPaymentVerification()">আবার লোড করুন</button>
+
+ <h2>✅ ভর্তি পেমেন্ট যাচাই</h2>
+ <p>আবেদনকারীর Transaction ID যাচাই করে পেমেন্ট Paid অথবা Reject করুন।</p>
+
+ <div class="message" id="paymentVerifyMessage" role="status"></div>
+
+ <div class="stats">
+  <div class="stat"><small>মোট পেমেন্ট</small><strong id="verifyTotal">0</strong></div>
+  <div class="stat"><small>যাচাই অপেক্ষমাণ</small><strong id="verifyPending">0</strong></div>
+  <div class="stat"><small>Paid</small><strong id="verifyPaid">0</strong></div>
+  <div class="stat"><small>Rejected</small><strong id="verifyRejected">0</strong></div>
+ </div>
+
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0">
+  <button type="button" class="small-btn" onclick="loadPaymentVerification('all')">সব</button>
+  <button type="button" class="small-btn" onclick="loadPaymentVerification('pending')">অপেক্ষমাণ</button>
+  <button type="button" class="small-btn" onclick="loadPaymentVerification('paid')">Paid</button>
+  <button type="button" class="small-btn" onclick="loadPaymentVerification('rejected')">Rejected</button>
+ </div>
+
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Application ID</th>
+     <th>শিক্ষার্থীর নাম</th>
+     <th>শ্রেণি</th>
+     <th>Provider</th>
+     <th>Transaction ID</th>
+     <th>পরিমাণ</th>
+     <th>পেমেন্ট নম্বর</th>
+     <th>অবস্থা</th>
+     <th>Action</th>
+    </tr>
+   </thead>
+   <tbody id="paymentVerificationTable">
+    <tr><td colspan="9">পেমেন্ট লোড হচ্ছে...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div>
+
 
 <!-- OTHER MODULES -->
 <div class="section" id="futureBox">
@@ -479,7 +533,7 @@ function hideAll(){
   'noticesBox',
   'mediaBox',
   'paymentAccountsBox',
-  'futureBox'
+ 'paymentVerificationBox',
  ];
 
  pageIds.forEach(id=>{
@@ -534,12 +588,16 @@ function openPage(page){
   media: {
    id:'mediaBox',
    load:loadMedia
-  },
-  fees: {
-   id:'paymentAccountsBox',
-   load:loadPaymentAccountsAdmin
-  }
- };
+ 
+fees: {
+ id:'paymentAccountsBox',
+ load:loadPaymentAccountsAdmin
+},
+paymentVerification: {
+ id:'paymentVerificationBox',
+ load:loadPaymentVerification
+}
+
 
  const selected = pages[page];
 
@@ -584,6 +642,137 @@ function openPage(page){
   }
   futureBox.style.display = 'block';
   window.scrollTo({top:0,behavior:'smooth'});
+ }
+}
+
+let currentPaymentFilter = 'all';
+
+async function loadPaymentVerification(status) {
+ if (status) currentPaymentFilter = status;
+
+ const message = $('paymentVerifyMessage');
+ const table = $('paymentVerificationTable');
+
+ message.textContent = 'পেমেন্ট লোড হচ্ছে...';
+ table.innerHTML = '<tr><td colspan="9">লোড হচ্ছে...</td></tr>';
+
+ try {
+  const data = await api(
+   '/api/payment/list?status=' + encodeURIComponent(currentPaymentFilter)
+  );
+
+  const summary = data.summary || {};
+
+  $('verifyTotal').textContent = summary.total || 0;
+  $('verifyPending').textContent = summary.pending || 0;
+  $('verifyPaid').textContent = summary.paid || 0;
+  $('verifyRejected').textContent = summary.rejected || 0;
+
+  table.innerHTML = '';
+  const payments = data.payments || [];
+
+  if (!payments.length) {
+   table.innerHTML = '<tr><td colspan="9">কোনো পেমেন্ট পাওয়া যায়নি।</td></tr>';
+   message.textContent = 'পেমেন্ট তালিকা লোড হয়েছে।';
+   return;
+  }
+
+  payments.forEach(payment => {
+   const tr = document.createElement('tr');
+
+   function addCell(value) {
+    const td = document.createElement('td');
+    td.textContent = value == null ? '-' : String(value);
+    tr.appendChild(td);
+    return td;
+   }
+
+   addCell(payment.application_id);
+   addCell(payment.student_name);
+   addCell(payment.class);
+   addCell(payment.provider);
+   addCell(payment.transaction_id);
+   addCell('৳' + Number(payment.amount || 0).toLocaleString('en-IN'));
+   addCell(payment.account_number);
+
+   const statusCell = addCell('');
+   const badge = document.createElement('span');
+
+   badge.className = 'status ' + (
+    payment.payment_status === 'paid' ? 'paid' :
+    payment.payment_status === 'rejected' ? 'inactive' : 'pending'
+   );
+
+   badge.textContent = payment.payment_status || 'pending';
+   statusCell.appendChild(badge);
+
+   const actionCell = addCell('');
+
+   if (payment.payment_status === 'pending') {
+    const paidButton = document.createElement('button');
+    paidButton.type = 'button';
+    paidButton.className = 'small-btn';
+    paidButton.textContent = 'Paid';
+    paidButton.onclick = () =>
+     verifyAdmissionPayment(payment.payment_id, 'paid');
+
+    const rejectButton = document.createElement('button');
+    rejectButton.type = 'button';
+    rejectButton.className = 'small-btn danger';
+    rejectButton.textContent = 'Reject';
+    rejectButton.onclick = () =>
+     verifyAdmissionPayment(payment.payment_id, 'rejected');
+
+    actionCell.append(paidButton, rejectButton);
+   } else {
+    actionCell.textContent = 'যাচাই সম্পন্ন';
+   }
+
+   table.appendChild(tr);
+  });
+
+  message.textContent = payments.length + 'টি পেমেন্ট পাওয়া গেছে।';
+
+ } catch (error) {
+  table.innerHTML = '<tr><td colspan="9">পেমেন্ট লোড করা যায়নি।</td></tr>';
+  message.textContent = error.message;
+ }
+}
+
+async function verifyAdmissionPayment(paymentId, action) {
+ let rejectionReason = '';
+
+ if (action === 'paid') {
+  if (!confirm('এই পেমেন্টটি Paid হিসেবে নিশ্চিত করবেন?')) return;
+ } else {
+  rejectionReason = prompt('পেমেন্ট বাতিলের কারণ লিখুন:');
+
+  if (rejectionReason === null) return;
+
+  rejectionReason = rejectionReason.trim();
+
+  if (!rejectionReason) {
+   alert('বাতিলের কারণ লিখতে হবে।');
+   return;
+  }
+ }
+
+ try {
+  const result = await api('/api/payment/verify', {
+   method: 'POST',
+   headers: {'Content-Type': 'application/json'},
+   body: JSON.stringify({
+    payment_id: paymentId,
+    action: action,
+    rejection_reason: rejectionReason
+   })
+  });
+
+  alert(result.message || 'পেমেন্ট আপডেট হয়েছে।');
+  await loadPaymentVerification(currentPaymentFilter);
+
+ } catch (error) {
+  alert(error.message);
  }
 }
 
