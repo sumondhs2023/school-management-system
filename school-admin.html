@@ -427,55 +427,120 @@ async function checkLogin(){
  }
 }
 
+
 function hideAll(){
- [
-  'dashboard','admissionBox','feeBox','studentsBox',
-  'promotionBox','teacherInfoBox','profileBox',
-  'noticesBox','mediaBox','futureBox'
- ].forEach(id=>$(id).style.display='none');
+ const pageIds = [
+  'dashboard',
+  'admissionBox',
+  'feeBox',
+  'studentsBox',
+  'promotionBox',
+  'teacherInfoBox',
+  'profileBox',
+  'noticesBox',
+  'mediaBox',
+  'futureBox'
+ ];
+
+ pageIds.forEach(id=>{
+  const element = document.getElementById(id);
+  if(element){
+   element.style.display = 'none';
+  }
+ });
 }
 
 function goHome(){
  hideAll();
- $('dashboard').style.display='grid';
+
+ const dashboard = document.getElementById('dashboard');
+ if(dashboard){
+  dashboard.style.display = 'grid';
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
 }
 
 function openPage(page){
  hideAll();
 
- if(page==='admission'){
-  $('admissionBox').style.display='block';loadAdmissions();return;
- }
- if(page==='admissionFees'){
-  $('feeBox').style.display='block';loadAdmissionFees();return;
- }
- if(page==='students'){
-  $('studentsBox').style.display='block';loadStudents();return;
- }
- if(page==='promotion'){
-  $('promotionBox').style.display='block';resetPromotionView();return;
- }
- if(page==='teachers'){
-  $('teacherInfoBox').style.display='block';return;
- }
- if(page==='profile'){
-  $('profileBox').style.display='block';loadProfile();return;
- }
- if(page==='notices'){
-  $('noticesBox').style.display='block';loadNotices();return;
- }
- if(page==='media'){
-  $('mediaBox').style.display='block';loadMedia();return;
+ const pages = {
+  admission: {
+   id:'admissionBox',
+   load:loadAdmissions
+  },
+  admissionFees: {
+   id:'feeBox',
+   load:loadAdmissionFees
+  },
+  students: {
+   id:'studentsBox',
+   load:loadStudents
+  },
+  promotion: {
+   id:'promotionBox',
+   load:resetPromotionView
+  },
+  teachers: {
+   id:'teacherInfoBox'
+  },
+  profile: {
+   id:'profileBox',
+   load:loadProfile
+  },
+  notices: {
+   id:'noticesBox',
+   load:loadNotices
+  },
+  media: {
+   id:'mediaBox',
+   load:loadMedia
+  }
+ };
+
+ const selected = pages[page];
+
+ if(selected){
+  const section = document.getElementById(selected.id);
+
+  if(!section){
+   alert('এই পেজটি পাওয়া যায়নি।');
+   goHome();
+   return;
+  }
+
+  section.style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  if(typeof selected.load === 'function'){
+   try{
+    selected.load();
+   }catch(error){
+    console.error('Page loading error:',error);
+   }
+  }
+
+  return;
  }
 
- const names={
+ const names = {
   attendance:'হাজিরা ব্যবস্থাপনা',
   exams:'পরীক্ষা ও ফলাফল',
   fees:'ফি ও পেমেন্ট'
  };
- $('futureTitle').textContent=names[page]||'মডিউল';
- $('futureMessage').textContent='এই মডিউলের API ও ডাটাবেস সংযোগ পরবর্তী ধাপে তৈরি করা হবে।';
- $('futureBox').style.display='block';
+
+ const title = document.getElementById('futureTitle');
+ const message = document.getElementById('futureMessage');
+ const futureBox = document.getElementById('futureBox');
+
+ if(futureBox){
+  if(title) title.textContent = names[page] || 'মডিউল';
+  if(message){
+   message.textContent =
+    'এই মডিউলের API ও ডাটাবেস সংযোগ এখনো তৈরি করা হয়নি।';
+  }
+  futureBox.style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
 }
 
 // ADMISSION
