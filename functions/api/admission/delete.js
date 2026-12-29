@@ -52,7 +52,10 @@ async function getSession(request, env) {
 function response(message, status) {
   return Response.json(
     { success: false, message },
-    { status, headers: { "Cache-Control": "no-store" } }
+    {
+      status,
+      headers: { "Cache-Control": "no-store" }
+    }
   );
 }
 
@@ -72,15 +75,24 @@ export async function onRequestPost({ request, env }) {
     `).bind(session.username).first();
 
     if (!admin || admin.role !== "school_admin") {
-      return response("শুধুমাত্র School Admin এই কাজ করতে পারবেন।", 403);
+      return response(
+        "শুধুমাত্র School Admin এই কাজ করতে পারবেন।",
+        403
+      );
     }
 
     if (session.role && session.role !== admin.role) {
       return response("আবার লগইন করুন।", 401);
     }
 
-    if (admin.school_id === null || admin.school_id === undefined) {
-      return response("আপনার সঙ্গে কোনো স্কুল যুক্ত নেই।", 403);
+    if (
+      admin.school_id === null ||
+      admin.school_id === undefined
+    ) {
+      return response(
+        "আপনার সঙ্গে কোনো স্কুল যুক্ত নেই।",
+        403
+      );
     }
 
     const school = await env.DB.prepare(`
@@ -94,7 +106,14 @@ export async function onRequestPost({ request, env }) {
       return response("আপনার স্কুল অনুমোদিত নয়।", 403);
     }
 
-    const body = await request.json();
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return response("সঠিক আবেদন তথ্য পাঠান।", 400);
+    }
+
     const id = Number(body.id);
 
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -104,7 +123,8 @@ export async function onRequestPost({ request, env }) {
     const application = await env.DB.prepare(`
       SELECT id, payment_status
       FROM admissions
-      WHERE id = ? AND school_id = ?
+      WHERE id = ?
+      AND school_id = ?
       LIMIT 1
     `).bind(id, admin.school_id).first();
 
@@ -112,19 +132,29 @@ export async function onRequestPost({ request, env }) {
       return response("আবেদনটি পাওয়া যায়নি।", 404);
     }
 
-    if (String(application.payment_status || "unpaid").toLowerCase() === "paid") {
-      return response("Paid আবেদন Delete করা যাবে না।", 403);
+    const paymentStatus = String(
+      application.payment_status || "unpaid"
+    ).trim().toLowerCase();
+
+    if (paymentStatus === "paid") {
+      return response(
+        "Paid আবেদন Delete করা যাবে না।",
+        403
+      );
     }
 
     const result = await env.DB.prepare(`
       DELETE FROM admissions
       WHERE id = ?
       AND school_id = ?
-      AND (payment_status IS NULL OR payment_status != 'paid')
+      AND LOWER(TRIM(COALESCE(payment_status, 'unpaid'))) != 'paid'
     `).bind(id, admin.school_id).run();
 
     if (!result.meta || result.meta.changes !== 1) {
-      return response("আবেদন Delete করা যায়নি। আবার চেষ্টা করুন।", 409);
+      return response(
+        "আবেদন Delete করা যায়নি। আবার চেষ্টা করুন।",
+        409
+      );
     }
 
     return Response.json({
