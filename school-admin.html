@@ -380,6 +380,45 @@ th{background:#12345a;color:white}
  <div id="mediaList"></div>
 </div>
 
+
+<!-- PAYMENT ACCOUNTS -->
+<div class="section" id="paymentAccountsBox">
+ <button class="back" type="button" onclick="goHome()">← Dashboard</button>
+ <button class="refresh" type="button" onclick="loadPaymentAccountsAdmin()">আবার লোড করুন</button>
+ <h2>বিকাশ / নগদ / রকেট পেমেন্ট অ্যাকাউন্ট</h2>
+ <p>এই অ্যাকাউন্টগুলো শুধু আপনার স্কুলের জন্য সংরক্ষিত হবে। Active অ্যাকাউন্টগুলোই আবেদনকারীরা দেখতে পাবে।</p>
+ <div class="message" id="paymentAccountMessage" role="status"></div>
+
+ <form id="paymentAccountForm" class="form-box">
+  <input type="hidden" id="paymentAccountId">
+  <label for="paymentProvider">Payment Provider</label>
+  <select id="paymentProvider" required>
+   <option value="bkash">বিকাশ (bKash)</option>
+   <option value="nagad">নগদ (Nagad)</option>
+   <option value="rocket">রকেট (Rocket)</option>
+  </select>
+
+  <label for="paymentAccountName">Account Name (ঐচ্ছিক)</label>
+  <input id="paymentAccountName" type="text" maxlength="100" placeholder="যেমন: School Name">
+
+  <label for="paymentAccountNumber">মোবাইল / মার্চেন্ট নম্বর</label>
+  <input id="paymentAccountNumber" type="tel" inputmode="numeric" maxlength="14" required placeholder="01XXXXXXXXX">
+
+  <button type="submit" class="save" id="paymentAccountSaveButton">অ্যাকাউন্ট সংরক্ষণ করুন</button>
+  <button type="button" class="back" onclick="resetPaymentAccountForm()">ফর্ম পরিষ্কার করুন</button>
+ </form>
+
+ <h3>সংরক্ষিত পেমেন্ট অ্যাকাউন্ট</h3>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Provider</th><th>Account Name</th><th>নম্বর</th><th>Status</th><th>Action</th></tr></thead>
+   <tbody id="paymentAccountTable">
+    <tr><td colspan="5">অ্যাকাউন্ট লোড হচ্ছে...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div>
+
 <!-- OTHER MODULES -->
 <div class="section" id="futureBox">
  <button class="back" onclick="goHome()">← Dashboard</button>
@@ -439,6 +478,7 @@ function hideAll(){
   'profileBox',
   'noticesBox',
   'mediaBox',
+  'paymentAccountsBox',
   'futureBox'
  ];
 
@@ -494,6 +534,10 @@ function openPage(page){
   media: {
    id:'mediaBox',
    load:loadMedia
+  },
+  fees: {
+   id:'paymentAccountsBox',
+   load:loadPaymentAccountsAdmin
   }
  };
 
@@ -1384,6 +1428,183 @@ async function deleteMedia(id){
   await loadMedia();
  }catch(e){
   $('mediaMessage').textContent='Delete হয়নি: '+e.message;
+ }
+}
+
+
+// SCHOOL PAYMENT ACCOUNTS
+let schoolPaymentAccounts = [];
+
+function paymentProviderLabel(provider){
+ const labels = {
+  bkash:'বিকাশ (bKash)',
+  nagad:'নগদ (Nagad)',
+  rocket:'রকেট (Rocket)'
+ };
+ return labels[String(provider || '').toLowerCase()] || String(provider || '-');
+}
+
+function resetPaymentAccountForm(){
+ $('paymentAccountId').value = '';
+ $('paymentProvider').value = 'bkash';
+ $('paymentAccountName').value = '';
+ $('paymentAccountNumber').value = '';
+ $('paymentAccountSaveButton').textContent = 'অ্যাকাউন্ট সংরক্ষণ করুন';
+}
+
+async function loadPaymentAccountsAdmin(){
+ const message = $('paymentAccountMessage');
+ const body = $('paymentAccountTable');
+ if(message) message.textContent = 'পেমেন্ট অ্যাকাউন্ট লোড হচ্ছে...';
+ if(body) body.innerHTML = '<tr><td colspan="5">লোড হচ্ছে...</td></tr>';
+
+ try{
+  const data = await api('/api/payment/accounts');
+  schoolPaymentAccounts = Array.isArray(data.accounts) ? data.accounts : [];
+  renderPaymentAccountsAdmin();
+  if(message){
+   message.textContent = schoolPaymentAccounts.length
+    ? schoolPaymentAccounts.length + 'টি পেমেন্ট অ্যাকাউন্ট পাওয়া গেছে।'
+    : 'এখনো কোনো পেমেন্ট অ্যাকাউন্ট যোগ করা হয়নি।';
+  }
+ }catch(error){
+  schoolPaymentAccounts = [];
+  if(body) body.innerHTML = '<tr><td colspan="5">অ্যাকাউন্ট লোড হয়নি।</td></tr>';
+  if(message) message.textContent = 'লোড হয়নি: ' + error.message;
+ }
+}
+
+function renderPaymentAccountsAdmin(){
+ const body = $('paymentAccountTable');
+ body.innerHTML = '';
+
+ if(!schoolPaymentAccounts.length){
+  const tr = document.createElement('tr');
+  const td = document.createElement('td');
+  td.colSpan = 5;
+  td.textContent = 'কোনো পেমেন্ট অ্যাকাউন্ট পাওয়া যায়নি।';
+  tr.appendChild(td);
+  body.appendChild(tr);
+  return;
+ }
+
+ schoolPaymentAccounts.forEach(account=>{
+  const tr = document.createElement('tr');
+
+  const provider = document.createElement('td');
+  provider.textContent = paymentProviderLabel(account.provider);
+  tr.appendChild(provider);
+
+  const name = document.createElement('td');
+  name.textContent = account.account_name || '-';
+  tr.appendChild(name);
+
+  const number = document.createElement('td');
+  number.textContent = account.account_number || '-';
+  tr.appendChild(number);
+
+  const statusCell = document.createElement('td');
+  const status = document.createElement('span');
+  const active = Number(account.is_active) === 1;
+  status.className = 'status ' + (active ? 'active' : 'inactive');
+  status.textContent = active ? 'Active' : 'Inactive';
+  statusCell.appendChild(status);
+  tr.appendChild(statusCell);
+
+  const actions = document.createElement('td');
+
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.className = 'small-btn';
+  editButton.textContent = 'Edit';
+  editButton.addEventListener('click', ()=>editPaymentAccount(account));
+  actions.appendChild(editButton);
+
+  const statusButton = document.createElement('button');
+  statusButton.type = 'button';
+  statusButton.className = 'small-btn ' + (active ? 'danger' : 'save');
+  statusButton.textContent = active ? 'বন্ধ করুন' : 'চালু করুন';
+  statusButton.addEventListener('click', ()=>changePaymentAccountStatus(account));
+  actions.appendChild(statusButton);
+
+  tr.appendChild(actions);
+  body.appendChild(tr);
+ });
+}
+
+function editPaymentAccount(account){
+ $('paymentAccountId').value = account.id;
+ $('paymentProvider').value = account.provider || 'bkash';
+ $('paymentAccountName').value = account.account_name || '';
+ $('paymentAccountNumber').value = account.account_number || '';
+ $('paymentAccountSaveButton').textContent = 'পরিবর্তন সংরক্ষণ করুন';
+ $('paymentAccountMessage').textContent = 'অ্যাকাউন্টের তথ্য পরিবর্তন করুন।';
+ $('paymentAccountForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('paymentAccountForm').addEventListener('submit', async event=>{
+ event.preventDefault();
+
+ const rawNumber = $('paymentAccountNumber').value.trim();
+ const accountNumber = rawNumber.replace(/[\s-]/g,'');
+ if(!/^(?:\+?88)?01[3-9]\d{8}$/.test(accountNumber)){
+  $('paymentAccountMessage').textContent = 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।';
+  $('paymentAccountNumber').focus();
+  return;
+ }
+
+ const accountId = $('paymentAccountId').value;
+ const payload = {
+  provider:$('paymentProvider').value,
+  account_name:$('paymentAccountName').value.trim(),
+  account_number:accountNumber
+ };
+ if(accountId) payload.account_id = Number(accountId);
+
+ const button = $('paymentAccountSaveButton');
+ button.disabled = true;
+ button.textContent = 'সংরক্ষণ হচ্ছে...';
+
+ try{
+  const result = await api('/api/payment/accounts',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(payload)
+  });
+  $('paymentAccountMessage').textContent = result.message || 'অ্যাকাউন্ট সংরক্ষণ হয়েছে।';
+  resetPaymentAccountForm();
+  await loadPaymentAccountsAdmin();
+ }catch(error){
+  $('paymentAccountMessage').textContent = 'সংরক্ষণ হয়নি: ' + error.message;
+ }finally{
+  button.disabled = false;
+  button.textContent = $('paymentAccountId').value
+   ? 'পরিবর্তন সংরক্ষণ করুন'
+   : 'অ্যাকাউন্ট সংরক্ষণ করুন';
+ }
+});
+
+async function changePaymentAccountStatus(account){
+ const active = Number(account.is_active) === 1;
+ const question = active
+  ? 'এই পেমেন্ট অ্যাকাউন্টটি বন্ধ করবেন? বন্ধ করলে আবেদনকারীরা এটি দেখতে পাবে না।'
+  : 'এই পেমেন্ট অ্যাকাউন্টটি চালু করবেন?';
+ if(!confirm(question)) return;
+
+ $('paymentAccountMessage').textContent = 'Status পরিবর্তন হচ্ছে...';
+ try{
+  const result = await api('/api/payment/account-status',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    account_id:Number(account.id),
+    is_active:active ? 0 : 1
+   })
+  });
+  $('paymentAccountMessage').textContent = result.message || 'Status পরিবর্তন হয়েছে।';
+  await loadPaymentAccountsAdmin();
+ }catch(error){
+  $('paymentAccountMessage').textContent = 'Status পরিবর্তন হয়নি: ' + error.message;
  }
 }
 
