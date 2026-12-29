@@ -1,4 +1,4 @@
-
+```javascript
 function json(data, status = 200) {
   return Response.json(data, {
     status,
@@ -136,7 +136,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// নতুন Payment Account যোগ করা
+// নতুন Account যোগ অথবা পুরোনো Account পরিবর্তন
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) {
@@ -175,6 +175,8 @@ export async function onRequestPost({ request, env }) {
     const accountNumber = String(data.account_number || "")
       .replace(/[\s-]/g, "");
 
+    const accountId = Number(data.account_id || 0);
+
     if (!["bkash", "nagad", "rocket"].includes(provider)) {
       return json({
         success: false,
@@ -196,6 +198,73 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    // পুরোনো Account পরিবর্তন
+    if (accountId > 0) {
+
+      const oldAccount = await env.DB.prepare(`
+        SELECT id
+        FROM school_payment_accounts
+        WHERE id = ?
+          AND school_id = ?
+        LIMIT 1
+      `).bind(
+        accountId,
+        admin.school_id
+      ).first();
+
+      if (!oldAccount) {
+        return json({
+          success: false,
+          message: "এই Account আপনার স্কুলের নয় অথবা পাওয়া যায়নি।"
+        }, 404);
+      }
+
+      const duplicate = await env.DB.prepare(`
+        SELECT id
+        FROM school_payment_accounts
+        WHERE school_id = ?
+          AND provider = ?
+          AND account_number = ?
+          AND id != ?
+        LIMIT 1
+      `).bind(
+        admin.school_id,
+        provider,
+        accountNumber,
+        accountId
+      ).first();
+
+      if (duplicate) {
+        return json({
+          success: false,
+          message: "এই Provider ও নম্বর আগে যোগ করা হয়েছে।"
+        }, 409);
+      }
+
+      await env.DB.prepare(`
+        UPDATE school_payment_accounts
+        SET
+          provider = ?,
+          account_name = ?,
+          account_number = ?
+        WHERE id = ?
+          AND school_id = ?
+      `).bind(
+        provider,
+        accountName || null,
+        accountNumber,
+        accountId,
+        admin.school_id
+      ).run();
+
+      return json({
+        success: true,
+        message: "Payment Account সফলভাবে পরিবর্তন হয়েছে।",
+        account_id: accountId
+      });
+    }
+
+    // নতুন Account যোগ
     const existing = await env.DB.prepare(`
       SELECT id
       FROM school_payment_accounts
@@ -251,7 +320,8 @@ export async function onRequestPost({ request, env }) {
 
     return json({
       success: false,
-      message: "Payment Account যোগ করা যায়নি।"
+      message: "Payment Account সংরক্ষণ করা যায়নি।"
     }, 500);
   }
 }
+```
