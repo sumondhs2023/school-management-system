@@ -716,9 +716,10 @@ async function loadPaymentVerification(status) {
     paidButton.type = 'button';
     paidButton.className = 'small-btn';
     paidButton.textContent = 'Paid';
-    paidButton.onclick = () =>
-     verifyAdmissionPayment(payment.payment_id, 'paid');
-
+paidButton.onclick = function(){
+  alert('Paid Button Clicked');
+  verifyAdmissionPayment(payment.payment_id, 'paid');
+};
     const rejectButton = document.createElement('button');
     rejectButton.type = 'button';
     rejectButton.className = 'small-btn danger';
