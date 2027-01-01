@@ -734,6 +734,17 @@ async function loadPaymentVerification(status) {
   );
 
   const summary = data.summary || {};
+  $('filterAllCount').textContent = summary.total || 0;
+$('filterPendingCount').textContent = summary.pending || 0;
+$('filterPaidCount').textContent = summary.paid || 0;
+$('filterRejectedCount').textContent = summary.rejected || 0;
+
+document.querySelectorAll('.payment-filter').forEach(button => {
+  button.classList.toggle(
+    'active',
+    button.dataset.filter === currentPaymentFilter
+  );
+});
 
   $('verifyTotal').textContent = summary.total || 0;
   $('verifyPending').textContent = summary.pending || 0;
