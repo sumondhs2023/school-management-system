@@ -104,6 +104,58 @@ th{background:#12345a;color:white}
  header h2{font-size:21px}
  .credential-value span{font-size:19px}
 }
+ 
+.payment-filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.payment-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.payment-filter span {
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.payment-filter.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: white;
+}
+
+.payment-filter.active span {
+  background: white;
+  color: #1d4ed8;
+}
+
+.payment-filter:hover {
+  border-color: #2563eb;
+  transform: translateY(-1px);
+}
+
+@media(max-width:480px) {
+  .payment-filter {
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+}
+
 </style>
 </head>
 <body>
