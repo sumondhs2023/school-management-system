@@ -164,10 +164,20 @@ let resetToken = "";
 
 function showMessage(id,message){
  ["error","success","recoveryError","recoverySuccess"].forEach(x=>{
-  $(x).style.display="none";
+  const element = $(x);
+  if(element){
+   element.style.display="none";
+  }
  });
- $(id).textContent=message;
- $(id).style.display="block";
+
+ const target = $(id);
+
+ if(target){
+  target.textContent=message;
+  target.style.display="block";
+ }else{
+  alert(message);
+ }
 }
 
 async function apiRequest(payload){
