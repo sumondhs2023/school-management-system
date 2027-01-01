@@ -436,12 +436,29 @@ th{background:#12345a;color:white}
 
  <div class="message" id="paymentVerifyMessage" role="status"></div>
 
- <div class="stats">
-  <div class="stat"><small>মোট পেমেন্ট</small><strong id="verifyTotal">0</strong></div>
-  <div class="stat"><small>যাচাই অপেক্ষমাণ</small><strong id="verifyPending">0</strong></div>
-  <div class="stat"><small>Paid</small><strong id="verifyPaid">0</strong></div>
-  <div class="stat"><small>Rejected</small><strong id="verifyRejected">0</strong></div>
- </div>
+
+<div class="payment-filter-buttons">
+  <button type="button" class="payment-filter active" data-filter="all"
+    onclick="loadPaymentVerification('all')">
+    সব <span id="filterAllCount">0</span>
+  </button>
+
+  <button type="button" class="payment-filter" data-filter="pending"
+    onclick="loadPaymentVerification('pending')">
+    অপেক্ষমাণ <span id="filterPendingCount">0</span>
+  </button>
+
+  <button type="button" class="payment-filter" data-filter="paid"
+    onclick="loadPaymentVerification('paid')">
+    Paid <span id="filterPaidCount">0</span>
+  </button>
+
+  <button type="button" class="payment-filter" data-filter="rejected"
+    onclick="loadPaymentVerification('rejected')">
+    Rejected <span id="filterRejectedCount">0</span>
+  </button>
+</div>
+
 
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0">
   <button type="button" class="small-btn" onclick="loadPaymentVerification('all')">সব</button>
