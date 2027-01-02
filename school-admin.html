@@ -603,10 +603,10 @@ async function checkLogin(){
    dashboard.style.display = 'grid';
   }
 
- }catch(e){
+  }catch(e){
+  alert('Dashboard Error: ' + (e.message || e));
   location.href = '/school-admin-login.html';
  }
-}
 
 function goHome(){
  hideAll();
