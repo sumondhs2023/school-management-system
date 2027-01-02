@@ -578,39 +578,28 @@ async function api(url,options={}){
 
 async function checkLogin(){
  try{
-  const data=await api('/api/admin/verify');
-  if(data.role!=='school_admin'){
-   location.href='/school-admin-login.html';
+  const data = await api('/api/admin/verify');
+
+  if(data.role !== 'school_admin'){
+   location.href = '/school-admin-login.html';
    return;
   }
-  $('schoolName').textContent=data.school_name||'School Admin';
- }catch(e){
-  location.href='/school-admin-login.html';
- }
-}
 
+  $('schoolName').textContent = data.school_name || 'School Admin';
 
-function hideAll(){
- const pageIds = [
-  'dashboard',
-  'admissionBox',
-  'feeBox',
-  'studentsBox',
-  'promotionBox',
-  'teacherInfoBox',
-  'profileBox',
-  'noticesBox',
-  'mediaBox',
-  'paymentAccountsBox',
- 'paymentVerificationBox',
- ];
+  // প্রথমে সব মডিউল লুকাও
+  hideAll();
 
- pageIds.forEach(id=>{
-  const element = document.getElementById(id);
-  if(element){
-   element.style.display = 'none';
+  // শুধু Dashboard দেখাও
+  const dashboard = document.getElementById('dashboard');
+
+  if(dashboard){
+   dashboard.style.display = 'grid';
   }
- });
+
+ }catch(e){
+  location.href = '/school-admin-login.html';
+ }
 }
 
 function goHome(){
