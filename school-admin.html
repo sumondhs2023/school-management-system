@@ -581,6 +581,29 @@ async function api(url,options={}){
  }
  return data;
 }
+ function hideAll(){
+ const pageIds = [
+  'dashboard',
+  'admissionBox',
+  'feeBox',
+  'studentsBox',
+  'promotionBox',
+  'teacherInfoBox',
+  'profileBox',
+  'noticesBox',
+  'mediaBox',
+  'paymentAccountsBox',
+  'paymentVerificationBox',
+  'futureBox'
+ ];
+
+ pageIds.forEach(id => {
+  const element = document.getElementById(id);
+  if(element){
+   element.style.display = 'none';
+  }
+ });
+}
 
 async function checkLogin(){
  try{
