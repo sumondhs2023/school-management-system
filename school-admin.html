@@ -734,10 +734,26 @@ async function loadPaymentVerification(status) {
   );
 
   const summary = data.summary || {};
-  $('filterAllCount').textContent = summary.total || 0;
-$('filterPendingCount').textContent = summary.pending || 0;
-$('filterPaidCount').textContent = summary.paid || 0;
-$('filterRejectedCount').textContent = summary.rejected || 0;
+ const filterAll = $('filterAllCount');
+const filterPending = $('filterPendingCount');
+const filterPaid = $('filterPaidCount');
+const filterRejected = $('filterRejectedCount');
+
+if (filterAll) {
+  filterAll.textContent = summary.total || 0;
+}
+
+if (filterPending) {
+  filterPending.textContent = summary.pending || 0;
+}
+
+if (filterPaid) {
+  filterPaid.textContent = summary.paid || 0;
+}
+
+if (filterRejected) {
+  filterRejected.textContent = summary.rejected || 0;
+}
 
 document.querySelectorAll('.payment-filter').forEach(button => {
   button.classList.toggle(
